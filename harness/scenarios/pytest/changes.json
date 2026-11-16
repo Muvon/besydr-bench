@@ -1,0 +1,643 @@
+[
+	{
+		"sha": "b0ca559dd01f4f056eeefdc4f67985008d3f3ea4",
+		"parent": "1f787563f0a174f938ad3415c2ecd90ae35f03e2",
+		"date": "2026-09-06",
+		"subject": "Merge pull request #14954 from Dmao233/cursor/max-warnings-toml-int-6b43",
+		"tests": [
+			"testing/test_warnings.py"
+		],
+		"changelog": [
+			"changelog/14953.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_warnings.py::TestMaxWarnings::test_max_warnings_toml_option[1]"
+		],
+		"allowedFailures": [],
+		"seconds": 8
+	},
+	{
+		"sha": "431f3e1f5fd70b9b0f8afa2d20a10421542e5c6a",
+		"parent": "adc4c54cf3bd5c6c56293bd4e8a2729ce2a5d8d9",
+		"date": "2026-09-06",
+		"subject": "Replace string nodeids with a structured NodeId internally (#14758)",
+		"tests": [
+			"testing/python/metafunc.py",
+			"testing/test_cacheprovider.py",
+			"testing/test_junitxml.py",
+			"testing/test_mark.py",
+			"testing/test_nodeid.py",
+			"testing/test_reports.py",
+			"testing/test_runner.py"
+		],
+		"changelog": [
+			"changelog/14758.misc.rst"
+		],
+		"judge": [
+			"testing/python/metafunc.py",
+			"testing/test_mark.py",
+			"testing/test_nodeid.py"
+		],
+		"allowedFailures": [],
+		"seconds": 11
+	},
+	{
+		"sha": "ae777851d8b324de5eb3d0e860c28b219ce3fcd8",
+		"parent": "431f3e1f5fd70b9b0f8afa2d20a10421542e5c6a",
+		"date": "2026-09-07",
+		"subject": "Merge pull request #14910 from sharonyao1127/fix-monkey-patch-delattr-setitem-delitem-stale-undo",
+		"tests": [
+			"testing/test_monkeypatch.py"
+		],
+		"changelog": [
+			"changelog/14909.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_monkeypatch.py::test_failed_delattr",
+			"testing/test_monkeypatch.py::test_failed_setitem",
+			"testing/test_monkeypatch.py::test_failed_delitem"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "472b4de93d83c118e0d089a34918fd1210d9ebc8",
+		"parent": "ae777851d8b324de5eb3d0e860c28b219ce3fcd8",
+		"date": "2026-09-07",
+		"subject": "Merge pull request #14969 from Irahan2/fix-10644-monkeypatch-inherited-attr",
+		"tests": [
+			"testing/test_monkeypatch.py"
+		],
+		"changelog": [
+			"changelog/10644.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_monkeypatch.py::test_undo_inherited_attribute_on_instance",
+			"testing/test_monkeypatch.py::test_undo_inherited_non_data_descriptor_on_instance",
+			"testing/test_monkeypatch.py::test_undo_inherited_method_on_instance"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	},
+	{
+		"sha": "86c6c354e19d0c8713bb47d6cb1c4aaebea7cb6a",
+		"parent": "ff42276a55b99a315c304db882edf0e69de9fae3",
+		"date": "2026-09-13",
+		"subject": "Merge pull request #15006 from RonnyPfannschmidt/fix-15005-decimal-outside-float-range",
+		"tests": [
+			"testing/python/approx.py"
+		],
+		"changelog": [
+			"changelog/15005.bugfix.rst",
+			"changelog/15006.bugfix.1.rst",
+			"changelog/15006.bugfix.2.rst",
+			"changelog/15006.bugfix.rst",
+			"changelog/15006.improvement.rst"
+		],
+		"judge": [
+			"testing/python/approx.py::TestApprox::test_decimal_outside_float_range",
+			"testing/python/approx.py::TestApprox::test_numpy_object_dtype[decimal]",
+			"testing/python/approx.py::TestApprox::test_numpy_object_dtype[float]",
+			"testing/python/approx.py::TestApprox::test_numpy_object_dtype[fraction]",
+			"testing/python/approx.py::TestApprox::test_decimal_approx_repr",
+			"testing/python/approx.py::TestApprox::test_decimal_approx_float_rel",
+			"testing/python/approx.py::TestApprox::test_decimal_approx_float_abs",
+			"testing/python/approx.py::TestApprox::test_inexact_float_tolerance_warns[scalar-rel]",
+			"testing/python/approx.py::TestApprox::test_inexact_float_tolerance_warns[scalar-abs]",
+			"testing/python/approx.py::TestApprox::test_inexact_float_tolerance_warns[sequence]",
+			"testing/python/approx.py::TestApprox::test_inexact_float_tolerance_warns[mapping]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_shows_effective_tolerance[kwargs0-2.60 \\xb1 2.6e-6]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_shows_effective_tolerance[kwargs1-2.60 \\xb1 2.6e-6]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_shows_effective_tolerance[kwargs2-2.60 \\xb1 2.6e-2]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_shows_effective_tolerance[kwargs4-2.60 \\xb1 1.0e+0]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_outside_float_range",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_nan_and_infinity",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_compare_is_float_free[sequence]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_compare_is_float_free[sequence-divide-by-zero]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_compare_is_float_free[mapping]",
+			"testing/python/approx.py::TestApprox::test_decimal_repr_compare_is_float_free[mapping-divide-by-zero]",
+			"testing/python/approx.py::TestApprox::test_mapping_relative_diff_undefined",
+			"testing/python/approx.py::TestApprox::test_mixed_decimal_and_float_sequence_does_not_hide_float_operation",
+			"testing/python/approx.py::TestApprox::test_decimal_nan_tolerance_raises_value_error",
+			"testing/python/approx.py::TestApprox::test_inexact_float_tolerance_warns_once_at_the_call_site"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "a315b97ce61f158bef9957152c8415fe743aa553",
+		"parent": "86c6c354e19d0c8713bb47d6cb1c4aaebea7cb6a",
+		"date": "2026-09-13",
+		"subject": "Merge pull request #14978 from RonnyPfannschmidt/claude/pytest-pr-history-preserve-25hub3",
+		"tests": [
+			"testing/test_mark.py"
+		],
+		"changelog": [
+			"changelog/14619.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_mark.py::test_parametrized_collect_with_non_sequence_values"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "aceb21ab2fa19f91282adfdb978a6ae252b3b020",
+		"parent": "efc38328c97040702f6c71a57516a009c438435f",
+		"date": "2026-09-14",
+		"subject": "Merge pull request #14984 from bluetech/arg2node2fixturedef",
+		"tests": [
+			"testing/deprecated_test.py",
+			"testing/python/fixtures.py"
+		],
+		"changelog": [
+			"changelog/14942.bugfix.rst"
+		],
+		"judge": [
+			"testing/deprecated_test.py::TestFixtureNodeidDeprecations::test_matchfactories_string_fallback"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "a453d653f92bfbdbfe47d2af9bfd8801860ff9e3",
+		"parent": "fe9eef7ebc62042f26edfca2b922e08c33180ed5",
+		"date": "2026-09-15",
+		"subject": "Merge pull request #15032 from RonnyPfannschmidt/fix/help-text-wrapping",
+		"tests": [
+			"testing/test_helpconfig.py",
+			"testing/test_parseopt.py"
+		],
+		"changelog": [
+			"changelog/15032.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_parseopt.py::TestParser::test_help_keeps_blank_lines",
+			"testing/test_parseopt.py::TestSplitHelpText::test_wraps_each_line_separately",
+			"testing/test_parseopt.py::TestSplitHelpText::test_keeps_blank_lines_between_paragraphs",
+			"testing/test_parseopt.py::TestSplitHelpText::test_strips_surrounding_blank_lines",
+			"testing/test_parseopt.py::TestSplitHelpText::test_dedents_docstring_style_help",
+			"testing/test_parseopt.py::TestSplitHelpText::test_dedents_help_starting_on_the_first_line",
+			"testing/test_parseopt.py::TestSplitHelpText::test_list_continuation_hangs_under_the_item[-]",
+			"testing/test_parseopt.py::TestSplitHelpText::test_list_continuation_hangs_under_the_item[*]",
+			"testing/test_parseopt.py::TestSplitHelpText::test_list_continuation_hangs_under_the_item[+]",
+			"testing/test_parseopt.py::TestSplitHelpText::test_list_continuation_hangs_under_the_item[1.]",
+			"testing/test_parseopt.py::TestSplitHelpText::test_list_continuation_hangs_under_the_item[(1)]",
+			"testing/test_parseopt.py::TestSplitHelpText::test_relative_indentation_is_preserved_when_wrapping",
+			"testing/test_parseopt.py::TestSplitHelpText::test_single_line_help_is_not_indented",
+			"testing/test_parseopt.py::TestSplitHelpText::test_does_not_break_on_hyphens",
+			"testing/test_parseopt.py::TestSplitHelpText::test_empty_help",
+			"testing/test_helpconfig.py::test_help_ini_keeps_line_structure"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "56a92c19d4a71152c594726efc9deb5f0e126e99",
+		"parent": "99ab2acccff15f757260a1e1fbb0d2a47fc01041",
+		"date": "2026-09-17",
+		"subject": "Merge pull request #15053 from bluetech/showfixtures-item-lineno",
+		"tests": [
+			"testing/python/fixtures.py",
+			"testing/python/show_fixtures_per_test.py"
+		],
+		"changelog": [
+			"changelog/15052.bugfix.rst"
+		],
+		"judge": [
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_testmodule",
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_trimmed_doc",
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_indented_doc",
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_indented_doc_first_line_unindented",
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_indented_in_class",
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_different_files",
+			"testing/python/fixtures.py::TestShowFixtures::test_show_fixtures_with_same_name",
+			"testing/python/fixtures.py::TestParameterizedSubRequest::test_call_from_fixture",
+			"testing/python/fixtures.py::TestParameterizedSubRequest::test_call_from_test",
+			"testing/python/fixtures.py::TestParameterizedSubRequest::test_external_fixture",
+			"testing/python/fixtures.py::TestParameterizedSubRequest::test_non_relative_path",
+			"testing/python/fixtures.py::test_fixture_named_request",
+			"testing/python/show_fixtures_per_test.py::test_fixtures_in_module",
+			"testing/python/show_fixtures_per_test.py::test_fixtures_in_conftest",
+			"testing/python/show_fixtures_per_test.py::test_should_show_fixtures_used_by_test",
+			"testing/python/show_fixtures_per_test.py::test_verbose_include_private_fixtures_and_loc",
+			"testing/python/show_fixtures_per_test.py::test_multiline_docstring_in_module",
+			"testing/python/show_fixtures_per_test.py::test_verbose_include_multiline_docstring",
+			"testing/python/show_fixtures_per_test.py::test_should_show_parametrized_fixtures_used_by_test"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "6a0de9be56365e75ff30d75cee9654739ca95f97",
+		"parent": "7d90c44cca8f2e37dc0ab3d9643a4672a8a3f7f9",
+		"date": "2026-09-18",
+		"subject": "Warn when writing or closing a cache file fails (#15044)",
+		"tests": [
+			"testing/test_cacheprovider.py"
+		],
+		"changelog": [
+			"changelog/15043.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_cacheprovider.py::TestNewAPI::test_cache_writefail_warns[write]",
+			"testing/test_cacheprovider.py::TestNewAPI::test_cache_writefail_warns[close]"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "f12c34b5efb3e2b0f349375c780dc3e6b462fa4f",
+		"parent": "79833c82b92409dd74c9236c59b8b18970d026e0",
+		"date": "2026-09-21",
+		"subject": "Clarify the relation between marks and keywords (#15011)",
+		"tests": [
+			"testing/test_collection.py",
+			"testing/test_mark.py"
+		],
+		"changelog": [
+			"changelog/4569.bugfix.rst",
+			"changelog/4569.doc.rst",
+			"changelog/4569.improvement.rst"
+		],
+		"judge": [
+			"testing/test_collection.py::TestNodeKeywords::test_added_marks_added_to_keywords",
+			"testing/test_mark.py::TestKeywordSelection::test_no_match_on_ignored_function_attributes[pytestmark]",
+			"testing/test_mark.py::TestKeywordSelection::test_no_match_on_ignored_function_attributes[wrapped]",
+			"testing/test_mark.py::TestKeywordSelection::test_no_match_on_ignored_function_attributes[cache_parameters]"
+		],
+		"allowedFailures": [],
+		"seconds": 6
+	},
+	{
+		"sha": "980445e88fae083d9ff91649bd22913a8abbaf18",
+		"parent": "f5240bef4d8b31232d570fb80ea4f7c50b087d1b",
+		"date": "2026-10-05",
+		"subject": "fix: stop reusing shared PytestWarning instances whose tracebacks grow under -W error (#14931)",
+		"tests": [
+			"testing/deprecated_test.py"
+		],
+		"changelog": [
+			"changelog/14912.bugfix.rst"
+		],
+		"judge": [
+			"testing/deprecated_test.py::test_deprecation_warning_instance_not_shared_across_raises"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "b4a8bc6b823c78951f781a900ec0a533e154693b",
+		"parent": "e84e063e7d35e7e198536d05099395be7a92a9a1",
+		"date": "2026-10-06",
+		"subject": "Bugfix 14412 subtests timing (#14670)",
+		"tests": [
+			"testing/test_terminal.py"
+		],
+		"changelog": [
+			"changelog/14412.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_terminal.py::TestTerminal::test_console_output_style_times_with_subtests",
+			"testing/test_terminal.py::TestTerminal::test_console_output_style_times_with_subtests_xdist"
+		],
+		"allowedFailures": [],
+		"seconds": 11
+	},
+	{
+		"sha": "59200df778adf8079df6125d60662908ac0a0646",
+		"parent": "2950bc2392f521fc0fd5e889a6a9857bc9d3ffe8",
+		"date": "2026-10-06",
+		"subject": "Fix fixture discovery for bound methods in custom collectors (#15058)",
+		"tests": [
+			"testing/python/fixtures.py"
+		],
+		"changelog": [
+			"changelog/6750.bugfix.rst"
+		],
+		"judge": [
+			"testing/python/fixtures.py::test_bound_method_fixtures_custom_collector"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "3e34325a991b0f3b77f2ca27a227addcc0570bc2",
+		"parent": "e90885e6b3b6223a4b391632a15bfc2a0a20a591",
+		"date": "2026-10-08",
+		"subject": "Merge pull request #15149 from pytest-dev/claude/project-thread-o2uoxy",
+		"tests": [
+			"testing/code/test_excinfo.py",
+			"testing/test_subtests.py"
+		],
+		"changelog": [
+			"changelog/12175.bugfix.rst"
+		],
+		"judge": [
+			"testing/code/test_excinfo.py::test_excinfo_exconly_tryshort_assert",
+			"testing/test_subtests.py::TestUnittestSubTest::test_assert_crash_line"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "8cb80978556fe0211d2f797216e171d7405e733d",
+		"parent": "3e34325a991b0f3b77f2ca27a227addcc0570bc2",
+		"date": "2026-10-08",
+		"subject": "Merge pull request #15150 from pytest-dev/claude/project-thread-73tyoe",
+		"tests": [
+			"testing/test_junitxml.py"
+		],
+		"changelog": [
+			"changelog/12223.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_junitxml.py"
+		],
+		"allowedFailures": [],
+		"seconds": 4
+	},
+	{
+		"sha": "aaa3e7ec82875eac1edd6885a5b33c3f6911baad",
+		"parent": "8cb80978556fe0211d2f797216e171d7405e733d",
+		"date": "2026-10-09",
+		"subject": "Merge pull request #14463 from RonnyPfannschmidt/fix/14461-mapping-assertrepr",
+		"tests": [
+			"testing/test_assertion.py"
+		],
+		"changelog": [
+			"changelog/14463.improvement.rst"
+		],
+		"judge": [
+			"testing/test_assertion.py::TestAssert_reprcompare::test_mapping_with_own_key_equivalence"
+		],
+		"allowedFailures": [],
+		"seconds": 9
+	},
+	{
+		"sha": "adf183f4d3113b50e6eefa488c0e2a37a782d14a",
+		"parent": "aaa3e7ec82875eac1edd6885a5b33c3f6911baad",
+		"date": "2026-10-09",
+		"subject": "Merge pull request #15133 from hfycium/codex/faulthandler-toml-type",
+		"tests": [
+			"testing/test_faulthandler.py"
+		],
+		"changelog": [
+			"changelog/15132.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_faulthandler.py::test_timeout_toml[5-5]",
+			"testing/test_faulthandler.py::test_timeout_toml[0.01-0.01]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "e4f7f174bc4a1686b31639d29a3e211941390979",
+		"parent": "adf183f4d3113b50e6eefa488c0e2a37a782d14a",
+		"date": "2026-10-09",
+		"subject": "Merge pull request #15153 from pytest-dev/claude/project-thread-ts7rab",
+		"tests": [
+			"testing/logging/test_reporting.py",
+			"testing/test_config.py"
+		],
+		"changelog": [
+			"changelog/15153.improvement.rst"
+		],
+		"judge": [
+			"testing/logging/test_reporting.py::test_log_cli_level_toml[20]",
+			"testing/logging/test_reporting.py::test_log_cli_level_toml[\"20\"]",
+			"testing/logging/test_reporting.py::test_log_level_toml_zero",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[verbosity_assertions-2-2-2]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[verbosity_test_cases--1--1--1]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[tmp_path_retention_count-0-0-0]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_level-10-10-10]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_cli_level-20-20-20]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_file_level-30-30-30]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_auto_indent-true-true-True]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_auto_indent-4-4-4]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_invalid_value[verbosity_assertions-\"loud\"]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_invalid_value[log_file_mode-\"x\"]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_invalid_value[parametrize_long_str_id_strategy-\"bogus\"]",
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_get_verbosity"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "4fa645fe43855630b4492fc3fdec13050152f4ef",
+		"parent": "e4f7f174bc4a1686b31639d29a3e211941390979",
+		"date": "2026-10-10",
+		"subject": "Merge pull request #15040 from GangEunzzang/fix/mark-editable-plugins-for-rewrite",
+		"tests": [
+			"testing/test_config.py"
+		],
+		"changelog": [
+			"changelog/11783.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_config.py"
+		],
+		"allowedFailures": [],
+		"seconds": 4
+	},
+	{
+		"sha": "4e64e831268758cf0040c52c144e0f09f46cd8a3",
+		"parent": "4fa645fe43855630b4492fc3fdec13050152f4ef",
+		"date": "2026-10-10",
+		"subject": "Merge pull request #15145 from pytest-dev/claude/project-thread-0ll2wg",
+		"tests": [
+			"testing/test_terminal.py"
+		],
+		"changelog": [
+			"changelog/15145.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_terminal.py::test_format_node_duration[9.9996e-06- 10.00us]",
+			"testing/test_terminal.py::test_format_node_duration[9.9996e-05- 100.0us]",
+			"testing/test_terminal.py::test_format_node_duration[0.00099996- 1.000ms]",
+			"testing/test_terminal.py::test_format_node_duration[0.0099996- 10.00ms]",
+			"testing/test_terminal.py::test_format_node_duration[0.099996- 100.0ms]",
+			"testing/test_terminal.py::test_format_node_duration[0.99996- 1.000s]",
+			"testing/test_terminal.py::test_format_node_duration[59.9996- 1m 0s]",
+			"testing/test_terminal.py::test_format_node_duration[119.6- 2m 0s]",
+			"testing/test_terminal.py::test_format_node_duration[3599.6- 1h 0m]"
+		],
+		"allowedFailures": [],
+		"seconds": 10
+	},
+	{
+		"sha": "4088e1a84ef1cb8ba80aac4e75449459fc092c12",
+		"parent": "c9bf1edf9e0d388f3e7bebc88576e608ffbc40a4",
+		"date": "2026-10-23",
+		"subject": "Merge pull request #15202 from LuanaPBueno/deprecate-write-line-bytes",
+		"tests": [
+			"testing/deprecated_test.py"
+		],
+		"changelog": [
+			"changelog/7323.deprecation.rst"
+		],
+		"judge": [
+			"testing/deprecated_test.py::test_terminal_write_line_bytes_deprecated"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "082ed70e314ee8e1ab117763d17fe801648f7508",
+		"parent": "ae37a013763e9c4a143245eda1acdc3c27961685",
+		"date": "2026-10-25",
+		"subject": "Merge pull request #15255 from pytest-dev/claude/project-thread-eoi3d6",
+		"tests": [
+			"testing/test_tmpdir.py"
+		],
+		"changelog": [
+			"changelog/15254.improvement.rst"
+		],
+		"judge": [
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_mktemp_does_not_list_basetemp",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_skips_unexpected_entries[dir]",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_skips_unexpected_entries[file]",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_skips_unexpected_entries[dangling_symlink]",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_jumps_past_long_run",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_overlapping_prefixes",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_gives_up",
+			"testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_retries_other_errors"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "4b3bb3cca4bb53ffe38473b7f29d832d42a4177b",
+		"parent": "4abdff385dfe09a7630f90dd86f077ab8528a702",
+		"date": "2026-10-30",
+		"subject": "Merge pull request #15285 from gerlero/fix-15284",
+		"tests": [
+			"testing/python/approx.py"
+		],
+		"changelog": [
+			"changelog/15284.bugfix.rst"
+		],
+		"judge": [
+			"testing/python/approx.py::TestApprox::test_custom_array_unimplemented_flat[42]",
+			"testing/python/approx.py::TestApprox::test_custom_array_unimplemented_flat[values1]",
+			"testing/python/approx.py::TestApprox::test_custom_array_unimplemented_flat[values2]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "0212785e34eb635b3359e4eccc757de95bf39036",
+		"parent": "4b3bb3cca4bb53ffe38473b7f29d832d42a4177b",
+		"date": "2026-10-30",
+		"subject": "Merge pull request #15298 from RonnyPfannschmidt/callinfo-duration",
+		"tests": [
+			"testing/test_runner.py",
+			"testing/test_subtests.py"
+		],
+		"changelog": [
+			"changelog/15201.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_runner.py::test_callinfo_timing",
+			"testing/test_runner.py::test_callinfo_timing_setters",
+			"testing/test_subtests.py::test_timing_unaffected_by_mocked_time"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "08017d9ada4c72a7b6a78f7873c238070e24c982",
+		"parent": "8b005ed7f972987033ec34dc1e68b0635fb8142b",
+		"date": "2026-11-04",
+		"subject": "Merge pull request #15296 from pytest-dev/claude/project-thread-cukdhn",
+		"tests": [
+			"testing/test_config.py",
+			"testing/test_tmpdir.py"
+		],
+		"changelog": [
+			"changelog/15290.bugfix.rst",
+			"changelog/15290.deprecation.rst"
+		],
+		"judge": [
+			"testing/test_config.py::TestNativeTomlOptionTypes::test_get_verbosity_numeric_string_deprecated",
+			"testing/test_tmpdir.py::TestConfigTmpPath::test_retention_count_toml_string_deprecated"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "aa0096a0b5c09e1c5c950a11a3f617c98da20323",
+		"parent": "bc14038c406563b18a03e15453a10b9eee969e42",
+		"date": "2026-11-09",
+		"subject": "Warn when pytest.mark.skip reason looks like a condition (#15252)",
+		"tests": [
+			"testing/test_junitxml.py",
+			"testing/test_skipping.py",
+			"testing/test_terminal.py",
+			"testing/test_warnings.py"
+		],
+		"changelog": [
+			"changelog/12582.improvement.rst"
+		],
+		"judge": [
+			"testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[sys.version_info < (3, 6)]",
+			"testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[sys.platform.startswith('win')]",
+			"testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[os.name == 'nt']",
+			"testing/test_skipping.py::test_skip_reason_looks_like_condition_warns_once_per_reason"
+		],
+		"allowedFailures": [],
+		"seconds": 20
+	},
+	{
+		"sha": "1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a",
+		"parent": "e4378d56736ff3bbb317dd9d9de898419adf309d",
+		"date": "2026-11-10",
+		"subject": "Merge pull request #15361 from pytest-dev/claude/project-thread-zb2mnu",
+		"tests": [
+			"testing/test_nodes.py"
+		],
+		"changelog": [
+			"changelog/15361.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_nodes.py::test_collector_repr_failure_collect_error[args0-]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "fc9a7ef678f64d17f1c03b619f3842ea1d127e74",
+		"parent": "1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a",
+		"date": "2026-11-11",
+		"subject": "Merge pull request #15374 from pytest-dev/claude/project-thread-vvbrcl",
+		"tests": [
+			"testing/python/metafunc.py"
+		],
+		"changelog": [
+			"changelog/15370.bugfix.rst"
+		],
+		"judge": [
+			"testing/python/metafunc.py::TestMetafunc::test_parametrize_ids_shared_mark_resolved_once"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "50234b4e670064c42a4c29cb6258115a2079ba4c",
+		"parent": "fc9a7ef678f64d17f1c03b619f3842ea1d127e74",
+		"date": "2026-11-15",
+		"subject": "Fix startup crash on Python 3.10.0 caused by missing NodeId cache (#15342)",
+		"tests": [
+			"testing/test_nodeid.py"
+		],
+		"changelog": [
+			"changelog/15337.bugfix.rst"
+		],
+		"judge": [
+			"testing/test_nodeid.py::TestNodeId::test_str_missing_str_cache"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	}
+]

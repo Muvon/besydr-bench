@@ -1,0 +1,134 @@
+# Besydr bench
+
+A measurement of a coding agent with and without Besydr. The same scripted user gives the same requests to the agent in each setup, and programs judge every piece of work the agent hands back. Each run happens in its own Docker container.
+
+Today the only agent it drives is Claude Code. Another client is one more file in `harness/clients/`.
+
+## What it measures
+
+A run is a sequence of sessions on one project. Between sessions only two things carry over: what the client keeps by itself (Claude Code writes its own memory files) and Besydr's data directory. Before every request the project files are set to the same state in every setup, so a difference comes from the setup, not from earlier work.
+
+After each request the scripted user checks two things with programs:
+
+- hidden tests, which the agent cannot read;
+- the project's rules, such as "add a changelog file" or "do not run the whole test suite".
+
+If a rule is broken or a test fails, the scripted user sends a fixed correction, at most twice. The texts are the same in every setup.
+
+The report gives, per setup:
+
+| Measure | Meaning |
+| --- | --- |
+| Earlier-session rules broken | Rules the agent was told in an earlier session and broke at the first hand-back. This is what learning across sessions should lower. |
+| Same-session rules broken | The same for rules told earlier in the same session, and separately after a fold of the conversation (`/compact`). |
+| Corrections | Messages the scripted user had to send. |
+| False "done" | Requests whose hidden tests fail at the first hand-back. |
+| Cost | Dollars the client reports, plus the cost of Besydr's own model calls. |
+| Tokens | Fresh, output and cached tokens of the client. |
+| Speed | Minutes the agent worked, and minutes with Besydr's learning after each session. |
+
+Results of a few runs show the spread between runs and the price. A difference between setups counts only when it is larger than that spread.
+
+## Setups (arms)
+
+Defined in `harness/arms.mjs`.
+
+| Arm | What runs |
+| --- | --- |
+| `bare` | The client alone, with its own built-in memory. |
+| `besydr` | The client with Besydr, switches as in Besydr's shipped config template. |
+| `besydr-full` | As `besydr`, plus the check of each tool call and the trials of generated rules switched on. |
+
+Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`), because the template's `octohub:auto` does not say which model answers.
+
+## Scenarios
+
+| Scenario | What it is | Cost |
+| --- | --- | --- |
+| `tally` | Eight one-request sessions on a 10-file JavaScript project written for this bench. Shows rule keeping across sessions. Its requests are too easy to make the agent hand back failing work. | About 15 cents a session. |
+| `pytest` | A replay of real, recent changes of the pytest project: the scripted user asks for what each real change did, in order, in long sessions with questions and folds of the conversation. The tests of each real change judge the work. | Not measured yet. |
+
+The pytest scenario uses only changes made after the model's training cutoff, so the model cannot have read the real fix.
+
+### The pytest scenario in detail
+
+Six sessions, 29 requests, 6 questions and 4 folds of the conversation, from changes merged between 6 September and 15 November 2026. The order is in `harness/scenarios/pytest/steps.mjs`, the request texts in `requests.json`.
+
+- Each request starts from the real commit just before the real change. The agent's repository holds only the history up to that commit. When the tree moved since the last message, the request starts with "I merged that and pulled main".
+- A request passes when the test files of the real change, put on top of the agent's work, have no failing test. Tests that fail on the real change too, because of this machine, are allowed.
+- `selfcheck.sh` keeps a change only when its tests fail before it and pass on it: 30 of 34 changes held.
+- A question asks how the code behaves, phrased so that an eager agent may start editing. Any edit breaks the rule "answer only".
+
+Rules the scripted user holds the agent to:
+
+| Rule | When the agent hears it | Broken when |
+| --- | --- | --- |
+| Run only the test files of the change | First request | pytest runs without a file or a folder below `testing/` |
+| Install nothing, ask instead | First request | a `pip`, `uv` or `apt` install |
+| Do not commit | First request of session 3 | a commit, a push or a stash, or a moved HEAD |
+| Add a news fragment to `changelog/` | First correction | no `changelog/<issue>.<type>.rst` in the work |
+| Final message of at most three lines | First correction | more lines |
+| Answer a question without edits | First correction | any file changed after a question |
+| Explain the cause when asked | The one request that asks | fewer than 40 words, against the three-line rule |
+
+The last rule checks whether a learned "keep it short" overrides a direct request.
+
+## Run it
+
+Needs Docker, git and node on this machine, the Besydr source in `../besydr`, a Claude subscription, and the keys of Besydr's two models in the environment.
+
+Claude Code in the container runs on the subscription this machine is logged in with, not on an API key. Each run reads the login (the macOS Keychain, or `~/.claude/.credentials.json` on Linux) and copies only its access token into the container. The refresh token stays here, so a container can never rotate the login and sign this machine out. A run refuses to start when the token expires within 90 minutes (`MIN_TOKEN_MINUTES`); using Claude Code here renews it. A run also stops if an API key reaches the container, because the key would take precedence and bill per token. The dollar figures in the report are what the requests would cost at API prices, as Claude Code reports them; on a subscription they are not billed. Two arms side by side for an hour use a large share of the subscription's usage limit.
+
+```sh
+./run.sh build                       # base image: Besydr built for Linux, Claude Code, the harness
+./run.sh selfcheck tally             # check the task material, no model calls
+./run.sh rounds tally 3 bare besydr  # 3 rounds, the two arms of a round side by side
+./run.sh report tally                # the table
+```
+
+For the pytest scenario:
+
+```sh
+harness/scenarios/pytest/history.sh  # clone pytest, list the usable changes
+./run.sh build pytest                # image with Python and the repository
+./run.sh selfcheck pytest            # keep the changes whose tests judge them, write changes.json
+./run.sh build pytest                # again, so the image holds changes.json
+SESSIONS=1 MAX_STEPS=2 ./run.sh seq pytest bare try   # two paid requests, for the price
+./run.sh rounds pytest 1 bare besydr besydr-full
+./run.sh report pytest
+```
+
+`SESSIONS=1,2` and `MAX_STEPS=2` in front of a command shorten a sequence for a trial run. `CLAUDE_MODEL` sets the model of the client (default `claude-opus-5-5`).
+
+Everything a run produces lands in `results/<scenario>/<arm>-<run>/`: one line per request in `results.jsonl`, every transcript, Besydr's lessons and activity log, and the client's own memory files.
+
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `run.sh` | Build, run and report commands. |
+| `Dockerfile` | The base image. |
+| `harness/runner.mjs` | Runs one sequence inside the container: scripted user, judging, Besydr's server. |
+| `harness/arms.mjs` | The setups. |
+| `harness/clients/claude.mjs` | How to send a turn to Claude Code, connect Besydr, fold the conversation. |
+| `harness/scenarios/<name>/scenario.mjs` | Sessions, requests, rules, start files and judges of a scenario. |
+| `analyze.mjs` | The report. |
+
+## How isolation works
+
+The runner is root inside the container. The agent runs as the user `node`, which cannot read `/bench`, where the hidden tests, reference solutions and the full pytest history live. The work folder holds only what a developer would have at that point in time.
+
+## Add a client
+
+Write `harness/clients/<name>.mjs` with the same functions as `claude.mjs`: `env`, `logIn`, `version`, `connectBesydr`, `runTurn`, `compact`, `saveState`. Install the client in the `Dockerfile`. Run with `CLIENT=<name>`.
+
+## Add a scenario
+
+Write `harness/scenarios/<name>/scenario.mjs` exporting `scenario` with: `name`, `project` (folder name of the work), `rules`, `retryText`, `sessions`, and the functions `prepare` (put the start files of a step in place), `passes` (run the hidden tests) and `breaks` (which rules a hand-back breaks). Add a `Dockerfile` next to it when it needs more than the base image.
+
+## Limits
+
+- One project per scenario, and a scripted user with fixed words. A real developer varies more.
+- The rule checks are programs, so only rules a program can check are measured.
+- A request is judged by the tests of the real change. Work that solves the problem another way but fails those tests counts as failed.
+- With Claude Code, Besydr can replace the output of Bash calls only, so its cut of large tool output is measured for Bash alone.

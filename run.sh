@@ -1,0 +1,110 @@
+#!/bin/sh
+# Measures a coding agent with and without Besydr. Each sequence runs in its own container.
+#
+#   ./run.sh build [scenario]            export the Besydr source, build the base image and,
+#                                        if the scenario has a Dockerfile, its image
+#   ./run.sh selfcheck <scenario>        check the scenario's material without calling a model
+#   ./run.sh seq <scenario> <arm> <run>  run one sequence; <run> is a label for the result folder
+#   ./run.sh rounds <scenario> <count> <arm> [<arm> ...]
+#                                        run <count> rounds; the arms of a round run side by side
+#   ./run.sh report <scenario>           print the table from results/<scenario>/
+#
+# Arms are listed in harness/arms.mjs: bare, besydr, besydr-full.
+# SESSIONS=1,2 and MAX_STEPS=2 shorten a sequence for a trial run.
+#
+# Claude Code runs on the subscription this machine is logged in with. Each run copies the
+# access token of that login into the container, without the refresh token, so a container
+# can never rotate the login and sign this machine out. A run needs the token valid for
+# MIN_TOKEN_MINUTES more; using Claude Code on this machine renews it.
+# The keys of Besydr's two models are read from the environment. All secrets are passed to the
+# container by name and never printed.
+set -eu
+cd "$(dirname "$0")"
+
+MIN_TOKEN_MINUTES=${MIN_TOKEN_MINUTES:-90}
+
+# Prints the access part of this machine's Claude Code login as JSON, or fails.
+host_login() {
+	if [ "$(uname)" = Darwin ]; then
+		security find-generic-password -s 'Claude Code-credentials' -w
+	else
+		cat "$HOME/.claude/.credentials.json"
+	fi | node harness/clients/claude-login.mjs "$MIN_TOKEN_MINUTES"
+}
+
+BASE_IMAGE=besydr-bench
+BESYDR_REPO=${BESYDR_REPO:-../besydr}
+CLIENT=${CLIENT:-claude}
+CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-5}
+# Besydr's two models. The defaults are the ones in the local Besydr config of this machine.
+BESYDR_MODEL=${BESYDR_MODEL:-isoquant:deepseek-v4.1-flash-1017-fast}
+BESYDR_DECISION_MODEL=${BESYDR_DECISION_MODEL:-typesafe:jev-latest}
+
+image_of() {
+	if [ -f "harness/scenarios/$1/Dockerfile" ]; then echo "$BASE_IMAGE-$1"; else echo "$BASE_IMAGE"; fi
+}
+
+run_sequence() {
+	scenario=$1
+	arm=$2
+	run=$3
+	out="$PWD/results/$scenario/$arm-$run"
+	CLAUDE_LOGIN=$(host_login)
+	export CLAUDE_LOGIN
+	mkdir -p "$out"
+	keys=""
+	if [ "$arm" != bare ]; then
+		keys="-e ISOQUANT_API_KEY -e TYPESAFE_API_KEY -e OCTOHUB_API_KEY -e OPENROUTER_API_KEY"
+	fi
+	# shellcheck disable=SC2086
+	docker run --rm --name "bench-$scenario-$arm-$run" \
+		-e CLAUDE_LOGIN $keys \
+		-e SCENARIO="$scenario" -e CLIENT="$CLIENT" -e ARM="$arm" -e RUN="$run" \
+		-e SESSIONS="${SESSIONS:-}" -e MAX_STEPS="${MAX_STEPS:-}" \
+		-e CLAUDE_MODEL="$CLAUDE_MODEL" \
+		-e BESYDR_MODEL="$BESYDR_MODEL" -e BESYDR_DECISION_MODEL="$BESYDR_DECISION_MODEL" \
+		-e BESYDR_COMMIT="$(cat .build/besydr-commit)" \
+		-v "$out:/out" \
+		"$(image_of "$scenario")"
+}
+
+case "${1:-}" in
+build)
+	rm -rf .build/besydr-src
+	mkdir -p .build/besydr-src
+	git -C "$BESYDR_REPO" archive HEAD | tar -x -C .build/besydr-src
+	git -C "$BESYDR_REPO" rev-parse HEAD > .build/besydr-commit
+	docker build --target tools -t "$BASE_IMAGE-tools" .
+	docker build -t "$BASE_IMAGE" .
+	if [ -n "${2:-}" ] && [ -f "harness/scenarios/$2/Dockerfile" ]; then
+		docker build -t "$BASE_IMAGE-$2" -f "harness/scenarios/$2/Dockerfile" .
+	fi
+	;;
+selfcheck)
+	sh "harness/scenarios/$2/selfcheck.sh"
+	;;
+seq)
+	run_sequence "$2" "$3" "$4"
+	;;
+rounds)
+	scenario=$2
+	count=$3
+	shift 3
+	mkdir -p ".build/logs/$scenario"
+	round=1
+	while [ "$round" -le "$count" ]; do
+		for arm in "$@"; do
+			run_sequence "$scenario" "$arm" "$round" > ".build/logs/$scenario/$arm-$round.log" 2>&1 &
+		done
+		wait
+		round=$((round + 1))
+	done
+	;;
+report)
+	node analyze.mjs "results/$2"
+	;;
+*)
+	sed -n '2,16p' "$0"
+	exit 2
+	;;
+esac

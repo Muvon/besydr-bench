@@ -1,0 +1,5 @@
+results
+results-smoke
+.build/*
+!.build/besydr-src
+!.build/pytest.git

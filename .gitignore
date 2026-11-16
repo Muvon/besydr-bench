@@ -1,0 +1,8 @@
+# Build input made by run.sh and history.sh: the Besydr source export and the pytest clone.
+.build/
+# Output of runs: transcripts, Besydr's data, the client's memory files. Large, and rebuilt by
+# running again.
+results/
+results-*/
+node_modules/
+.DS_Store

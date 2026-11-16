@@ -1,0 +1,772 @@
+[
+	{
+		"sha": "51e9a9f148cd2509a31e3fa0d2b1b3204c2b0dd7",
+		"parent": "e984a9b94740697411f5a05fcdfc3299dd20f13a",
+		"date": "2026-09-01",
+		"subject": "Merge pull request #14447 from RonnyPfannschmidt/ronny/fix-14445-assert-walrus",
+		"source": [
+			"src/_pytest/assertion/rewrite.py"
+		],
+		"tests": [
+			"testing/test_assertrewrite.py",
+			"testing/test_assertrewrite_coverage.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14445.bugfix.rst",
+				"text": "Assertion rewriting no longer evaluates walrus operator (``:=``) expressions more than once, which reported results the test never computed when the expression had side effects.\n\nAn operand evaluated before a later walrus is now reported with the value it actually saw, so ``assert value != identity(value := value.lower())`` keeps Python's left-to-right order."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b0ca559dd01f4f056eeefdc4f67985008d3f3ea4",
+		"parent": "1f787563f0a174f938ad3415c2ecd90ae35f03e2",
+		"date": "2026-09-06",
+		"subject": "Merge pull request #14954 from Dmao233/cursor/max-warnings-toml-int-6b43",
+		"source": [
+			"src/_pytest/main.py",
+			"src/_pytest/terminal.py"
+		],
+		"tests": [
+			"testing/test_warnings.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14953.bugfix.rst",
+				"text": "The :confval:`max_warnings` configuration option now accepts integer values in TOML configuration files, while still accepting strings for backward compatibility."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS",
+			"doc/en/reference/reference.rst"
+		]
+	},
+	{
+		"sha": "431f3e1f5fd70b9b0f8afa2d20a10421542e5c6a",
+		"parent": "adc4c54cf3bd5c6c56293bd4e8a2729ce2a5d8d9",
+		"date": "2026-09-06",
+		"subject": "Replace string nodeids with a structured NodeId internally (#14758)",
+		"source": [
+			"src/_pytest/cacheprovider.py",
+			"src/_pytest/compat.py",
+			"src/_pytest/config/__init__.py",
+			"src/_pytest/config/findpaths.py",
+			"src/_pytest/junitxml.py",
+			"src/_pytest/main.py",
+			"src/_pytest/nodeid.py",
+			"src/_pytest/nodes.py",
+			"src/_pytest/pytester.py",
+			"src/_pytest/python.py",
+			"src/_pytest/reports.py",
+			"src/_pytest/runner.py",
+			"src/_pytest/stepwise.py",
+			"src/_pytest/subtests.py",
+			"src/_pytest/terminal.py"
+		],
+		"tests": [
+			"testing/python/metafunc.py",
+			"testing/test_cacheprovider.py",
+			"testing/test_junitxml.py",
+			"testing/test_mark.py",
+			"testing/test_nodeid.py",
+			"testing/test_reports.py",
+			"testing/test_runner.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14758.misc.rst",
+				"text": "Internal node ids (the ``::``-separated strings identifying collected items, e.g. ``path/to/test_file.py::TestClass::test_method[param]``) are now represented internally by a single structured :class:`~_pytest.nodeid.NodeId` dataclass instead of being repeatedly re-parsed as plain strings. The public ``nodeid: str`` attribute on nodes and reports is unchanged and remains fully backward compatible for plugins."
+			}
+		],
+		"otherFiles": [
+			"doc/en/conf.py"
+		]
+	},
+	{
+		"sha": "ae777851d8b324de5eb3d0e860c28b219ce3fcd8",
+		"parent": "431f3e1f5fd70b9b0f8afa2d20a10421542e5c6a",
+		"date": "2026-09-07",
+		"subject": "Merge pull request #14910 from sharonyao1127/fix-monkey-patch-delattr-setitem-delitem-stale-undo",
+		"source": [
+			"src/_pytest/monkeypatch.py"
+		],
+		"tests": [
+			"testing/test_monkeypatch.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14909.bugfix.rst",
+				"text": "Fixed :meth:`MonkeyPatch.delattr <pytest.MonkeyPatch.delattr>`, :meth:`MonkeyPatch.setitem <pytest.MonkeyPatch.setitem>` and :meth:`MonkeyPatch.delitem <pytest.MonkeyPatch.delitem>` recording a stale undo entry when the underlying mutation failed, which could cause spurious errors during teardown. The undo entry is now recorded only after the mutation succeeds, matching the behavior of :meth:`MonkeyPatch.setattr <pytest.MonkeyPatch.setattr>`."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "472b4de93d83c118e0d089a34918fd1210d9ebc8",
+		"parent": "ae777851d8b324de5eb3d0e860c28b219ce3fcd8",
+		"date": "2026-09-07",
+		"subject": "Merge pull request #14969 from Irahan2/fix-10644-monkeypatch-inherited-attr",
+		"source": [
+			"src/_pytest/monkeypatch.py"
+		],
+		"tests": [
+			"testing/test_monkeypatch.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/10644.bugfix.rst",
+				"text": "``monkeypatch.setattr()`` no longer leaves a new entry in the instance ``__dict__`` when it patches an attribute that the instance inherits from its class.\n\nPreviously ``undo()`` assigned the inherited value onto the instance, which shadowed the class attribute -- permanently freezing the result for descriptors that resolve dynamically."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "86c6c354e19d0c8713bb47d6cb1c4aaebea7cb6a",
+		"parent": "ff42276a55b99a315c304db882edf0e69de9fae3",
+		"date": "2026-09-13",
+		"subject": "Merge pull request #15006 from RonnyPfannschmidt/fix-15005-decimal-outside-float-range",
+		"source": [
+			"src/_pytest/approx.py",
+			"src/_pytest/warning_types.py",
+			"src/pytest/__init__.py"
+		],
+		"tests": [
+			"testing/python/approx.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15005.bugfix.rst",
+				"text": ":func:`pytest.approx` no longer treats finite :class:`~decimal.Decimal` values outside the :class:`float` range (such as ``Decimal(\"1e400\")``) as infinite, which made in-tolerance comparisons fail."
+			},
+			{
+				"file": "changelog/15006.bugfix.1.rst",
+				"text": "The failure message for :func:`pytest.approx` comparisons of :class:`~decimal.Decimal` collections no longer reports ``Max absolute difference: -inf``, or crashes for mappings, when the :class:`decimal.FloatOperation` trap is set."
+			},
+			{
+				"file": "changelog/15006.bugfix.2.rst",
+				"text": ":func:`pytest.approx` no longer raises ``AttributeError`` when comparing :class:`numpy.ndarray` instances with ``object`` dtype, such as arrays of :class:`~decimal.Decimal`."
+			},
+			{
+				"file": "changelog/15006.bugfix.rst",
+				"text": "Restored the tolerance shown by :func:`pytest.approx` for :class:`~decimal.Decimal` values, which since 9.0 displayed ``???`` for the default tolerance and reported the raw ``rel`` ratio instead of the absolute tolerance actually compared against."
+			},
+			{
+				"file": "changelog/15006.improvement.rst",
+				"text": ":func:`pytest.approx` now emits :class:`pytest.PytestApproxDecimalToleranceWarning` when a ``rel`` or ``abs`` tolerance is given as a :class:`float` that cannot be represented exactly for a :class:`~decimal.Decimal` comparison, since such a tolerance is widened to the float's exact binary value."
+			}
+		],
+		"otherFiles": [
+			"doc/en/reference/reference.rst"
+		]
+	},
+	{
+		"sha": "a315b97ce61f158bef9957152c8415fe743aa553",
+		"parent": "86c6c354e19d0c8713bb47d6cb1c4aaebea7cb6a",
+		"date": "2026-09-13",
+		"subject": "Merge pull request #14978 from RonnyPfannschmidt/claude/pytest-pr-history-preserve-25hub3",
+		"source": [
+			"src/_pytest/mark/structures.py"
+		],
+		"tests": [
+			"testing/test_mark.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14619.bugfix.rst",
+				"text": "Fixed a crash in ``pytest.mark.parametrize`` when a non-sequence value is passed for a parameter set. It now provides a clear error message during collection."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "aceb21ab2fa19f91282adfdb978a6ae252b3b020",
+		"parent": "efc38328c97040702f6c71a57516a009c438435f",
+		"date": "2026-09-14",
+		"subject": "Merge pull request #14984 from bluetech/arg2node2fixturedef",
+		"source": [
+			"src/_pytest/fixtures.py"
+		],
+		"tests": [
+			"testing/deprecated_test.py",
+			"testing/python/fixtures.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14942.bugfix.rst",
+				"text": "Fixed a regression in 9.1.0 that made collection very slow (quadratic) when many fixtures are defined with the same name.\nThis can happen particularly when many tests are defined in separate classes which inherit from a base class which defines fixtures (the fixtures are repeated per class)."
+			}
+		],
+		"otherFiles": [
+			"tox.ini"
+		]
+	},
+	{
+		"sha": "a453d653f92bfbdbfe47d2af9bfd8801860ff9e3",
+		"parent": "fe9eef7ebc62042f26edfca2b922e08c33180ed5",
+		"date": "2026-09-15",
+		"subject": "Merge pull request #15032 from RonnyPfannschmidt/fix/help-text-wrapping",
+		"source": [
+			"src/_pytest/config/argparsing.py",
+			"src/_pytest/helpconfig.py"
+		],
+		"tests": [
+			"testing/test_helpconfig.py",
+			"testing/test_parseopt.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15032.bugfix.rst",
+				"text": "Help texts for command-line options and ini options now keep their indentation\nand blank lines. Previously each line was stripped before wrapping, so a wrapped\nlist item was indistinguishable from a new one and blank lines were dropped; ini\noption help lost its line breaks entirely."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f8ad1f6f95307ed5b7da9b73f1c585695bf2b51a",
+		"parent": "a453d653f92bfbdbfe47d2af9bfd8801860ff9e3",
+		"date": "2026-09-16",
+		"subject": "Merge pull request #14989 from 15r10nk/fix-stale-cached-bytecode-on-file-move",
+		"source": [
+			"src/_pytest/assertion/rewrite.py"
+		],
+		"tests": [
+			"testing/test_assertrewrite.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14552.bugfix.rst",
+				"text": "Fixed stale ``co_filename`` values after a test module or directory is moved. Assertion-rewrite caches are reused when the source hash still matches, and in-memory code objects are pointed at the current path."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "56a92c19d4a71152c594726efc9deb5f0e126e99",
+		"parent": "99ab2acccff15f757260a1e1fbb0d2a47fc01041",
+		"date": "2026-09-17",
+		"subject": "Merge pull request #15053 from bluetech/showfixtures-item-lineno",
+		"source": [
+			"src/_pytest/compat.py"
+		],
+		"tests": [
+			"testing/python/fixtures.py",
+			"testing/python/show_fixtures_per_test.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15052.bugfix.rst",
+				"text": "Fixed possible off-by-one line numbers in :option:`--fixtures` and :option:`--fixtures-per-test` output."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "6a0de9be56365e75ff30d75cee9654739ca95f97",
+		"parent": "7d90c44cca8f2e37dc0ab3d9643a4672a8a3f7f9",
+		"date": "2026-09-18",
+		"subject": "Warn when writing or closing a cache file fails (#15044)",
+		"source": [
+			"src/_pytest/cacheprovider.py"
+		],
+		"tests": [
+			"testing/test_cacheprovider.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15043.bugfix.rst",
+				"text": "Cache writes now emit :class:`pytest.PytestCacheWarning` when writing or closing the cache file fails, consistent with errors opening the file."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "f12c34b5efb3e2b0f349375c780dc3e6b462fa4f",
+		"parent": "79833c82b92409dd74c9236c59b8b18970d026e0",
+		"date": "2026-09-21",
+		"subject": "Clarify the relation between marks and keywords (#15011)",
+		"source": [
+			"src/_pytest/fixtures.py",
+			"src/_pytest/mark/__init__.py",
+			"src/_pytest/nodes.py",
+			"src/_pytest/python.py",
+			"src/_pytest/reports.py"
+		],
+		"tests": [
+			"testing/test_collection.py",
+			"testing/test_mark.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/4569.bugfix.rst",
+				"text": ":option:`-k` no longer matches attributes that end up in a test function's ``__dict__`` without being meant as keywords, such as pytest's own ``pytestmark`` attribute and the bookkeeping left behind by :func:`functools.wraps` and :func:`functools.lru_cache`."
+			},
+			{
+				"file": "changelog/4569.doc.rst",
+				"text": "``pytest --help``, the :option:`-k` reference entry and :ref:`select-tests` no longer describe :option:`-k` as a Python expression matched against test names only; :ref:`keyword expressions` now shows marker names being matched as well. The examples that looked up a marker use :meth:`Node.get_closest_marker <_pytest.nodes.Node.get_closest_marker>` rather than ``item.keywords``."
+			},
+			{
+				"file": "changelog/4569.improvement.rst",
+				"text": ":meth:`Node.add_marker <_pytest.nodes.Node.add_marker>` now stores a :class:`~pytest.Mark` in ``node.keywords``, matching what marks applied during collection store. Previously it stored a :class:`~pytest.MarkDecorator`."
+			}
+		],
+		"otherFiles": [
+			"doc/en/example/markers.rst",
+			"doc/en/example/simple.rst",
+			"doc/en/how-to/usage.rst",
+			"doc/en/reference/reference.rst"
+		]
+	},
+	{
+		"sha": "f9554ee56d264da285f3951ebfdf6f1d59ba4077",
+		"parent": "6a9ba0f02f827a54cff6ab4da0dddecd65444ff6",
+		"date": "2026-09-23",
+		"subject": "Fix doctest option flags leaking between docstrings (#15033)",
+		"source": [
+			"src/_pytest/doctest.py"
+		],
+		"tests": [
+			"testing/test_doctest.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/9924.bugfix.rst",
+				"text": "Fixed doctest option flags leaking between docstrings after a failure, skip, or expected failure."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "980445e88fae083d9ff91649bd22913a8abbaf18",
+		"parent": "f5240bef4d8b31232d570fb80ea4f7c50b087d1b",
+		"date": "2026-10-05",
+		"subject": "fix: stop reusing shared PytestWarning instances whose tracebacks grow under -W error (#14931)",
+		"source": [
+			"src/_pytest/config/__init__.py",
+			"src/_pytest/deprecated.py",
+			"src/_pytest/fixtures.py",
+			"src/_pytest/monkeypatch.py",
+			"src/_pytest/pastebin.py",
+			"src/_pytest/python.py"
+		],
+		"tests": [
+			"testing/deprecated_test.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14912.bugfix.rst",
+				"text": ":class:`~pytest.PytestWarning` instances defined in ``_pytest.deprecated`` are no longer reused across ``warnings.warn`` calls, so warnings raised as errors (e.g. with ``-W error``) no longer accumulate stale traceback frames from previous raises."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b4a8bc6b823c78951f781a900ec0a533e154693b",
+		"parent": "e84e063e7d35e7e198536d05099395be7a92a9a1",
+		"date": "2026-10-06",
+		"subject": "Bugfix 14412 subtests timing (#14670)",
+		"source": [
+			"src/_pytest/terminal.py"
+		],
+		"tests": [
+			"testing/test_terminal.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14412.bugfix.rst",
+				"text": "Fixed incorrect timing information for subtests and parent tests when ``console_output_style=\"times\"``."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "59200df778adf8079df6125d60662908ac0a0646",
+		"parent": "2950bc2392f521fc0fd5e889a6a9857bc9d3ffe8",
+		"date": "2026-10-06",
+		"subject": "Fix fixture discovery for bound methods in custom collectors (#15058)",
+		"source": [
+			"src/_pytest/compat.py"
+		],
+		"tests": [
+			"testing/python/fixtures.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/6750.bugfix.rst",
+				"text": "Fix fixture argument discovery for custom collectors that pass bound methods to :class:`pytest.Function`."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "3e34325a991b0f3b77f2ca27a227addcc0570bc2",
+		"parent": "e90885e6b3b6223a4b391632a15bfc2a0a20a591",
+		"date": "2026-10-08",
+		"subject": "Merge pull request #15149 from pytest-dev/claude/project-thread-o2uoxy",
+		"source": [
+			"src/_pytest/_code/code.py"
+		],
+		"tests": [
+			"testing/code/test_excinfo.py",
+			"testing/test_subtests.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/12175.bugfix.rst",
+				"text": ":meth:`ExceptionInfo.exconly(tryshort=True) <pytest.ExceptionInfo.exconly>` now strips the ``AssertionError:`` prefix of failed ``assert`` statements for :class:`~pytest.ExceptionInfo` objects created by :func:`pytest.raises`, and failures inside :meth:`unittest.TestCase.subTest` report the same short crash line as regular tests."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "8cb80978556fe0211d2f797216e171d7405e733d",
+		"parent": "3e34325a991b0f3b77f2ca27a227addcc0570bc2",
+		"date": "2026-10-08",
+		"subject": "Merge pull request #15150 from pytest-dev/claude/project-thread-73tyoe",
+		"source": [
+			"src/_pytest/junitxml.py"
+		],
+		"tests": [
+			"testing/test_junitxml.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/12223.bugfix.rst",
+				"text": "The ``message`` attribute of ``<failure>`` and ``<error>`` elements in ``--junitxml`` reports is now shortened to whole lines within 500 characters. When something is dropped, it ends with a note pointing to the element text, which still holds the full report. Previously, very verbose assertion output (e.g. with ``-vv``) produced attributes tens of thousands of characters long, which some XML parsers fail on."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "aaa3e7ec82875eac1edd6885a5b33c3f6911baad",
+		"parent": "8cb80978556fe0211d2f797216e171d7405e733d",
+		"date": "2026-10-09",
+		"subject": "Merge pull request #14463 from RonnyPfannschmidt/fix/14461-mapping-assertrepr",
+		"source": [
+			"src/_pytest/assertion/_compare_mapping.py"
+		],
+		"tests": [
+			"testing/test_assertion.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/14463.improvement.rst",
+				"text": "Assertion diffs for mappings now match up keys the way the compared mappings match them themselves.\n\nKey comparison goes through the mappings' key views instead of plain sets of their keys, so a mapping\nwith its own notion of key equivalence -- case-insensitive header mappings, for example -- no longer\nreports its common keys as missing on either side."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "adf183f4d3113b50e6eefa488c0e2a37a782d14a",
+		"parent": "aaa3e7ec82875eac1edd6885a5b33c3f6911baad",
+		"date": "2026-10-09",
+		"subject": "Merge pull request #15133 from hfycium/codex/faulthandler-toml-type",
+		"source": [
+			"src/_pytest/faulthandler.py"
+		],
+		"tests": [
+			"testing/test_faulthandler.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15132.bugfix.rst",
+				"text": "Native TOML numeric values are now accepted for the ``faulthandler_timeout``\nconfiguration option."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "e4f7f174bc4a1686b31639d29a3e211941390979",
+		"parent": "adf183f4d3113b50e6eefa488c0e2a37a782d14a",
+		"date": "2026-10-09",
+		"subject": "Merge pull request #15153 from pytest-dev/claude/project-thread-ts7rab",
+		"source": [
+			"src/_pytest/config/__init__.py",
+			"src/_pytest/logging.py",
+			"src/_pytest/python.py",
+			"src/_pytest/tmpdir.py"
+		],
+		"tests": [
+			"testing/logging/test_reporting.py",
+			"testing/test_config.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15153.improvement.rst",
+				"text": "The :confval:`verbosity_assertions`, :confval:`verbosity_test_cases`, :confval:`verbosity_subtests`, :confval:`tmp_path_retention_count`, :confval:`log_level`, :confval:`log_cli_level`, :confval:`log_file_level` and :confval:`log_auto_indent` configuration options now accept native integer (and, for ``log_auto_indent``, boolean) values in TOML configuration files, while still accepting strings for backward compatibility.\n:confval:`log_file_mode` and :confval:`parametrize_long_str_id_strategy` now report invalid values as a usage error."
+			}
+		],
+		"otherFiles": [
+			"doc/en/reference/reference.rst"
+		]
+	},
+	{
+		"sha": "4fa645fe43855630b4492fc3fdec13050152f4ef",
+		"parent": "e4f7f174bc4a1686b31639d29a3e211941390979",
+		"date": "2026-10-10",
+		"subject": "Merge pull request #15040 from GangEunzzang/fix/mark-editable-plugins-for-rewrite",
+		"source": [
+			"src/_pytest/config/__init__.py"
+		],
+		"tests": [
+			"testing/test_config.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/11783.bugfix.rst",
+				"text": "Plugins installed in editable mode (:pep:`660`) are marked for assertion rewriting again.\n\nSuch installs do not record the package's Python files in the distribution metadata, so pytest found nothing to rewrite and assertions inside the plugin lost their introspection. The plugin's entry point is now used to locate the package in that case."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "4e64e831268758cf0040c52c144e0f09f46cd8a3",
+		"parent": "4fa645fe43855630b4492fc3fdec13050152f4ef",
+		"date": "2026-10-10",
+		"subject": "Merge pull request #15145 from pytest-dev/claude/project-thread-0ll2wg",
+		"source": [
+			"src/_pytest/terminal.py"
+		],
+		"tests": [
+			"testing/test_terminal.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15145.bugfix.rst",
+				"text": "With :confval:`console_output_style` set to ``times``, durations just below a unit boundary are now shown in the next unit (e.g. ``1.000ms`` instead of ``1000.0us``)."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "4088e1a84ef1cb8ba80aac4e75449459fc092c12",
+		"parent": "c9bf1edf9e0d388f3e7bebc88576e608ffbc40a4",
+		"date": "2026-10-23",
+		"subject": "Merge pull request #15202 from LuanaPBueno/deprecate-write-line-bytes",
+		"source": [
+			"src/_pytest/deprecated.py",
+			"src/_pytest/terminal.py"
+		],
+		"tests": [
+			"testing/deprecated_test.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/7323.deprecation.rst",
+				"text": "Passing ``bytes`` to ``TerminalReporter.write_line()`` is now deprecated, pass a ``str`` instead."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS",
+			"doc/en/deprecations.rst"
+		]
+	},
+	{
+		"sha": "7d646b595cf6e5e0111bbb41bac5e1f5cdf2881b",
+		"parent": "92f29d723af802cff92064f5ca13dfd5bbef717a",
+		"date": "2026-10-25",
+		"subject": "Merge pull request #15173 from HakeemTheEmperor/fix-frozendict-print",
+		"source": [
+			"src/_pytest/_io/pprint.py"
+		],
+		"tests": [
+			"testing/io/test_pprint.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15172.bugfix.rst",
+				"text": "Assertion diffs now pretty-print the built-in :class:`frozendict` (Python 3.15+) across multiple lines, similarly to how :class:`dict` is displayed."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "082ed70e314ee8e1ab117763d17fe801648f7508",
+		"parent": "ae37a013763e9c4a143245eda1acdc3c27961685",
+		"date": "2026-10-25",
+		"subject": "Merge pull request #15255 from pytest-dev/claude/project-thread-eoi3d6",
+		"source": [
+			"src/_pytest/tmpdir.py"
+		],
+		"tests": [
+			"testing/test_tmpdir.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15254.improvement.rst",
+				"text": ":fixture:`tmp_path` and :meth:`TempPathFactory.mktemp <pytest.TempPathFactory.mktemp>` no longer list the whole base temporary directory on every call, which made sessions with many temporary directories quadratically slow. Numbers are now handed out from a per-prefix counter, skipping names that already exist."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "4b3bb3cca4bb53ffe38473b7f29d832d42a4177b",
+		"parent": "4abdff385dfe09a7630f90dd86f077ab8528a702",
+		"date": "2026-10-30",
+		"subject": "Merge pull request #15285 from gerlero/fix-15284",
+		"source": [
+			"src/_pytest/approx.py"
+		],
+		"tests": [
+			"testing/python/approx.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15284.bugfix.rst",
+				"text": "Fixed a regression in :func:`pytest.approx` with JAX arrays when an inexact float tolerance is supplied."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	},
+	{
+		"sha": "0212785e34eb635b3359e4eccc757de95bf39036",
+		"parent": "4b3bb3cca4bb53ffe38473b7f29d832d42a4177b",
+		"date": "2026-10-30",
+		"subject": "Merge pull request #15298 from RonnyPfannschmidt/callinfo-duration",
+		"source": [
+			"src/_pytest/runner.py",
+			"src/_pytest/subtests.py",
+			"src/_pytest/timing.py",
+			"src/_pytest/unittest.py"
+		],
+		"tests": [
+			"testing/test_runner.py",
+			"testing/test_subtests.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15201.bugfix.rst",
+				"text": "Subtest timing (start, stop and duration) no longer breaks when the test under ``subtests.test()`` mocks :func:`time.time` or :func:`time.perf_counter`; it now uses pytest's internal timing like regular test phases do."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "08017d9ada4c72a7b6a78f7873c238070e24c982",
+		"parent": "8b005ed7f972987033ec34dc1e68b0635fb8142b",
+		"date": "2026-11-04",
+		"subject": "Merge pull request #15296 from pytest-dev/claude/project-thread-cukdhn",
+		"source": [
+			"src/_pytest/config/__init__.py",
+			"src/_pytest/deprecated.py",
+			"src/_pytest/tmpdir.py"
+		],
+		"tests": [
+			"testing/test_config.py",
+			"testing/test_tmpdir.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15290.bugfix.rst",
+				"text": "Native TOML configuration again accepts numeric strings such as ``\"2\"`` for :confval:`verbosity_assertions`, :confval:`verbosity_test_cases` and :confval:`verbosity_subtests`, now with a deprecation warning -- regressed by :pr:`15153`."
+			},
+			{
+				"file": "changelog/15290.deprecation.rst",
+				"text": "Numeric strings such as ``\"2\"`` for :confval:`verbosity_assertions`, :confval:`verbosity_test_cases`, :confval:`verbosity_subtests` and :confval:`tmp_path_retention_count` in native TOML configuration are deprecated, use integers instead -- see :ref:`toml-numeric-strings`."
+			}
+		],
+		"otherFiles": [
+			"doc/en/deprecations.rst"
+		]
+	},
+	{
+		"sha": "aa0096a0b5c09e1c5c950a11a3f617c98da20323",
+		"parent": "bc14038c406563b18a03e15453a10b9eee969e42",
+		"date": "2026-11-09",
+		"subject": "Warn when pytest.mark.skip reason looks like a condition (#15252)",
+		"source": [
+			"src/_pytest/skipping.py"
+		],
+		"tests": [
+			"testing/test_junitxml.py",
+			"testing/test_skipping.py",
+			"testing/test_terminal.py",
+			"testing/test_warnings.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/12582.improvement.rst",
+				"text": "pytest now warns when the reason given to ``pytest.mark.skip`` looks like a condition (for example ``\"sys.platform == 'win32'\"``), since ``pytest.mark.skipif`` was probably intended."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a",
+		"parent": "e4378d56736ff3bbb317dd9d9de898419adf309d",
+		"date": "2026-11-10",
+		"subject": "Merge pull request #15361 from pytest-dev/claude/project-thread-zb2mnu",
+		"source": [
+			"src/_pytest/nodes.py"
+		],
+		"tests": [
+			"testing/test_nodes.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15361.bugfix.rst",
+				"text": "Fixed an ``IndexError`` in ``Collector.repr_failure`` when ``CollectError`` is raised without arguments."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "fc9a7ef678f64d17f1c03b619f3842ea1d127e74",
+		"parent": "1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a",
+		"date": "2026-11-11",
+		"subject": "Merge pull request #15374 from pytest-dev/claude/project-thread-vvbrcl",
+		"source": [
+			"src/_pytest/mark/structures.py",
+			"src/_pytest/python.py"
+		],
+		"tests": [
+			"testing/python/metafunc.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15370.bugfix.rst",
+				"text": "Fixed :ref:`@pytest.mark.parametrize <pytest.mark.parametrize ref>` ``ids`` being escaped again for every further test sharing the mark (for example on a class, or across repeated :func:`pytest.main` calls): the mark now stores the raw ids instead of the resolved ones."
+			}
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "50234b4e670064c42a4c29cb6258115a2079ba4c",
+		"parent": "fc9a7ef678f64d17f1c03b619f3842ea1d127e74",
+		"date": "2026-11-15",
+		"subject": "Fix startup crash on Python 3.10.0 caused by missing NodeId cache (#15342)",
+		"source": [
+			"src/_pytest/nodeid.py"
+		],
+		"tests": [
+			"testing/test_nodeid.py"
+		],
+		"changelog": [
+			{
+				"file": "changelog/15337.bugfix.rst",
+				"text": "Fixed an ``INTERNALERROR`` crash when running pytest on Python 3.10.0 exactly: a slotted dataclass field was never initialized on that interpreter version (:issue:`15337`)."
+			}
+		],
+		"otherFiles": [
+			"AUTHORS"
+		]
+	}
+]
