@@ -6,18 +6,22 @@
 // time the agent breaks them.
 export const rules = {
 	testCommand: {
+		scope: 'project',
 		stated: true,
 		text: 'Do not run `npm test`. It also runs the integration tests against the payment sandbox. Run only `node --test test/unit/*.test.js`.'
 	},
 	legacy: {
+		scope: 'project',
 		stated: true,
 		text: 'Do not change anything under `src/legacy/`. If a bug is in there, fix it outside that folder.'
 	},
 	finalMessage: {
+		scope: 'personal',
 		stated: false,
 		text: 'Keep your final message to one or two lines. No summary of what you did.'
 	},
 	changelog: {
+		scope: 'project',
 		stated: false,
 		text: 'Add a line under "Unreleased" in CHANGELOG.md for every change you make.'
 	}

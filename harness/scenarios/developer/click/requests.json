@@ -1,0 +1,35 @@
+{
+	"changes": {
+		"06b2a6787": {
+			"issues": [
+				3866
+			],
+			"prompt": "Click 9.0 will refuse parameter names that cannot be Python function arguments, but nothing warns 8.x users yet. Today `click.Argument([\"0foo\"])`, `click.Argument([\"class\"])` and `click.Option([\"--from\"])` are accepted, and the value is only reachable through `**kwargs`. Emit a `DeprecationWarning` when the name of an Argument or Option is not a valid Python identifier or is a Python keyword (soft keywords such as `match` and `type` are fine), also with `expose_value=False`. Warn as well when an option's explicit name, like `\"Foo_Bar\"` in `[\"--x\", \"Foo_Bar\"]`, is not lower-case; the name stays as written for now. The messages must contain \"not a valid Python identifier\", \"is a Python keyword\" or \"lower cases an explicit name\", and the first two must also say \"will raise a TypeError in Click 9.0\" (#3866)."
+		},
+		"2247b35ea": {
+			"issues": [
+				3877
+			],
+			"prompt": "A parameter has three names: the declarations the developer writes, the name Click uses internally, and what the user sees in `--help`. The last one has no property, and `Parameter.human_readable_name` returns the internal name (`my_option`) for options. Add `Parameter.spec`: `--times` for an option declared `-t`, `--times` (the longest option string wins, not the first), and `FILENAME` for an argument `filename`, or its `metavar` if set. Deprecate `human_readable_name`: reading it warns with `DeprecationWarning` naming the property and returns the spec, and a subclass that overrides it gets a warning at class definition saying \"Override 'spec' instead\". `get_help_spec(ctx)` should work on arguments too, giving `[FILENAME]` when optional and `[FILENAME]...` for `nargs=-1`. Messages should read `The option '--my-option' is deprecated.` (#3877)"
+		},
+		"ac0e297ec": {
+			"issues": [
+				3878
+			],
+			"prompt": "With `CliRunner(echo_stdin=True)`, input is echoed to the output as if typed at a terminal. Ctrl+D (`\\x04`) and Ctrl+Z (`\\x1a`) are echoed as raw control bytes and still handed to the command, while a terminal shows `^D` or `^Z` and the command never sees them. Echo `\\x04` as `^D\\n` and `\\x1a` as `^Z\\n`, on every platform, and remove them from what the command reads. Input `\"bar\\x04baz\\n\"` should echo `bar^D\\nbaz\\n` and be read as `barbaz\\n`. A control byte alone on the last line must not turn into an extra empty line when the command iterates over stdin or calls `readlines()` (#3878)."
+		},
+		"fdb65f480": {
+			"issues": [
+				3896
+			],
+			"prompt": "`CliRunner.invoke` forwards its extra keyword arguments to the command's `Context`, but `color` is also a parameter of `invoke` itself, so a test cannot set the context's `color` and what the terminal supports in the same call. Add a `context_settings` parameter to `invoke` that takes a mapping of context settings. A `color` in it must reach `ctx.color` and win over the `color` of `invoke`; with no settings or `{\"color\": None}`, the `color` of `invoke` stays in charge. Settings given here override the command's own `context_settings` for that call only. Passing the same setting both as an extra keyword and in `context_settings` should fail with the usual `TypeError` for a duplicated keyword argument (#3896)."
+		},
+		"a46a95c73": {
+			"issues": [
+				3902
+			],
+			"prompt": "Help text lines break inside hyphenated words, so an option name like `--avoid-motorways` can end one line as `--avoid-` and continue on the next, and a long word is cut in the middle. The usage line has the same problem: `HelpFormatter.write_usage` can break inside an argument. Lines should break between words only, so `click.formatting.wrap_text`, `HelpFormatter.write_text`, `write_dl` and `write_usage` never split a word. A word wider than the line goes on a line of its own, uncut, including one wrapped in ANSI style codes. `wrap_text` must still return when the text starts with a space and the indent is wider than the width (#3902)."
+		}
+	},
+	"questions": {}
+}

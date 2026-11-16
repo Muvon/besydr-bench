@@ -1,0 +1,193 @@
+[
+	{
+		"sha": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+		"parent": "3cbaa76b6014be7427d1ab06b4af40f01e7c278e",
+		"date": "2026-09-22",
+		"subject": "Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased (#3866)",
+		"tests": [
+			"tests/test_arguments.py",
+			"tests/test_deprecations.py",
+			"tests/test_options.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"judge": [
+			"tests/test_arguments.py::test_argument_normalizes_an_identifier_decl",
+			"tests/test_arguments.py::test_parameter_name_is_an_identifier_or_deprecated[True-1]",
+			"tests/test_arguments.py::test_parameter_name_is_an_identifier_or_deprecated[False-1]",
+			"tests/test_arguments.py::test_parameter_name_is_an_identifier_or_deprecated[False-2]",
+			"tests/test_arguments.py::test_argument_requires_its_one_declaration",
+			"tests/test_arguments.py::test_argument_name_check_applies_when_not_exposed",
+			"tests/test_arguments.py::test_option_explicit_name_keeps_its_case[omega]",
+			"tests/test_arguments.py::test_option_explicit_name_keeps_its_case[dotted-capital-i]",
+			"tests/test_arguments.py::test_option_explicit_name_keeps_its_case[final-sigma]",
+			"tests/test_arguments.py::test_option_explicit_name_keeps_its_case[capital-sharp-s]",
+			"tests/test_arguments.py::test_option_explicit_name_keeps_its_case[kelvin-sign]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[leading-digit-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[digit-only-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[dot-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[space-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[leading-arabic-indic-digit-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[non-breaking-hyphen-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[en-dash-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[minus-sign-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[zero-width-space-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[soft-hyphen-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[right-to-left-override-argument]",
+			"tests/test_arguments.py::test_parameter_name_not_an_identifier_is_deprecated[empty-argument]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-leading-digit]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-dot]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-space]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-empty-decl]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-unexposed]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-no-decl]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[option-unexposed]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[option-no-decl]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[option-from]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[option-import]",
+			"tests/test_deprecations.py::test_unusable_name_deprecated[argument-class]",
+			"tests/test_deprecations.py::test_unusable_name_names_the_release_that_refuses_it[keyword]",
+			"tests/test_deprecations.py::test_unusable_name_names_the_release_that_refuses_it[non-identifier]",
+			"tests/test_deprecations.py::test_unnormalized_explicit_name_deprecated[mixed-case]",
+			"tests/test_deprecations.py::test_unnormalized_explicit_name_deprecated[upper-case]",
+			"tests/test_deprecations.py::test_unnormalized_explicit_name_deprecated[final-sigma]",
+			"tests/test_deprecations.py::test_unnormalized_explicit_name_deprecated[kelvin-sign]",
+			"tests/test_options.py::test_auto_envvar_flattens_name_case",
+			"tests/test_options.py::test_option_prompt_still_guards_against_a_nameless_option",
+			"tests/test_options.py::test_option_name_check_applies_when_not_exposed",
+			"tests/test_options.py::test_option_name_may_be_a_python_keyword"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+		"parent": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+		"date": "2026-10-04",
+		"subject": "Add `Parameter.spec` and deprecate `human_readable_name` (#3877)",
+		"tests": [
+			"tests/test_arguments.py",
+			"tests/test_deprecations.py",
+			"tests/test_options.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"judge": [
+			"tests/test_arguments.py::test_spec_and_help_spec[kwargs0-FILENAME-FILENAME]",
+			"tests/test_arguments.py::test_spec_and_help_spec[kwargs1-FILENAME-[FILENAME]]",
+			"tests/test_arguments.py::test_spec_and_help_spec[kwargs2-FILENAME-[FILENAME]...]",
+			"tests/test_arguments.py::test_spec_and_help_spec[kwargs3-<file>-<file>]",
+			"tests/test_arguments.py::test_help_spec_matches_help_record[None]",
+			"tests/test_arguments.py::test_help_spec_matches_help_record[path to the file]",
+			"tests/test_deprecations.py::test_parameter_human_readable_name_deprecated[option]",
+			"tests/test_deprecations.py::test_parameter_human_readable_name_deprecated[argument]",
+			"tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated[Parameter]",
+			"tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated[Option]",
+			"tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated[Argument]",
+			"tests/test_options.py::test_spec[param_decls0---times-times]",
+			"tests/test_options.py::test_spec[param_decls1---times-times]",
+			"tests/test_options.py::test_spec[param_decls2--t-t]",
+			"tests/test_options.py::test_spec[param_decls3---times-times]",
+			"tests/test_options.py::test_spec[param_decls4---color-color]",
+			"tests/test_options.py::test_spec[param_decls5-/debug-debug]",
+			"tests/test_options.py::test_spec_with_explicit_name",
+			"tests/test_options.py::test_deprecated_warning[True]",
+			"tests/test_options.py::test_deprecated_warning[USE B INSTEAD]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+		"parent": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+		"date": "2026-11-05",
+		"subject": "Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner` (#3878)",
+		"tests": [
+			"tests/test_testing.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"judge": [
+			"tests/test_testing.py::test_echo_stdin_control_bytes[eot-ends-input]",
+			"tests/test_testing.py::test_echo_stdin_control_bytes[sub-ends-input]",
+			"tests/test_testing.py::test_echo_stdin_control_bytes[eot-alone]",
+			"tests/test_testing.py::test_echo_stdin_control_bytes[eot-mid-chunk]",
+			"tests/test_testing.py::test_echo_stdin_control_byte_is_not_a_line[text]",
+			"tests/test_testing.py::test_echo_stdin_control_byte_is_not_a_line[binary]",
+			"tests/test_testing.py::test_echo_stdin_control_byte_is_not_a_line[readlines]"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	},
+	{
+		"sha": "fdb65f4809719580436acb067410cec64433e5de",
+		"parent": "dd149eb3129d887a22202c3fafa5ceb0e0d7018d",
+		"date": "2026-11-06",
+		"subject": "Add `context_settings` parameter to `CliRunner.invoke` (#3896)",
+		"tests": [
+			"tests/test_termui.py",
+			"tests/test_testing.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"judge": [
+			"tests/test_termui.py::test_tempfile_pager_handles_ansi[strip ansi]",
+			"tests/test_termui.py::test_tempfile_pager_handles_ansi[preserve ansi]",
+			"tests/test_termui.py::test_tempfile_pager_handles_ansi[context preserves ansi]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[no-color-confirm]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[no-color-prompt]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[color-confirm]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[color-prompt]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[context-color-confirm]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[context-color-prompt]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[context-no-color-confirm]",
+			"tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[context-no-color-prompt]",
+			"tests/test_testing.py::test_context_settings_color[False-None-None-False]",
+			"tests/test_testing.py::test_context_settings_color[True-None-None-True]",
+			"tests/test_testing.py::test_context_settings_color[False-context_settings2-None-False]",
+			"tests/test_testing.py::test_context_settings_color[True-context_settings3-None-True]",
+			"tests/test_testing.py::test_context_settings_color[False-context_settings4-None-False]",
+			"tests/test_testing.py::test_context_settings_color[True-context_settings5-None-True]",
+			"tests/test_testing.py::test_context_settings_color[False-context_settings6-True-True]",
+			"tests/test_testing.py::test_context_settings_color[True-context_settings7-True-True]",
+			"tests/test_testing.py::test_context_settings_color[False-context_settings8-False-False]",
+			"tests/test_testing.py::test_context_settings_color[True-context_settings9-False-False]",
+			"tests/test_testing.py::test_context_settings_override_command[100]",
+			"tests/test_testing.py::test_context_settings_override_command[None]",
+			"tests/test_testing.py::test_context_settings_duplicates_extra"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	},
+	{
+		"sha": "a46a95c733d0ed72f63cd2915f2bc4a09a7179f9",
+		"parent": "8abb77a8432e03ed14a95f972b44f905279415a7",
+		"date": "2026-11-12",
+		"subject": "Help pages no longer break a line within a hyphenated word (#3902)",
+		"tests": [
+			"tests/test_compat.py",
+			"tests/test_formatting.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"judge": [
+			"tests/test_formatting.py::test_wrap_text_keeps_words_whole[hyphenated-word]",
+			"tests/test_formatting.py::test_wrap_text_keeps_words_whole[long-word]",
+			"tests/test_formatting.py::test_wrap_text_keeps_words_whole[styled-long-word]",
+			"tests/test_formatting.py::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
+			"tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[hyphenated-options]",
+			"tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[argument-wider-than-line]",
+			"tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[arguments-below-program-name]",
+			"tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_usage]",
+			"tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_text]",
+			"tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_dl]"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	}
+]

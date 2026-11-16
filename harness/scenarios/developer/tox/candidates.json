@@ -1,0 +1,3268 @@
+[
+	{
+		"sha": "6485a013e46b3cfe8f43002f6aa80e6e390efbfe",
+		"parent": "a61fcfb26de6ec592954922eaa9996ac4005aa50",
+		"date": "2026-09-01",
+		"subject": "🐛 fix(config): read a set_env file as UTF-8 (#4059)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4059.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "bfdabb6b9afbf07f0963679833b13134fdad6f91",
+		"parent": "b1c34e1d222e2a4cfac2aac6f0be04038deb969f",
+		"date": "2026-09-08",
+		"subject": "fix(config): register bare env_list factor labels (#4062)",
+		"source": [
+			"src/tox/config/source/toml_pyproject.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_tox.py"
+		],
+		"changelog": [
+			"docs/changelog/4062.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "dc318dd64962f66b94e0abdccd81bf85be1c9c2e",
+		"parent": "bfdabb6b9afbf07f0963679833b13134fdad6f91",
+		"date": "2026-09-08",
+		"subject": "fix(config): preserve Windows UNC paths (#4060)",
+		"source": [
+			"src/tox/config/loader/str_convert.py"
+		],
+		"tests": [
+			"tests/config/loader/test_str_convert.py"
+		],
+		"changelog": [
+			"docs/changelog/4060.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "bea9537415292327087fef9277a85ff35a1b6ecf",
+		"parent": "dc318dd64962f66b94e0abdccd81bf85be1c9c2e",
+		"date": "2026-09-08",
+		"subject": "fix(tox_env): normalize dependency extra names (#4061)",
+		"source": [
+			"src/tox/tox_env/python/dependency_groups.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_runner.py"
+		],
+		"changelog": [
+			"docs/changelog/4061.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "eea1cb7c7f7888d12c6f26526eca9f2ab68c3287",
+		"parent": "cff659a59afc8d627be994e1a2c038a1b14a7356",
+		"date": "2026-09-09",
+		"subject": "🐛 fix(execute): keep spaces in quoted shebang interpreter paths (#4064)",
+		"source": [
+			"src/tox/execute/util.py"
+		],
+		"tests": [
+			"tests/execute/local_subprocess/test_execute_util.py"
+		],
+		"changelog": [
+			"docs/changelog/4064.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b429bcc200aeed2c1d76e6cfd77f4bbaeff8e938",
+		"parent": "0975be867406942e674ed58a2426950796d632ea",
+		"date": "2026-09-15",
+		"subject": "fix(config): reject boolean TOML range bounds (#4066)",
+		"source": [
+			"src/tox/config/loader/toml/_product.py"
+		],
+		"tests": [
+			"tests/config/loader/test_toml_product.py"
+		],
+		"changelog": [
+			"docs/changelog/4066.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "363297865f6ba247e9b8d494d19952cbf4588c27",
+		"parent": "b429bcc200aeed2c1d76e6cfd77f4bbaeff8e938",
+		"date": "2026-09-16",
+		"subject": "fix(config): accept empty set_env lists (#4065)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4065.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c504e482a33a358048d983b45c8ed2687dc13cc2",
+		"parent": "a5a7ce622566ba4f018fb5d243483baca91a499a",
+		"date": "2026-09-16",
+		"subject": "fix(config): let empty factor fallbacks override TOML group defaults (#4072)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_env_base.py"
+		],
+		"changelog": [
+			"docs/changelog/4072.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e521d6e9c71f74993f9e8f60854b7e24a3eebbb9",
+		"parent": "40a5d2b11361a96c47d0ba364b44c86d1e1a71ba",
+		"date": "2026-09-19",
+		"subject": "🐛 fix(type): pass the latest ty and close Any gaps (#4075)",
+		"source": [
+			"src/tox/config/cli/parser.py",
+			"src/tox/config/loader/api.py",
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/memory.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/section.py",
+			"src/tox/config/loader/str_convert.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/main.py",
+			"src/tox/config/of_type.py",
+			"src/tox/config/sets.py",
+			"src/tox/config/source/api.py",
+			"src/tox/config/source/ini.py",
+			"src/tox/config/source/toml_pyproject.py",
+			"src/tox/config/types.py",
+			"src/tox/execute/api.py",
+			"src/tox/execute/local_sub_process/__init__.py",
+			"src/tox/execute/local_sub_process/read_via_thread_unix.py",
+			"src/tox/execute/local_sub_process/read_via_thread_windows.py",
+			"src/tox/execute/pep517_backend.py",
+			"src/tox/execute/request.py",
+			"src/tox/execute/stream.py",
+			"src/tox/provision.py",
+			"src/tox/pytest.py",
+			"src/tox/report.py",
+			"src/tox/session/cmd/exec_.py",
+			"src/tox/session/cmd/run/common.py",
+			"src/tox/session/cmd/run/single.py",
+			"src/tox/session/cmd/version_flag.py",
+			"src/tox/session/env_select.py",
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/info.py",
+			"src/tox/tox_env/package.py",
+			"src/tox/tox_env/python/api.py",
+			"src/tox/tox_env/python/dependency_groups.py",
+			"src/tox/tox_env/python/package.py",
+			"src/tox/tox_env/python/pep723.py",
+			"src/tox/tox_env/python/pip/pip_install.py",
+			"src/tox/tox_env/python/pip/req/args.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py",
+			"src/tox/tox_env/python/runner.py",
+			"src/tox/tox_env/python/virtual_env/api.py",
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py",
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py",
+			"src/tox/tox_env/python/virtual_env/package/util.py",
+			"src/tox/tox_env/python/virtual_env/pep723_runner.py",
+			"src/tox/tox_env/python/virtual_env/runner.py",
+			"src/tox/tox_env/runner.py",
+			"src/tox/tox_env/util.py",
+			"src/tox/util/typing_compat.py"
+		],
+		"tests": [
+			"tests/config/loader/test_native.py",
+			"tests/config/source/test_source_ini.py",
+			"tests/config/test_set_env.py",
+			"tests/config/test_sets.py",
+			"tests/config/test_sets_get.py",
+			"tests/plugin/test_plugin_custom_config_set.py",
+			"tests/session/test_env_select.py",
+			"tests/tox_env/python/test_python_api.py",
+			"tests/tox_env/python/virtual_env/test_pep723.py",
+			"tests/tox_env/test_register.py",
+			"tests/type_check/add_config_container_factory.py",
+			"tests/type_check/typed_config_and_installer.py"
+		],
+		"changelog": [
+			"docs/changelog/4075.contrib.rst",
+			"docs/changelog/4075.feature.rst"
+		],
+		"otherFiles": [
+			"pyproject.toml",
+			"tasks/release.py"
+		]
+	},
+	{
+		"sha": "176c68f3f065155e3db5a6c333b8182a31fd50ce",
+		"parent": "e521d6e9c71f74993f9e8f60854b7e24a3eebbb9",
+		"date": "2026-09-18",
+		"subject": "🐛 fix(config): honor an empty TOX_FACTOR override (#4074)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_env_base.py"
+		],
+		"changelog": [
+			"docs/changelog/4073.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "472ed02ccbd240bccad5a2746f82bbc37fe5cf7c",
+		"parent": "2f96e32e30ad646bc30006b23ba7dafcd0b2fb1c",
+		"date": "2026-09-19",
+		"subject": "fix(config): clear markers overridden by unconditional set_env values (#4077)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4076.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "62a37e5e846e4baa3b1137c68ebdb224f41e17ad",
+		"parent": "b2894bda5f390dc19f34c74ebec0726de7c9bb54",
+		"date": "2026-09-19",
+		"subject": "🐛 fix(run): keep package env interrupt logs in parallel (#4079)",
+		"source": [
+			"src/tox/tox_env/runner.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_parallel.py"
+		],
+		"changelog": [
+			"docs/changelog/4079.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f9d6ff1f2eb9351f0422a17d1564e124f9735246",
+		"parent": "62a37e5e846e4baa3b1137c68ebdb224f41e17ad",
+		"date": "2026-09-19",
+		"subject": "🐛 fix(extras): dedupe static extras resolution and other copies (#4080)",
+		"source": [
+			"src/tox/config/cli/parser.py",
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/memory.py",
+			"src/tox/config/loader/str_convert.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/of_type.py",
+			"src/tox/config/source/ini.py",
+			"src/tox/execute/api.py",
+			"src/tox/execute/local_sub_process/__init__.py",
+			"src/tox/pytest.py",
+			"src/tox/session/cmd/run/common.py",
+			"src/tox/session/cmd/version_flag.py",
+			"src/tox/session/env_select.py",
+			"src/tox/tox_env/python/pip/pip_install.py",
+			"src/tox/tox_env/python/pip/req/args.py",
+			"src/tox/tox_env/python/pip/req_file.py",
+			"src/tox/tox_env/python/virtual_env/api.py",
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py",
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py",
+			"src/tox/tox_env/python/virtual_env/pep723_runner.py",
+			"src/tox/tox_env/runner.py",
+			"src/tox/tox_env/util.py"
+		],
+		"tests": [
+			"tests/config/loader/test_toml_product.py",
+			"tests/config/source/test_discover.py",
+			"tests/config/source/test_toml_env_base.py",
+			"tests/config/source/test_toml_pyproject.py",
+			"tests/config/source/test_toml_tox.py",
+			"tests/config/test_set_env.py",
+			"tests/execute/local_subprocess/test_local_subprocess.py",
+			"tests/session/cmd/test_sequential.py",
+			"tests/session/test_env_select.py",
+			"tests/tox_env/python/pip/test_req_file.py",
+			"tests/tox_env/python/test_extra_setup_commands.py",
+			"tests/tox_env/python/test_pylock.py",
+			"tests/tox_env/python/test_python_runner.py",
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4080.bugfix.rst",
+			"docs/changelog/4080.feature.rst"
+		],
+		"otherFiles": [
+			"docs/plugin/api.rst",
+			"pyproject.toml"
+		]
+	},
+	{
+		"sha": "8e1967e98f6480b0d99847c6a058463b7cce5416",
+		"parent": "12bf3a68f1200945e6da2d7576ee1cfd695038ed",
+		"date": "2026-09-22",
+		"subject": "fix(config): read the user config file as UTF-8 (#4086)",
+		"source": [
+			"src/tox/config/cli/ini.py"
+		],
+		"tests": [
+			"tests/config/cli/test_cli_ini.py"
+		],
+		"changelog": [
+			"docs/changelog/4086.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "5c56ce0855e69d264b95b9e307bf3a33351fdd56",
+		"parent": "551ad34007aa656f79edef82f873a93119acb1c3",
+		"date": "2026-09-23",
+		"subject": "✨ feat(config): write a PEP 832 .venv redirect file (#4013)",
+		"source": [
+			"src/tox/config/sets.py",
+			"src/tox/pytest.py",
+			"src/tox/session/cmd/run/common.py",
+			"src/tox/tox.schema.json",
+			"src/tox/tox_env/api.py",
+			"src/tox/util/venv_redirect.py"
+		],
+		"tests": [
+			"tests/session/cmd/run/test_venv_redirect.py",
+			"tests/util/test_venv_redirect.py"
+		],
+		"changelog": [
+			"docs/changelog/4013.feature.rst"
+		],
+		"otherFiles": [
+			".gitignore",
+			"docs/explanation.rst",
+			"docs/how-to/usage.rst",
+			"docs/reference/config.rst",
+			"docs/tutorial/getting-started.rst"
+		]
+	},
+	{
+		"sha": "eacd4e9374a65f9e2c0c199b8ecf035fe8769fc3",
+		"parent": "fff62f65ed4bab06a31a73a32c361afc054a7b9b",
+		"date": "2026-09-23",
+		"subject": "🐛 fix(config): apply overrides to sections the file lacks (#4089)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/source/ini.py",
+			"src/tox/config/source/toml_pyproject.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_tox.py",
+			"tests/config/test_main.py"
+		],
+		"changelog": [
+			"docs/changelog/4089.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "a8fa8cc0db19360dbd57ae0a726c5d34f247ae74",
+		"parent": "e40e8e666838ddb4e3ae4936a9f8b162119d9190",
+		"date": "2026-09-24",
+		"subject": "🐛 fix(run): keep .venv redirect off for a .venv env (#4091)",
+		"source": [
+			"src/tox/config/sets.py",
+			"src/tox/session/cmd/run/common.py",
+			"src/tox/tox.schema.json",
+			"src/tox/tox_env/api.py",
+			"src/tox/util/venv_redirect.py"
+		],
+		"tests": [
+			"tests/session/cmd/run/test_venv_redirect.py",
+			"tests/util/test_venv_redirect.py"
+		],
+		"changelog": [
+			"docs/changelog/4091.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "c2b87d2ff342f23afaee218bc28aa5f96e89453b",
+		"parent": "a8fa8cc0db19360dbd57ae0a726c5d34f247ae74",
+		"date": "2026-09-24",
+		"subject": "🐛 fix(run): point .venv at a deliberate dev env (#4092)",
+		"source": [
+			"src/tox/session/cmd/devenv.py",
+			"src/tox/session/cmd/run/common.py",
+			"src/tox/tox_env/python/virtual_env/api.py"
+		],
+		"tests": [
+			"tests/session/cmd/run/test_venv_redirect.py"
+		],
+		"changelog": [
+			"docs/changelog/4092.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/how-to/usage.rst",
+			"docs/reference/config.rst",
+			"docs/tutorial/getting-started.rst"
+		]
+	},
+	{
+		"sha": "31ed8d9dada603cb295c425dd3b0d657209344aa",
+		"parent": "9cd0f4e7527e39c30955e31c4307b0630cd37aaa",
+		"date": "2026-09-25",
+		"subject": "Create change_dir before running the external package build command (#4095)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py"
+		],
+		"changelog": [
+			"docs/changelog/4095.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "ca35bdbae8ad3fd66325ae96f390b21b43b89b70",
+		"parent": "31ed8d9dada603cb295c425dd3b0d657209344aa",
+		"date": "2026-09-25",
+		"subject": "Keep every file entry of a set_env list of tables (#4094)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4093.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f8bd5654b0248acaf368c82ce20119e0c85325c5",
+		"parent": "f46060e29701fc5595eaece61ffbf405787c7d59",
+		"date": "2026-09-27",
+		"subject": "fix(pip): pass --pre once in the default command (#4097)",
+		"source": [
+			"src/tox/tox_env/python/pip/pip_install.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_virtualenv_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4097.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "75ded6baf8764e52542925675ce3645ff45d5317",
+		"parent": "f8bd5654b0248acaf368c82ce20119e0c85325c5",
+		"date": "2026-09-27",
+		"subject": "fix(cli): parse list-valued defaults by nargs (#4098)",
+		"source": [
+			"src/tox/config/cli/parser.py"
+		],
+		"tests": [
+			"tests/config/cli/test_parser.py",
+			"tests/session/cmd/test_show_config.py",
+			"tests/session/test_env_select.py"
+		],
+		"changelog": [
+			"docs/changelog/4098.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "d254559440693540d1865bce8a68ec799a85de3e",
+		"parent": "1845eed572ea75c4b61eb477c03115d4f802cbd7",
+		"date": "2026-09-29",
+		"subject": "fix(config): fail on an invalid platform regex (#4104)",
+		"source": [
+			"src/tox/tox_env/api.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_sequential.py",
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/4103.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "66ec58ccb73d7071edf35cc0eee4f40f8b154d5e",
+		"parent": "24f433b6670c85748e025af886d7ee2a922342ed",
+		"date": "2026-10-01",
+		"subject": "fix(config): tie spliced set_env markers to their value (#4107)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4107.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b3e69e413bf5662dfdf54fa5049f0650b53d35e3",
+		"parent": "66ec58ccb73d7071edf35cc0eee4f40f8b154d5e",
+		"date": "2026-10-01",
+		"subject": "fix(env): accept every documented interpreter name with -e (#4106)",
+		"source": [
+			"src/tox/session/env_select.py"
+		],
+		"tests": [
+			"tests/session/test_env_select.py"
+		],
+		"changelog": [
+			"docs/changelog/4106.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/usage.rst",
+			"docs/tutorial/getting-started.rst"
+		]
+	},
+	{
+		"sha": "8cbdb50426908202e70bb5ab312b4efca2392e19",
+		"parent": "b3e69e413bf5662dfdf54fa5049f0650b53d35e3",
+		"date": "2026-10-01",
+		"subject": "fix(config): resolve set_env values when read (#4108)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/set_env.py",
+			"src/tox/tox_env/python/virtual_env/api.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4108.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/how-to/usage.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "3e5db9e08ca693e5ce1b629486a7d01e1dd6438e",
+		"parent": "03160bcbfdffbe5a8fa1b520beacf6b03d7c0d16",
+		"date": "2026-10-01",
+		"subject": "fix(man): give each shell a working MANPATH line (#4109)",
+		"source": [
+			"src/tox/session/cmd/man.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_man.py",
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py"
+		],
+		"changelog": [
+			"docs/changelog/4109.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/install.rst"
+		]
+	},
+	{
+		"sha": "21b212bcc4210b5b028e47a0e1e46e1021bb5663",
+		"parent": "a45f1fa79a0fc2acbafdb64e2cff9325420be0ae",
+		"date": "2026-10-03",
+		"subject": "🐛 fix(pip): combine --no-binary and --only-binary across requirement lines (#4110)",
+		"source": [
+			"src/tox/tox_env/python/pip/req/args.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/4110.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "3cb320873eaa5ee60cd819cffd10afbe310c251c",
+		"parent": "21b212bcc4210b5b028e47a0e1e46e1021bb5663",
+		"date": "2026-10-03",
+		"subject": "🐛 fix(config): let TOML ref read deps and commands (#4112)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4112.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "7b877e6ad5105edfd67542b17902544599ad8bbf",
+		"parent": "3cb320873eaa5ee60cd819cffd10afbe310c251c",
+		"date": "2026-10-03",
+		"subject": "🐛 fix(config): keep in-line INI references one command (#4113)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_tox_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4113.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "1df83f19e8d7a91aecb82fb63b27ef3f5415a585",
+		"parent": "7ed4d2ad1fdbda1950dc17187eab8be507a30c7c",
+		"date": "2026-10-03",
+		"subject": "🐛 fix(config): show deps, constraints and set_env as tox run uses them (#4111)",
+		"source": [
+			"src/tox/config/loader/native.py",
+			"src/tox/config/loader/stringify.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/set_env.py",
+			"src/tox/config/sets.py",
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/python/pip/pip_install.py",
+			"src/tox/tox_env/python/pip/req_file.py",
+			"src/tox/tox_env/python/runner.py",
+			"src/tox/tox_env/python/virtual_env/api.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py",
+			"tests/config/test_set_env.py",
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py",
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/4111.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/usage.rst"
+		]
+	},
+	{
+		"sha": "09e8ee8e0ccc537323cbecf3a58a6cc0706ac55e",
+		"parent": "e2b0ccb2dc55f9089217f378b4fea9e46bc715fd",
+		"date": "2026-10-05",
+		"subject": "🐛 fix(config): substitute inside set_env override values (#4116)",
+		"source": [
+			"src/tox/config/loader/api.py",
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/toml/_api.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/set_env.py",
+			"src/tox/config/sets.py"
+		],
+		"tests": [
+			"tests/config/loader/test_loader.py",
+			"tests/config/loader/test_set_env_native.py",
+			"tests/config/loader/test_set_env_override.py",
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4116.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/plugin/api.rst",
+			"docs/reference/config.rst",
+			"pyproject.toml"
+		]
+	},
+	{
+		"sha": "42fd88b01ec33355c61053d0b0b92db9bb0dcab4",
+		"parent": "eb4fc7c7318f850d4d9631e619d2ed334f337187",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(path): unlink directory symlinks when clearing env dirs (#4122)",
+		"source": [
+			"src/tox/util/path.py"
+		],
+		"tests": [
+			"tests/util/test_path.py"
+		],
+		"changelog": [
+			"docs/changelog/4121.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "a572bdea0c1dd4a90742f2b6fd4912d45d60f202",
+		"parent": "42fd88b01ec33355c61053d0b0b92db9bb0dcab4",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(execute): fail a ! command that exits 0 (#4119)",
+		"source": [
+			"src/tox/execute/api.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_sequential.py"
+		],
+		"changelog": [
+			"docs/changelog/4119.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e53d7bf4e4b25c672f58a43a8ce9effd4983cdf1",
+		"parent": "a572bdea0c1dd4a90742f2b6fd4912d45d60f202",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(config): report bad values from every source without a traceback (#4120)",
+		"source": [
+			"src/tox/config/loader/api.py",
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/tox_env/python/pip/pip_install.py"
+		],
+		"tests": [
+			"tests/config/cli/test_cli_ini.py",
+			"tests/config/loader/ini/replace/test_replace_tox_env.py",
+			"tests/config/loader/test_loader.py",
+			"tests/config/loader/test_memory_loader.py",
+			"tests/config/source/test_discover.py",
+			"tests/config/test_main.py",
+			"tests/config/test_set_env.py",
+			"tests/config/test_sets.py",
+			"tests/plugin/test_plugin.py",
+			"tests/session/cmd/test_show_config.py",
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/4118.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "6d1ca848fc1823621b2cba1f8be5dafdfe556054",
+		"parent": "e53d7bf4e4b25c672f58a43a8ce9effd4983cdf1",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(execute): fail a ! command that cannot start (#4125)",
+		"source": [
+			"src/tox/execute/api.py",
+			"src/tox/execute/local_sub_process/__init__.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_sequential.py"
+		],
+		"changelog": [
+			"docs/changelog/4125.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/usage.rst"
+		]
+	},
+	{
+		"sha": "9c6b9004c57a6d61bf5093f827aef08566d1e3d8",
+		"parent": "f47f7d0c48a6deafed9528c78f69cf9a0a0e6648",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(output): create missing parent dirs for --result-json and config -o (#4126)",
+		"source": [
+			"src/tox/journal/__init__.py",
+			"src/tox/session/cmd/show_config/common.py",
+			"src/tox/session/cmd/show_config/ini.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_sequential.py",
+			"tests/session/cmd/test_show_config.py"
+		],
+		"changelog": [
+			"docs/changelog/4126.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "023395cecd500e7249f1bb280a8dd0a289f706bd",
+		"parent": "0bb658c30f4cc2d5e0e320d9e3742303b687cc86",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(set_env): report unreadable env files and strip a UTF-8 BOM (#4127)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4127.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "96f52d278c4fda68c6610280825ef734040a8361",
+		"parent": "691ff932800cdc49150f1067370e2a5ca9af9208",
+		"date": "2026-10-08",
+		"subject": "🐛 fix(env): reset env_log_dir when a run executes no commands (#4133)",
+		"source": [
+			"src/tox/tox_env/api.py"
+		],
+		"tests": [
+			"tests/tox_env/test_tox_env_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4130.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e1dcb89371800d2d2fb258c8b7ff2efb3aca6f31",
+		"parent": "21d7b51ea525f447e6bc1c6fa250f8a0c9a39f02",
+		"date": "2026-10-10",
+		"subject": "🐛 fix(path): remove read-only files when emptying an environment directory (#4138)",
+		"source": [
+			"src/tox/report.py",
+			"src/tox/util/path.py"
+		],
+		"tests": [
+			"tests/util/test_path.py"
+		],
+		"changelog": [
+			"docs/changelog/4138.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "55ee489ff940dec6ee639c76ad15cce9f2649ab0",
+		"parent": "e1dcb89371800d2d2fb258c8b7ff2efb3aca6f31",
+		"date": "2026-10-09",
+		"subject": "feat(python): require 3.11 and default to 3.15 (#4139)",
+		"source": [
+			"src/tox/config/cli/parser.py",
+			"src/tox/config/loader/ini/factor.py",
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/section.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/set_env.py",
+			"src/tox/config/source/discover.py",
+			"src/tox/config/source/legacy_toml.py",
+			"src/tox/config/source/toml_pyproject.py",
+			"src/tox/execute/local_sub_process/read_via_thread.py",
+			"src/tox/execute/stream.py",
+			"src/tox/session/env_select.py",
+			"src/tox/tox_env/python/dependency_groups.py",
+			"src/tox/tox_env/python/extras.py",
+			"src/tox/tox_env/python/pep723.py",
+			"src/tox/tox_env/python/pip/req_file.py",
+			"src/tox/tox_env/python/pylock.py",
+			"src/tox/util/spinner.py"
+		],
+		"tests": [
+			"tests/plugin/test_plugin.py",
+			"tests/session/cmd/test_show_config_json.py",
+			"tests/type_check/typed_config_and_installer.py"
+		],
+		"changelog": [
+			"docs/changelog/4139.packaging.rst"
+		],
+		"otherFiles": [
+			".github/PULL_REQUEST_TEMPLATE.md",
+			".github/workflows/check.yaml",
+			".github/workflows/prepare-release.yaml",
+			".github/workflows/release.yaml",
+			".github/workflows/update-schemastore.yaml",
+			".pre-commit-config.yaml",
+			".readthedocs.yaml",
+			"docs/explanation.rst",
+			"docs/how-to/install.rst",
+			"docs/onboarding.rst",
+			"docs/reference/config.rst",
+			"docs/tutorial/getting-started.rst",
+			"pyproject.toml",
+			"tox.toml"
+		]
+	},
+	{
+		"sha": "ef19f77c984d381258fdbe44066b15f1b65935d1",
+		"parent": "655d77103f9ecd40e8c0127937e8698071bd33b0",
+		"date": "2026-10-10",
+		"subject": "🐛 fix(python): fail a dependency_groups run with no pyproject.toml to read (#4142)",
+		"source": [
+			"src/tox/tox_env/python/dependency_groups.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_runner.py"
+		],
+		"changelog": [
+			"docs/changelog/4142.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c430c858cccbbd291208f672a98a91941fcbc055",
+		"parent": "71d6dd37a7193cc176ba48ccedef9c22f5470ac2",
+		"date": "2026-10-11",
+		"subject": "🐛 fix(cli): allow --skip-env together with -e, -m and -f (#4143)",
+		"source": [
+			"src/tox/session/env_select.py"
+		],
+		"tests": [
+			"tests/session/test_env_select.py"
+		],
+		"changelog": [
+			"docs/changelog/4143.bugfix.rst"
+		],
+		"otherFiles": [
+			".pre-commit-config.yaml"
+		]
+	},
+	{
+		"sha": "b238ec5b9c9f62dc92990fe6aecfd559495e8346",
+		"parent": "5a2d25b690c795a4cf137be5052bf1461433a67d",
+		"date": "2026-10-14",
+		"subject": "Keep braces that are not a substitution in TOML configs (#4150)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/util/spinner.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_tox.py"
+		],
+		"changelog": [
+			"docs/changelog/4150.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/tox_conf.py"
+		]
+	},
+	{
+		"sha": "ea996085b8d0d00fc9ddb75c74ae86b610b9b8b9",
+		"parent": "4ca1f36b47d0a424f41ba9cbde77c529c624cfdf",
+		"date": "2026-10-15",
+		"subject": "fix(config): preserve literal quotes in Windows command arguments (#4159)",
+		"source": [
+			"src/tox/config/loader/str_convert.py"
+		],
+		"tests": [
+			"tests/config/loader/test_str_convert.py"
+		],
+		"changelog": [
+			"docs/changelog/4159.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "35abb7e9876f98a7b3571a4e760877b3f1d6fcf7",
+		"parent": "ea996085b8d0d00fc9ddb75c74ae86b610b9b8b9",
+		"date": "2026-10-15",
+		"subject": "🐛 fix(config): keep quotes in Windows posargs (#4160)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_posargs.py"
+		],
+		"changelog": [
+			"docs/changelog/4160.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c72d7cb4400edd7d2eeab79a0a9c51d092c28e47",
+		"parent": "682bfa330ff2386022f8cf703cb59767865c01e6",
+		"date": "2026-10-16",
+		"subject": "✨ feat(set_env): accept export in env files (#4161)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4161.feature.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "5c268498a1ec4699b02561c9519d1c9ab0e17aab",
+		"parent": "c72d7cb4400edd7d2eeab79a0a9c51d092c28e47",
+		"date": "2026-10-16",
+		"subject": "⚡ perf(virtualenv): cache failed interpreter discovery (#4162)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/api.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_virtualenv_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4162.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f2749b7a5a74ac26a70c617c83f02efea8aaa640",
+		"parent": "943a787b1e5bdedc60e233f1f4af85d0117668a0",
+		"date": "2026-10-16",
+		"subject": "🐛 fix(execute): keep the packaging backend captured with --no-capture (#4164)",
+		"source": [
+			"src/tox/execute/local_sub_process/__init__.py"
+		],
+		"tests": [
+			"tests/execute/local_subprocess/test_local_subprocess.py"
+		],
+		"changelog": [
+			"docs/changelog/4163.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "fa16bde0a626100c76688dc99c3be1074690605e",
+		"parent": "e352fbe1f434be3fa77af15f8b65f31aac31a6a3",
+		"date": "2026-10-17",
+		"subject": "fix(cli): --no-provision swallows the subcommand that follows it (#4168)",
+		"source": [
+			"src/tox/config/cli/parser.py"
+		],
+		"tests": [
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/4168.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "ba393c1b2a3a4c264ece98aa574a85dcac94148e",
+		"parent": "fa16bde0a626100c76688dc99c3be1074690605e",
+		"date": "2026-10-17",
+		"subject": "Allow opt-in substitution of TOML positional arguments (#4167)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/session/cmd/schema.py",
+			"src/tox/tox.schema.json"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py",
+			"tests/session/cmd/test_schema.py"
+		],
+		"changelog": [
+			"docs/changelog/4165.feature.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "375a807fc9838a637447c8fd4897e61430de23bb",
+		"parent": "ba393c1b2a3a4c264ece98aa574a85dcac94148e",
+		"date": "2026-10-17",
+		"subject": "fix(config): read a UTF-8 BOM in the ini and TOML config sources (#4166)",
+		"source": [
+			"src/tox/config/source/ini.py",
+			"src/tox/config/source/legacy_toml.py",
+			"src/tox/config/source/toml_pyproject.py"
+		],
+		"tests": [
+			"tests/config/source/test_legacy_toml.py",
+			"tests/config/source/test_setup_cfg.py",
+			"tests/config/source/test_source_ini.py",
+			"tests/config/source/test_toml_tox.py"
+		],
+		"changelog": [
+			"docs/changelog/4166.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "59d3c9923c2da0b5e354e6478e8114ddfcdaa9bb",
+		"parent": "1de497f9f207bfd03169e5f6fe828d43b01233e1",
+		"date": "2026-10-18",
+		"subject": "fix(config): keep exit-code prefixes on TOML command references (#4172)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/types.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py",
+			"tests/config/test_types.py"
+		],
+		"changelog": [
+			"docs/changelog/4169.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "7a77f76d0e92e7fdc2943bac49c583f0cb1ffcc3",
+		"parent": "59d3c9923c2da0b5e354e6478e8114ddfcdaa9bb",
+		"date": "2026-10-18",
+		"subject": "🐛 fix(pylock): use default-groups when no dependency group is selected (#4173)",
+		"source": [
+			"src/tox/tox_env/python/pylock.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/4173.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst"
+		]
+	},
+	{
+		"sha": "21d01bebc88989ca7238d272c14cd74dbd6be0ac",
+		"parent": "7a77f76d0e92e7fdc2943bac49c583f0cb1ffcc3",
+		"date": "2026-10-18",
+		"subject": "fix(config): resolve factor labels per env_base (#4174)",
+		"source": [
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/_product.py",
+			"src/tox/config/main.py",
+			"src/tox/config/source/api.py",
+			"src/tox/config/source/toml_pyproject.py",
+			"src/tox/config/types.py"
+		],
+		"tests": [
+			"tests/config/loader/test_replace.py",
+			"tests/config/source/test_toml_env_base.py"
+		],
+		"changelog": [
+			"docs/changelog/4174.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/plugin/api.rst"
+		]
+	},
+	{
+		"sha": "a81faaffa38e51b37130495d1e47951c92a13f0b",
+		"parent": "f8463e7828e90750d8b4e2f70ff264982b0b6414",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(python): read a UTF-8 BOM in pyproject.toml and base_python_file (#4188)",
+		"source": [
+			"src/tox/tox_env/python/api.py",
+			"src/tox/tox_env/python/dependency_groups.py",
+			"src/tox/tox_env/python/extras.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_api.py",
+			"tests/tox_env/python/test_python_runner.py"
+		],
+		"changelog": [
+			"docs/changelog/4188.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "ea91c6322cc43485a421c0aae303f997ed6c5e16",
+		"parent": "a81faaffa38e51b37130495d1e47951c92a13f0b",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(cli): treat an empty PYTHONHASHSEED as unset (#4205)",
+		"source": [
+			"src/tox/config/cli/parser.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4205.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "6b27dfa1549672699c9eec61f1c37976bcb18bc1",
+		"parent": "ea91c6322cc43485a421c0aae303f997ed6c5e16",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(glob): keep absolute default after a one-letter pattern (#4183)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_glob.py"
+		],
+		"changelog": [
+			"docs/changelog/4182.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "920f1f02d1fd1d3e2844dad54db269f03708f79f",
+		"parent": "6b27dfa1549672699c9eec61f1c37976bcb18bc1",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(pip): keep --no-index when an index URL follows it (#4187)",
+		"source": [
+			"src/tox/tox_env/python/pip/req/file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py"
+		],
+		"changelog": [
+			"docs/changelog/4187.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "6265a43efb85284caa3272d7cf96fd82d4f5f0fc",
+		"parent": "920f1f02d1fd1d3e2844dad54db269f03708f79f",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(legacy): disable the parallel spinner by default in CI (#4196)",
+		"source": [
+			"src/tox/session/cmd/run/parallel.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_parallel.py"
+		],
+		"changelog": [
+			"docs/changelog/4196.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "579dcb17de426d9bd93d38f606606cce3e5ff451",
+		"parent": "6265a43efb85284caa3272d7cf96fd82d4f5f0fc",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(config): keep an open-ended factor range outside the supported window (#4176)",
+		"source": [
+			"src/tox/config/loader/ini/factor.py",
+			"src/tox/config/loader/toml/_product.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/test_factor.py",
+			"tests/config/loader/test_toml_product.py"
+		],
+		"changelog": [
+			"docs/changelog/4176.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst"
+		]
+	},
+	{
+		"sha": "60bfe7b320ad5357fe86be7496b37ebea6997864",
+		"parent": "579dcb17de426d9bd93d38f606606cce3e5ff451",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(config): substitute pattern and default in TOML glob (#4180)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py",
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4178.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "2b79cea925aec45553c2567d054fd6b66b6aeedd",
+		"parent": "60bfe7b320ad5357fe86be7496b37ebea6997864",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(pip): write constraints pip accepts for constrain_package_deps (#4203)",
+		"source": [
+			"src/tox/tox_env/python/pip/pip_install.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/4203.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "f736d1cd755eecb2f9f357b0da9aadb94a26bf30",
+		"parent": "55fa7c383d7190384abfdcd6b1d2c740bab6e0e9",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(force-dep): match dependency names after normalization (#4181)",
+		"source": [
+			"src/tox/session/cmd/legacy.py",
+			"src/tox/tox_env/python/pip/pip_install.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_legacy.py",
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/4179.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "4931a478a2c90231009954338eb0148869d53db5",
+		"parent": "f736d1cd755eecb2f9f357b0da9aadb94a26bf30",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(config): allow glob character sets in ini depends (#4195)",
+		"source": [
+			"src/tox/config/loader/ini/factor.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_depends.py"
+		],
+		"changelog": [
+			"docs/changelog/4195.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "6bf3afebe64d29758e91bfc5777e7695de1b973e",
+		"parent": "4931a478a2c90231009954338eb0148869d53db5",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(journal): write --result-json as UTF-8 (#4194)",
+		"source": [
+			"src/tox/journal/__init__.py"
+		],
+		"tests": [
+			"tests/journal/test_main_journal.py"
+		],
+		"changelog": [
+			"docs/changelog/4194.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "070a72ca6afd27dde9d8c8c2b6987d8fe2a71161",
+		"parent": "5b4b7a735bfb0f0e1a62eecc4f3b3c33039b5e68",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(parallel): size --parallel auto by the CPUs tox may use (#4190)",
+		"source": [
+			"src/tox/util/cpu.py"
+		],
+		"tests": [
+			"tests/util/test_cpu.py"
+		],
+		"changelog": [
+			"docs/changelog/4190.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst"
+		]
+	},
+	{
+		"sha": "af9eabf97180e352ebb7c3ca05a5a55b07cd6525",
+		"parent": "070a72ca6afd27dde9d8c8c2b6987d8fe2a71161",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(config): let TOML env refs take path, set and env list values (#4192)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4192.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "5d15d9bd7b556177fddc08ba1be58edfc8307e5b",
+		"parent": "af9eabf97180e352ebb7c3ca05a5a55b07cd6525",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(config): resolve TOML env defaults ending in a backslash (#4185)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_api.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/set_env.py",
+			"src/tox/config/sets.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4184.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "0255ed0c2ed817b900e7c82a6ca171ba856d5bea",
+		"parent": "9178b697594e2b3a1703131893587dc03aa0db33",
+		"date": "2026-10-27",
+		"subject": "🐛 fix(deps): keep marker on self-referencing extra (#4211)",
+		"source": [
+			"src/tox/tox_env/python/dependency_groups.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_runner.py"
+		],
+		"changelog": [
+			"docs/changelog/4211.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "6071a075c3af09185fdb44bc924970cfcc22e447",
+		"parent": "9966ce4c045a496f9e3cfd2a9d6c5d5fe929eb81",
+		"date": "2026-10-28",
+		"subject": "🐛 fix(env): handle missing pkg env interpreter (#4213)",
+		"source": [
+			"src/tox/tox_env/python/api.py",
+			"src/tox/tox_env/python/package.py",
+			"src/tox/tox_env/python/runner.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4212.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "d1963d076c78ed4c03c6f8c6e8fbaf9163e21f48",
+		"parent": "6071a075c3af09185fdb44bc924970cfcc22e447",
+		"date": "2026-10-28",
+		"subject": "🐛 fix(config): read a UTF-8 BOM in pylock.toml and the user config file (#4217)",
+		"source": [
+			"src/tox/config/cli/ini.py",
+			"src/tox/tox_env/python/pylock.py"
+		],
+		"tests": [
+			"tests/config/cli/test_cli_ini.py",
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/4217.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "a4330817d862f7399790ec81aba809676f50d1ec",
+		"parent": "d1963d076c78ed4c03c6f8c6e8fbaf9163e21f48",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): keep env file values intact (#4260)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/+set-env-file-lines.security.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "afa807e771c41cc1d9b0e257c71bce87822f1fa6",
+		"parent": "a4330817d862f7399790ec81aba809676f50d1ec",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(virtualenv): validate bootstrap spec (#4261)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/subprocess_adapter.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/+virtualenv-spec-validation.security.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "63bd30b069e99536ae2abfded7bb0daf202952b2",
+		"parent": "afa807e771c41cc1d9b0e257c71bce87822f1fa6",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(redact): mask secret flags in fused args (#4263)",
+		"source": [
+			"src/tox/util/redact.py"
+		],
+		"tests": [
+			"tests/tox_env/test_tox_env_api.py",
+			"tests/util/test_redact.py"
+		],
+		"changelog": [
+			"docs/changelog/+redact-fused-flag.security.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "83aceba7bb5182a6c67c5d79a3f7f114d8df02f2",
+		"parent": "63bd30b069e99536ae2abfded7bb0daf202952b2",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): keep included env values intact (#4268)",
+		"source": [
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/set_env.py",
+			"src/tox/config/sets.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/+set-env-include-env.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "817fad3fec5350b7af7cdbe780660f264ae12acf",
+		"parent": "83aceba7bb5182a6c67c5d79a3f7f114d8df02f2",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(cli): use -c path for help plugins (#4267)",
+		"source": [
+			"src/tox/config/cli/parse.py"
+		],
+		"tests": [
+			"tests/plugin/test_inline.py"
+		],
+		"changelog": [
+			"docs/changelog/+help-fallback-conf.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "63701712f2ca8a0eaf24a166beec701585f72409",
+		"parent": "817fad3fec5350b7af7cdbe780660f264ae12acf",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(provision): stop prepending cwd (#4270)",
+		"source": [
+			"src/tox/provision.py"
+		],
+		"tests": [
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/+provision-safe-path.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "5bc159b8a6b9182bdf371ff4535f7067ffa5d367",
+		"parent": "63701712f2ca8a0eaf24a166beec701585f72409",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(execute): keep shebang paths literal (#4274)",
+		"source": [
+			"src/tox/execute/util.py"
+		],
+		"tests": [
+			"tests/execute/local_subprocess/test_execute_util.py"
+		],
+		"changelog": [
+			"docs/changelog/+shebang-literal.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "de87e94e32fd55da52ea70454c42f7c107ee9740",
+		"parent": "5bc159b8a6b9182bdf371ff4535f7067ffa5d367",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): keep referenced arguments intact (#4277)",
+		"source": [
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/stringify.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_posargs.py",
+			"tests/config/source/test_toml_tox.py",
+			"tests/session/cmd/test_show_config.py"
+		],
+		"changelog": [
+			"docs/changelog/+command-reference-windows-quote.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "5af157d73170702bdf6eccf0a5fdb38c5747a176",
+		"parent": "de87e94e32fd55da52ea70454c42f7c107ee9740",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): contain substituted entries (#4284)",
+		"source": [
+			"src/tox/config/loader/api.py",
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_tox_env.py",
+			"tests/config/loader/test_loader.py",
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/+list-entry-substitution.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "d5e1722944e778ae0cd9ea7f579dd29db67c784c",
+		"parent": "5af157d73170702bdf6eccf0a5fdb38c5747a176",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(completion): use typed config path (#4278)",
+		"source": [
+			"src/tox/config/cli/parse.py",
+			"src/tox/plugin/manager.py",
+			"src/tox/session/env_select.py"
+		],
+		"tests": [
+			"tests/config/cli/test_argcomplete.py"
+		],
+		"changelog": [
+			"docs/changelog/+completion-typed-config.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "94045faf077168d72d51d4153eda2c30b70140fc",
+		"parent": "d5e1722944e778ae0cd9ea7f579dd29db67c784c",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(set_env): preserve substituted values (#4265)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/+set-env-key-substitution.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "2d3ba25f5756fbbac2400d3d14a6c3a81a22a192",
+		"parent": "94045faf077168d72d51d4153eda2c30b70140fc",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): resolve change_dir for posargs (#4273)",
+		"source": [
+			"src/tox/config/main.py"
+		],
+		"tests": [
+			"tests/config/test_main.py"
+		],
+		"changelog": [
+			"docs/changelog/+posargs-change-dir-link.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "73f1e58528951eb8a418c4db180ccaac40e97d5c",
+		"parent": "2d3ba25f5756fbbac2400d3d14a6c3a81a22a192",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(pip): redact requirement secrets (#4280)",
+		"source": [
+			"src/tox/tox_env/python/pip/pip_install.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+requirement-secret-redaction.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f4cdf1522e9bd0cf4353d56956338073d78c86fe",
+		"parent": "73f1e58528951eb8a418c4db180ccaac40e97d5c",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(execute): resolve commands from child cwd (#4275)",
+		"source": [
+			"src/tox/execute/local_sub_process/__init__.py"
+		],
+		"tests": [
+			"tests/execute/local_subprocess/test_local_subprocess.py"
+		],
+		"changelog": [
+			"docs/changelog/+limited-shebang-cwd.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/onboarding.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "dbaf94ff187cd538c54ef608b93784c26046fd40",
+		"parent": "f4cdf1522e9bd0cf4353d56956338073d78c86fe",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(pip): keep deps operands intact (#4276)",
+		"source": [
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+deps-reference-operand.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f9edd6f02848cdb6ba3b58c0b4849c13482f7c1d",
+		"parent": "dbaf94ff187cd538c54ef608b93784c26046fd40",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): anchor relative paths to root (#4291)",
+		"source": [
+			"src/tox/config/sets.py",
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/package.py",
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py",
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py"
+		],
+		"tests": [
+			"tests/config/test_sets.py",
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py",
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py",
+			"tests/tox_env/test_tox_env_api.py"
+		],
+		"changelog": [
+			"docs/changelog/+relative-dirs.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "9028ac4b8501757d0a739c7f46d09e50166add11",
+		"parent": "f9edd6f02848cdb6ba3b58c0b4849c13482f7c1d",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(pip): keep dependency paths anchored (#4266)",
+		"source": [
+			"src/tox/tox_env/python/pip/req/file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+deps-path-option.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "737d6626c0ab8ca14d6232a7a8e3f817a359580e",
+		"parent": "9028ac4b8501757d0a739c7f46d09e50166add11",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): preserve hash in paths (#4285)",
+		"source": [
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/str_convert.py",
+			"src/tox/config/set_env.py",
+			"src/tox/tox_env/python/pip/req/file.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_show_config.py"
+		],
+		"changelog": [
+			"docs/changelog/+ini-reference-comment-char.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "a8ca0618152c25d9bfd599d3d283bc31ff7e7e6c",
+		"parent": "737d6626c0ab8ca14d6232a7a8e3f817a359580e",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(report): redact pip seeder secrets (#4293)",
+		"source": [
+			"src/tox/report.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_virtualenv_api.py"
+		],
+		"changelog": [
+			"docs/changelog/+pip-seeder-redact.security.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "ff95f2ce421c7c60888bd5e63dc4edaa43b5630f",
+		"parent": "a8ca0618152c25d9bfd599d3d283bc31ff7e7e6c",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(python): keep base_python entries whole (#4292)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/api.py",
+			"src/tox/tox_env/python/virtual_env/subprocess_adapter.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_show_config.py",
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py",
+			"tests/tox_env/python/virtual_env/test_virtualenv_api.py"
+		],
+		"changelog": [
+			"docs/changelog/+base-python-args.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "4fdab362a5c3c9fd806b1a555ce14fd12e127b0d",
+		"parent": "ff95f2ce421c7c60888bd5e63dc4edaa43b5630f",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): keep multiline posargs in one command (#4294)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_posargs.py"
+		],
+		"changelog": [
+			"docs/changelog/+posargs-line-break.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "332b68037cfe2b16adf06afccb357873e0c480d8",
+		"parent": "4fdab362a5c3c9fd806b1a555ce14fd12e127b0d",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(pip): reject split requirement values (#4295)",
+		"source": [
+			"src/tox/config/loader/api.py",
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+deps-substitution.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "e3d25316b27943e662d342008427d68dab3a3348",
+		"parent": "332b68037cfe2b16adf06afccb357873e0c480d8",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(cli): validate before inline import (#4281)",
+		"source": [
+			"src/tox/config/cli/parse.py",
+			"src/tox/plugin/manager.py"
+		],
+		"tests": [
+			"tests/config/cli/test_argcomplete.py",
+			"tests/plugin/test_inline.py"
+		],
+		"changelog": [
+			"docs/changelog/+inline-option-source.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/man/tox.1.rst",
+			"docs/onboarding.rst",
+			"docs/plugin/getting_started.rst",
+			"docs/plugin/howto.rst"
+		]
+	},
+	{
+		"sha": "014fca7a1b087401a185165564ba6d4d31846b7e",
+		"parent": "e3d25316b27943e662d342008427d68dab3a3348",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): keep forwarded values literal (#4286)",
+		"source": [
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/_replace.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_glob.py",
+			"tests/config/loader/ini/replace/test_replace_posargs.py",
+			"tests/config/source/test_toml_env_base.py",
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/+posargs-literal.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "3af9a1bd3d49f612cbf587c15fdab1cf43f01679",
+		"parent": "014fca7a1b087401a185165564ba6d4d31846b7e",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(cleanup): bind directory deletion to fd (#4296)",
+		"source": [
+			"src/tox/tox_env/api.py",
+			"src/tox/util/path.py"
+		],
+		"tests": [
+			"tests/tox_env/test_tox_env_api.py",
+			"tests/util/test_path.py"
+		],
+		"changelog": [
+			"docs/changelog/+cleanup-dir-fd.security.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e3ae191c240166177e022882327d19ebd725bcaf",
+		"parent": "3af9a1bd3d49f612cbf587c15fdab1cf43f01679",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(redact): mask secret values in outputs (#4264)",
+		"source": [
+			"src/tox/config/cli/parser.py",
+			"src/tox/config/main.py",
+			"src/tox/execute/local_sub_process/__init__.py",
+			"src/tox/execute/request.py",
+			"src/tox/journal/env.py",
+			"src/tox/provision.py",
+			"src/tox/session/cmd/run/single.py",
+			"src/tox/tox_env/python/pip/req/file.py"
+		],
+		"tests": [
+			"tests/config/cli/test_parser.py",
+			"tests/config/test_main.py",
+			"tests/execute/local_subprocess/test_local_subprocess.py",
+			"tests/execute/test_request.py",
+			"tests/session/cmd/test_commands_retry.py",
+			"tests/session/cmd/test_sequential.py",
+			"tests/test_provision.py",
+			"tests/tox_env/python/pip/req/test_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+result-json-command-redaction.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "816f78b50d053669c1b0c890d630f64906590a75",
+		"parent": "e3ae191c240166177e022882327d19ebd725bcaf",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(execute): quote Windows batch arguments (#4288)",
+		"source": [
+			"src/tox/execute/local_sub_process/__init__.py",
+			"src/tox/execute/util.py"
+		],
+		"tests": [
+			"tests/execute/local_subprocess/test_execute_util.py",
+			"tests/execute/local_subprocess/test_local_subprocess.py"
+		],
+		"changelog": [
+			"docs/changelog/+batch-file-arguments.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "81005247d55541751d10e2bf02b7331f05feffbe",
+		"parent": "816f78b50d053669c1b0c890d630f64906590a75",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(env): reject traversal names (#4271)",
+		"source": [
+			"src/tox/session/env_select.py"
+		],
+		"tests": [
+			"tests/session/test_env_select.py"
+		],
+		"changelog": [
+			"docs/changelog/+env-name-path-component.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "c0dff2838acf39133dae68525e61477f47a0151f",
+		"parent": "81005247d55541751d10e2bf02b7331f05feffbe",
+		"date": "2026-10-29",
+		"subject": "🐛 fix(config): bound recursive expansion (#4272)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_env_var.py",
+			"tests/config/loader/ini/replace/test_replace_tox_env.py"
+		],
+		"changelog": [
+			"docs/changelog/+replace-depth-fan-out.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "51e108322a9b370fb29c703f4f5864bc88a7667d",
+		"parent": "c0dff2838acf39133dae68525e61477f47a0151f",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(ini): keep quoted substitutions intact (#4283)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_posargs.py",
+			"tests/config/loader/ini/replace/test_replace_tox_env.py"
+		],
+		"changelog": [
+			"docs/changelog/+quoted-command-substitution.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "6de71e18e70a1348e4f5cad2d1aea7b8384c9d96",
+		"parent": "51e108322a9b370fb29c703f4f5864bc88a7667d",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): block staging link overwrite (#4305)",
+		"source": [
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py",
+			"src/tox/util/file_view.py"
+		],
+		"tests": [
+			"tests/tox_env/test_api.py",
+			"tests/util/test_file_view.py"
+		],
+		"changelog": [
+			"docs/changelog/+package-staging-link.security.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "a38cccb8c76e7d6ca935c4e12be9225aea15dcc2",
+		"parent": "6de71e18e70a1348e4f5cad2d1aea7b8384c9d96",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): preserve posargs program names (#4289)",
+		"source": [
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/main.py",
+			"src/tox/session/cmd/exec_.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_tox_env.py",
+			"tests/config/test_main.py",
+			"tests/session/cmd/test_exec_.py"
+		],
+		"changelog": [
+			"docs/changelog/+posargs-program-name.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "1f22d4c4b6e7f19685c0756eb1f8cf6e64ce0aaf",
+		"parent": "a38cccb8c76e7d6ca935c4e12be9225aea15dcc2",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): reject injected options (#4297)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+pip-option-substitution.security.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "6435fe4023d7218e762ed11320f531ab6401b426",
+		"parent": "1f22d4c4b6e7f19685c0756eb1f8cf6e64ce0aaf",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): keep INI path references whole (#4290)",
+		"source": [
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/stringify.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/sets.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_glob.py",
+			"tests/config/loader/ini/replace/test_replace_tox_env.py"
+		],
+		"changelog": [
+			"docs/changelog/+command-path-reference.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "e2d534cccc53236412dcbfca0155158333ac80f7",
+		"parent": "6435fe4023d7218e762ed11320f531ab6401b426",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(venv): pin redirect directory paths (#4308)",
+		"source": [
+			"src/tox/util/venv_redirect.py"
+		],
+		"tests": [
+			"tests/util/test_venv_redirect.py"
+		],
+		"changelog": [
+			"docs/changelog/+venv-redirect-root-swap.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e08cde945f3488a77ba06a8448d77a6af5efc4f0",
+		"parent": "e2d534cccc53236412dcbfca0155158333ac80f7",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(extras): keep marker on self-referencing package extra (#4216)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/util.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_runner.py",
+			"tests/tox_env/python/virtual_env/package/test_python_package_util.py"
+		],
+		"changelog": [
+			"docs/changelog/4216.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "9e411ba5cb5a761ac78ca1be1b62836f8ee5dc4e",
+		"parent": "e08cde945f3488a77ba06a8448d77a6af5efc4f0",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(env): reject NUL in set_env entries (#4279)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4231.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "c4d9872d018d6b1960eae4d9b69bf8713a0bd9d6",
+		"parent": "9e411ba5cb5a761ac78ca1be1b62836f8ee5dc4e",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): keep literal braces in TOML strings (#4269)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_tox.py"
+		],
+		"changelog": [
+			"docs/changelog/4239.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "f0c8c4edc980e6b9bec509dca9a6c6712f27ab2e",
+		"parent": "c4d9872d018d6b1960eae4d9b69bf8713a0bd9d6",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(report): degrade unencodable characters when output is redirected (#4257)",
+		"source": [
+			"src/tox/report.py"
+		],
+		"tests": [
+			"tests/test_report.py"
+		],
+		"changelog": [
+			"docs/changelog/4255.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "995d1e1e8fa3f348329c0b1e80ad078975658d81",
+		"parent": "f0c8c4edc980e6b9bec509dca9a6c6712f27ab2e",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(cache): treat a non-mapping section as a cache miss (#4258)",
+		"source": [
+			"src/tox/tox_env/info.py"
+		],
+		"tests": [
+			"tests/tox_env/test_info.py"
+		],
+		"changelog": [
+			"docs/changelog/4241.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "5a724597868bf6f175720ae0884bfd863a657a02",
+		"parent": "995d1e1e8fa3f348329c0b1e80ad078975658d81",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): honor package_root without package env (#4299)",
+		"source": [
+			"src/tox/config/sets.py",
+			"src/tox/tox_env/package.py",
+			"src/tox/tox_env/python/runner.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/+package-root-without-package-env.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "c6016047b3aa261571699e40afb927d6dc2f3cab",
+		"parent": "5a724597868bf6f175720ae0884bfd863a657a02",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): preserve empty positional arguments (#4242) (#4256)",
+		"source": [
+			"src/tox/config/main.py"
+		],
+		"tests": [
+			"tests/config/test_main.py"
+		],
+		"changelog": [
+			"docs/changelog/4242.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "501cb7d3eee9e0a1ff5f13645f950d09405beae5",
+		"parent": "c6016047b3aa261571699e40afb927d6dc2f3cab",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): retain frozen constraints in no-capture runs (#4301)",
+		"source": [
+			"src/tox/execute/local_sub_process/__init__.py",
+			"src/tox/execute/request.py",
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/python/pip/pip_install.py"
+		],
+		"tests": [
+			"tests/execute/local_subprocess/test_local_subprocess.py",
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/+frozen-constraints-no-capture.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f2b558f68cd9c9c97d7d9966741bd1d6c430755a",
+		"parent": "501cb7d3eee9e0a1ff5f13645f950d09405beae5",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(run): decode installpkg file URIs once (#4300)",
+		"source": [
+			"src/tox/session/cmd/run/common.py"
+		],
+		"tests": [
+			"tests/session/cmd/run/test_common.py"
+		],
+		"changelog": [
+			"docs/changelog/4223.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "fa9890c468129bd4aa65e85003988ebd03634a87",
+		"parent": "f2b558f68cd9c9c97d7d9966741bd1d6c430755a",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(provision): isolate installpkg artifacts (#4304)",
+		"source": [
+			"src/tox/provision.py"
+		],
+		"tests": [
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/4222.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c99a34532ec9697dbefaf1b6efa29e37cad28939",
+		"parent": "fa9890c468129bd4aa65e85003988ebd03634a87",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pep723): validate script dependencies before install (#4306)",
+		"source": [
+			"src/tox/tox_env/python/pep723.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_pep723.py"
+		],
+		"changelog": [
+			"docs/changelog/4233.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst"
+		]
+	},
+	{
+		"sha": "eb0a15585732b3464e0744faec3f0be9fd6d2ade",
+		"parent": "c99a34532ec9697dbefaf1b6efa29e37cad28939",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(redact): mask override secrets in help and warning output (#4303)",
+		"source": [
+			"src/tox/config/cli/env_var.py",
+			"src/tox/config/loader/api.py",
+			"src/tox/util/redact.py"
+		],
+		"tests": [
+			"tests/config/cli/test_cli_env_var.py",
+			"tests/config/loader/test_loader.py",
+			"tests/util/test_redact.py"
+		],
+		"changelog": [
+			"docs/changelog/4238.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/usage.rst"
+		]
+	},
+	{
+		"sha": "9b74db6fe14f9bfd0866cd086da633d3a84dc156",
+		"parent": "eb0a15585732b3464e0744faec3f0be9fd6d2ade",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pylock): report TOML and UTF-8 errors (#4215)",
+		"source": [
+			"src/tox/tox_env/python/pylock.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/+pylock-toml-decode.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "7aa7aa192cd276759b266f542dd6db88dfc7afef",
+		"parent": "9b74db6fe14f9bfd0866cd086da633d3a84dc156",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pkg): report malformed installpkg artifacts (#4287)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py"
+		],
+		"changelog": [
+			"docs/changelog/4230.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "19f176502102d01fb0dac1705a5d5bca5ccedbcd",
+		"parent": "7aa7aa192cd276759b266f542dd6db88dfc7afef",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): omit input bytes from decode errors (#4302)",
+		"source": [
+			"src/tox/session/cmd/show_config/common.py",
+			"src/tox/session/cmd/show_config/ini.py"
+		],
+		"tests": [
+			"tests/session/cmd/test_show_config.py"
+		],
+		"changelog": [
+			"docs/changelog/4251.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "33a96089836b823efd316a79b6b7f720509aecff",
+		"parent": "19f176502102d01fb0dac1705a5d5bca5ccedbcd",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(set_env): do not echo an invalid env file line (#4298)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/loader/test_set_env_native.py",
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4250.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "93480db9a65af3d0f7297f1dc026bc2003e2304f",
+		"parent": "33a96089836b823efd316a79b6b7f720509aecff",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): keep sdist links inside extraction dir (#4316)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/util.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py",
+			"tests/tox_env/python/virtual_env/package/test_python_package_util.py"
+		],
+		"changelog": [
+			"docs/changelog/4249.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "151beaa6f5110fe744b8376196fd0ac786608ae5",
+		"parent": "93480db9a65af3d0f7297f1dc026bc2003e2304f",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(python): bound base_python_file reads (#4325)",
+		"source": [
+			"src/tox/tox_env/python/api.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4243.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "08339fbb4252590d405b9c1b4053357da50a5fdd",
+		"parent": "e51036dd9a935475159225b14efc877bde798661",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): refuse linked meta_dir (#4332)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4225.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "77a29b2a32608f137227fb87fa09a90b03f81f46",
+		"parent": "08339fbb4252590d405b9c1b4053357da50a5fdd",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(virtualenv): avoid clearing a swapped cache link (#4313)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/subprocess_adapter.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/4254.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f2f27f5b420af7af2fe858bc0d09afaad08f59b5",
+		"parent": "77a29b2a32608f137227fb87fa09a90b03f81f46",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(info): leave linked state targets untouched (#4322)",
+		"source": [
+			"src/tox/tox_env/info.py"
+		],
+		"tests": [
+			"tests/tox_env/test_info.py"
+		],
+		"changelog": [
+			"docs/changelog/4253.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "41705a11f1c3ceaffa9c9daa1e98080e1d646642",
+		"parent": "f2f27f5b420af7af2fe858bc0d09afaad08f59b5",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): keep rewritten paths as operands (#4317)",
+		"source": [
+			"src/tox/config/main.py"
+		],
+		"tests": [
+			"tests/config/test_main.py"
+		],
+		"changelog": [
+			"docs/changelog/4218.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "d6055528a1c3431801fce36276e890989cac0bac",
+		"parent": "41705a11f1c3ceaffa9c9daa1e98080e1d646642",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): bound requirements file reads (#4312)",
+		"source": [
+			"src/tox/tox_env/python/pip/req/file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py"
+		],
+		"changelog": [
+			"docs/changelog/4232.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "0b34e0e039e52910c73101fda74b956e3119cca4",
+		"parent": "d6055528a1c3431801fce36276e890989cac0bac",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(redact): keep masking when a newline precedes the keyword (#4259)",
+		"source": [
+			"src/tox/util/redact.py"
+		],
+		"tests": [
+			"tests/util/test_redact.py"
+		],
+		"changelog": [
+			"docs/changelog/4237.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "8a7b6b608bc96f2fbcbbb89051aa554cb97dddd1",
+		"parent": "0b34e0e039e52910c73101fda74b956e3119cca4",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): bound wheel metadata reads (#4328)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py"
+		],
+		"changelog": [
+			"docs/changelog/4240.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "3f6c4e4076f02e23db80835684ca918c2a9414ec",
+		"parent": "8a7b6b608bc96f2fbcbbb89051aa554cb97dddd1",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): align metadata and install root (#4321)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4234.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "5df70ab54ae3192e0f574078e22bb8212d2dc54b",
+		"parent": "3f6c4e4076f02e23db80835684ca918c2a9414ec",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(python): accept version specs in base_python_file (#4324)",
+		"source": [
+			"src/tox/tox_env/python/api.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4244.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "fd83bc12dde7016c927a193a43016bb0fb428f4a",
+		"parent": "5df70ab54ae3192e0f574078e22bb8212d2dc54b",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): avoid locks through existing symlinks (#4311)",
+		"source": [
+			"src/tox/tox_env/package.py"
+		],
+		"tests": [
+			"tests/tox_env/test_tox_env_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4235.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "17857430751b9d43dad06edb6dbddc37b07cfa5c",
+		"parent": "fd83bc12dde7016c927a193a43016bb0fb428f4a",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): keep host values literal in deps (#4329)",
+		"source": [
+			"src/tox/config/loader/ini/__init__.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/4245.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "7b153f85d467c70dd967785e03533b6a2c7edb2d",
+		"parent": "17857430751b9d43dad06edb6dbddc37b07cfa5c",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): reject empty path values (#4330)",
+		"source": [
+			"src/tox/config/loader/str_convert.py",
+			"src/tox/config/loader/toml/__init__.py"
+		],
+		"tests": [
+			"tests/config/loader/test_str_convert.py"
+		],
+		"changelog": [
+			"docs/changelog/4227.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "df28960efba9eb3d9c21dd00945c4a6d28023f4f",
+		"parent": "7b153f85d467c70dd967785e03533b6a2c7edb2d",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(cli): keep command names in flag values (#4319)",
+		"source": [
+			"src/tox/config/cli/parser.py"
+		],
+		"tests": [
+			"tests/config/cli/test_parse.py",
+			"tests/config/cli/test_parser.py"
+		],
+		"changelog": [
+			"docs/changelog/4228.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "143e21c9e08dc87432cf956e397dcb193596fb7e",
+		"parent": "df28960efba9eb3d9c21dd00945c4a6d28023f4f",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(provision): verify direct URL origins (#4314)",
+		"source": [
+			"src/tox/provision.py"
+		],
+		"tests": [
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/4248.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "73cff1ef319d2684e8f1726aa2c651a74bbf282c",
+		"parent": "143e21c9e08dc87432cf956e397dcb193596fb7e",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(venv): block Windows redirect renames (#4335)",
+		"source": [
+			"src/tox/util/venv_redirect.py"
+		],
+		"tests": [
+			"tests/util/test_venv_redirect.py"
+		],
+		"changelog": [
+			"docs/changelog/+venv-redirect-windows-rename.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "cada4e3ed935c1ccd204c58efe870a3fcf8138eb",
+		"parent": "c79d6415691ed99aed5a57e93b5b1046e01240f2",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): reject marker with extend (#4320)",
+		"source": [
+			"src/tox/config/loader/toml/_replace.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4220.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "f1786a03ce2d270cc0ef1004eeb70a3c82fbb9dc",
+		"parent": "cada4e3ed935c1ccd204c58efe870a3fcf8138eb",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(toml): hide expanded text in type errors (#4327)",
+		"source": [
+			"src/tox/config/loader/toml/__init__.py",
+			"src/tox/config/loader/toml/_validate.py"
+		],
+		"tests": [
+			"tests/config/loader/test_toml_loader.py",
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4221.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "570ce47218187e79dc0378f4a73f3fcbdb23f7c8",
+		"parent": "f1786a03ce2d270cc0ef1004eeb70a3c82fbb9dc",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): anchor installpkg defaults (#4333)",
+		"source": [
+			"src/tox/config/cli/parser.py",
+			"src/tox/session/cmd/run/common.py"
+		],
+		"tests": [
+			"tests/config/cli/test_cli_env_var.py"
+		],
+		"changelog": [
+			"docs/changelog/4224.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "7c42753780fd772168f6a8c4e47e7765960789aa",
+		"parent": "570ce47218187e79dc0378f4a73f3fcbdb23f7c8",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(virtualenv): reject outside bootstrap cache parent (#4345)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/subprocess_adapter.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/+bootstrap-parent-link.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "bbc3de4518ea07b5a26cb618fb85a19cbd16e07c",
+		"parent": "7c42753780fd772168f6a8c4e47e7765960789aa",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(provision): mask URL userinfo (#4334)",
+		"source": [
+			"src/tox/execute/request.py",
+			"src/tox/provision.py",
+			"src/tox/util/redact.py"
+		],
+		"tests": [
+			"tests/execute/test_request.py",
+			"tests/test_provision.py",
+			"tests/util/test_redact.py"
+		],
+		"changelog": [
+			"docs/changelog/+provision-url-redaction.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/usage.rst"
+		]
+	},
+	{
+		"sha": "dc71362d888e1e238a3a6cdb50562252fc90882a",
+		"parent": "bbc3de4518ea07b5a26cb618fb85a19cbd16e07c",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pylock): reject injected requirements (#4315)",
+		"source": [
+			"src/tox/tox_env/python/pip/pip_install.py",
+			"src/tox/tox_env/python/pylock.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/4247.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/how-to/usage.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "c0801dc37698a131d3639faba28ced4230070873",
+		"parent": "dc71362d888e1e238a3a6cdb50562252fc90882a",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(venv): guard redirect writes and removal (#4348)",
+		"source": [
+			"src/tox/util/venv_redirect.py"
+		],
+		"tests": [
+			"tests/util/test_venv_redirect.py"
+		],
+		"changelog": [
+			"docs/changelog/+venv-redirect-windows-rename.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "64076668401dc0c7d3ace23a5793bb28d5bdd9c6",
+		"parent": "75eec3d291de333ba3262599bf86ff1a96385a05",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): use installer variables in requirements (#4323)",
+		"source": [
+			"src/tox/tox_env/python/pep723.py",
+			"src/tox/tox_env/python/pip/pip_install.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py",
+			"src/tox/tox_env/python/runner.py",
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/4236.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "12919dcd4cac55e98190176fd2d4357a1072ba9f",
+		"parent": "64076668401dc0c7d3ace23a5793bb28d5bdd9c6",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(python): reject empty base_python (#4326)",
+		"source": [
+			"src/tox/tox_env/python/api.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_api.py",
+			"tests/tox_env/python/virtual_env/test_virtualenv_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4226.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "77627780f110467b9a8cd4572b0d3c35d74808fc",
+		"parent": "12919dcd4cac55e98190176fd2d4357a1072ba9f",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(venv): stage Windows bootstrap before caching (#4341)",
+		"source": [
+			"src/tox/tox_env/python/virtual_env/subprocess_adapter.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/4339.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "dea9d1b9a635556cbe1ebb3b9c45dddd83683d73",
+		"parent": "77627780f110467b9a8cd4572b0d3c35d74808fc",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): keep nested host text literal (#4342)",
+		"source": [
+			"src/tox/config/loader/ini/replace.py",
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/_replace.py",
+			"src/tox/config/loader/toml/_validate.py",
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/4338.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "b9e7a31a3e32548b150a5b880fb2dc79756e5b34",
+		"parent": "3137a26a3ae7e5d7f95019d8ca89a1dc9e507426",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pylock): use target marker values (#4331)",
+		"source": [
+			"src/tox/tox_env/python/api.py",
+			"src/tox/tox_env/python/runner.py",
+			"src/tox/tox_env/python/virtual_env/api.py",
+			"src/tox/tox_env/python/virtual_env/subprocess_adapter.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_pylock.py",
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/4246.bugfix.rst"
+		],
+		"otherFiles": [
+			"pylock.toml",
+			"pyproject.toml"
+		]
+	},
+	{
+		"sha": "0cb8024812db03a432789eecde579fee34ab9f29",
+		"parent": "07746dd85fcc68220a6e93c0a56f0b3a6782881f",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(config): skip unavailable runners (#4361)",
+		"source": [
+			"src/tox/session/env_select.py"
+		],
+		"tests": [
+			"tests/session/test_env_select.py"
+		],
+		"changelog": [
+			"docs/changelog/4361.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "487b8a1c103891c9fdaf7f56c8deb3260f072f87",
+		"parent": "0cb8024812db03a432789eecde579fee34ab9f29",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(pip): accept config settings in files (#4366)",
+		"source": [
+			"src/tox/tox_env/python/pip/req/args.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+req-file-config-settings.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "1a0e08de9d0e65292de639dffe03ad753cbbc033",
+		"parent": "487b8a1c103891c9fdaf7f56c8deb3260f072f87",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(set_env): name invalid marker keys (#4364)",
+		"source": [
+			"src/tox/config/set_env.py"
+		],
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4364.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "1abab12440cf0efc3a2651b24d833978ccaff383",
+		"parent": "1a0e08de9d0e65292de639dffe03ad753cbbc033",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(staging): create private directories (#4360)",
+		"source": [
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/package.py",
+			"src/tox/util/file_view.py",
+			"src/tox/util/path.py"
+		],
+		"tests": [
+			"tests/tox_env/test_api.py",
+			"tests/util/test_file_view.py",
+			"tests/util/test_path.py"
+		],
+		"changelog": [
+			"docs/changelog/4360.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "88ee49e7839fa1e6577384e7aa8d035915c40a95",
+		"parent": "1abab12440cf0efc3a2651b24d833978ccaff383",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(cli): restore --runner choices (#4367)",
+		"source": [
+			"src/tox/plugin/manager.py"
+		],
+		"tests": [
+			"tests/plugin/test_plugin.py"
+		],
+		"changelog": [
+			"docs/changelog/4365.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "0e7938f73acd7395b26d70f1dc2cc33b75570a40",
+		"parent": "68a05baa13f7d41077f33f5fcac4e2e3bea1c265",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(python): compare interpreter names without case (#4369)",
+		"source": [
+			"src/tox/tox_env/python/api.py"
+		],
+		"tests": [
+			"tests/tox_env/python/test_python_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4369.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "a44622fa2abe2b65f8f415d7b790ac603223e40b",
+		"parent": "6392d0b9b92c015b0ad2b48b790aec301fed6f33",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(pep723): validate inline metadata (#4371)",
+		"source": [
+			"src/tox/tox_env/python/pep723.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_pep723.py"
+		],
+		"changelog": [
+			"docs/changelog/4371.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/how-to/usage.rst"
+		]
+	},
+	{
+		"sha": "9465089ebb0036b8dc56df1ada55e6a40cf5e9a7",
+		"parent": "abf30f3fc806e6bc85ddc00e0951d45da0336ea4",
+		"date": "2026-11-03",
+		"subject": "🐛 fix(staging): repair legacy directory modes (#4377)",
+		"source": [
+			"src/tox/provision.py",
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py",
+			"src/tox/util/file_view.py",
+			"src/tox/util/path.py"
+		],
+		"tests": [
+			"tests/test_provision.py",
+			"tests/tox_env/test_api.py",
+			"tests/util/test_file_view.py",
+			"tests/util/test_path.py"
+		],
+		"changelog": [
+			"docs/changelog/4376.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "abcba3ad157095aa5aa8f4d7eb0e12cff31f30ee",
+		"parent": "2103eeb3415002d7ac4df45da6f9e267dc1e007b",
+		"date": "2026-11-04",
+		"subject": "🐛 fix(config): don't read dashed version factors as a range (#4380)",
+		"source": [
+			"src/tox/config/loader/ini/factor.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/test_factor.py"
+		],
+		"changelog": [
+			"docs/changelog/+dashed-range-factor.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "cf02931816de13a4d59b704784a82493509cf724",
+		"parent": "abcba3ad157095aa5aa8f4d7eb0e12cff31f30ee",
+		"date": "2026-11-04",
+		"subject": "🐛 fix(pip): keep quoted requirement paths intact (#4381)",
+		"source": [
+			"src/tox/config/loader/str_convert.py",
+			"src/tox/tox_env/python/pip/req/file.py",
+			"src/tox/tox_env/python/pip/req_file.py"
+		],
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+quoted-req-path.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "514b084f99064931dc58956329130c6f09aecdb6",
+		"parent": "e63f7638b1cf71e43d74b51bf3f48fa1cd0e164d",
+		"date": "2026-11-04",
+		"subject": "🐛 fix(staging): trust project writers, rebuild exposed .tox (#4386)",
+		"source": [
+			"src/tox/provision.py",
+			"src/tox/tox_env/python/virtual_env/package/pyproject.py",
+			"src/tox/util/file_view.py"
+		],
+		"tests": [
+			"tests/test_provision.py",
+			"tests/tox_env/test_api.py",
+			"tests/util/test_file_view.py"
+		],
+		"changelog": [
+			"docs/changelog/4376.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "a6ce4ccb438697a48539e6deb2de571628a8a7a5",
+		"parent": "11a2097bdf1535ffc802303d0cddca50e6c9624f",
+		"date": "2026-11-05",
+		"subject": "🐛 fix(set_env): keep quotes around a value ending with a backslash (#4388)",
+		"source": [
+			"src/tox/config/set_env.py",
+			"src/tox/config/set_env_line.py"
+		],
+		"tests": [
+			"tests/config/test_set_env_line.py"
+		],
+		"changelog": [
+			"docs/changelog/4387.bugfix.rst"
+		],
+		"otherFiles": [
+			"docs/explanation.rst",
+			"docs/reference/config.rst"
+		]
+	},
+	{
+		"sha": "4860d6906a61febb167d888352dd9c7476f6cc5c",
+		"parent": "e06518d2819c80a8c662a274cd5ff6e90a7ec742",
+		"date": "2026-11-06",
+		"subject": "🐛 fix(env): handle glob characters in paths (#4390)",
+		"source": [
+			"src/tox/tox_env/api.py",
+			"src/tox/tox_env/python/virtual_env/package/cmd_builder.py"
+		],
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py",
+			"tests/tox_env/test_tox_env_api.py"
+		],
+		"changelog": [
+			"docs/changelog/+env-path-brackets.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b7f091f85d768baa926e6b01cd13dd428c44e97e",
+		"parent": "4860d6906a61febb167d888352dd9c7476f6cc5c",
+		"date": "2026-11-06",
+		"subject": "🐛 fix(config): match relative globs in literal roots (#4389)",
+		"source": [
+			"src/tox/config/loader/replacer.py",
+			"src/tox/config/loader/toml/_replace.py"
+		],
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_glob.py",
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/+glob-escape-root.bugfix.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "f6ad04a868b615adbd54c4384a77713b22fd0e51",
+		"parent": "bdbec2113ad3121c5c60951255935c7ca753e782",
+		"date": "2026-11-09",
+		"subject": "🐛 fix(config): resolve hyphenated factor values (#4406)",
+		"source": [
+			"src/tox/config/loader/replacer.py"
+		],
+		"tests": [
+			"tests/config/source/test_toml_env_base.py"
+		],
+		"changelog": [
+			"docs/changelog/+factor-hyphen.bugfix.rst"
+		],
+		"otherFiles": []
+	}
+]

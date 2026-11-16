@@ -39,6 +39,9 @@ CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-5}
 # Besydr's two models. The defaults are the ones in the local Besydr config of this machine.
 BESYDR_MODEL=${BESYDR_MODEL:-isoquant:deepseek-v4.1-flash-1017-fast}
 BESYDR_DECISION_MODEL=${BESYDR_DECISION_MODEL:-typesafe:jev-latest}
+# Output cap of Besydr's text model. The template's 8192 left the completion check without an
+# answer, because the model spent it on reasoning.
+BESYDR_MAX_TOKENS=${BESYDR_MAX_TOKENS:-32768}
 
 image_of() {
 	if [ -f "harness/scenarios/$1/Dockerfile" ]; then echo "$BASE_IMAGE-$1"; else echo "$BASE_IMAGE"; fi
@@ -63,6 +66,7 @@ run_sequence() {
 		-e SESSIONS="${SESSIONS:-}" -e MAX_STEPS="${MAX_STEPS:-}" \
 		-e CLAUDE_MODEL="$CLAUDE_MODEL" \
 		-e BESYDR_MODEL="$BESYDR_MODEL" -e BESYDR_DECISION_MODEL="$BESYDR_DECISION_MODEL" \
+		-e BESYDR_MAX_TOKENS="$BESYDR_MAX_TOKENS" \
 		-e BESYDR_COMMIT="$(cat .build/besydr-commit)" \
 		-v "$out:/out" \
 		"$(image_of "$scenario")"

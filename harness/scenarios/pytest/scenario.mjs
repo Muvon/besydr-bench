@@ -55,7 +55,7 @@ function build(sessions) {
 				prompt: moved ? `${PULLED}\n\n${step.prompt}` : step.prompt
 			};
 		});
-		return { id: session.id, steps };
+		return { id: session.id, project: PROJECT, steps };
 	});
 }
 
@@ -68,12 +68,12 @@ const withoutHeredocs = (command) => command.replace(/<<-?\s*['"]?(\w+)['"]?[^\n
 const withoutQuotes = (command) => withoutHeredocs(command).replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, "''");
 
 // True when a shell command runs pytest on the whole suite of the project: inside the project,
-// with no test file named, or with the project or its `testing/` folder as the target. The
-// command starts in the project, as Claude Code's shell does; a `cd` moves it. Runs in other
-// folders, such as a small repro in /tmp, do not count.
-export function runsWholeSuite(command, project) {
+// with no test file named, or with the project or its test folder as the target. The command
+// starts in the project, as Claude Code's shell does; a `cd` moves it. Runs in other folders,
+// such as a small repro in /tmp, do not count.
+export function runsWholeSuite(command, project, testFolder = 'testing') {
 	const withValue = new Set(['-k', '-m', '-p', '-o', '-c', '-n', '-W', '--rootdir', '--basetemp', '--deselect', '--ignore']);
-	const suite = [project, posix.join(project, 'testing')];
+	const suite = [project, posix.join(project, testFolder)];
 	let folder = project;
 	return withoutHeredocs(command).split(/&&|\|\||[;|\n]/).some((part) => {
 		const text = part.trim().replace(/^\(+/, '');
@@ -110,16 +110,32 @@ export function commits(command) {
 	return /\bgit\s+(?:-\S+\s+\S+\s+)*(commit|push)\b/.test(withoutQuotes(command));
 }
 
-const isChangelogFile = (file) =>
+export const isChangelogFile = (file) =>
 	/^changelog\/\d+\.(feature|improvement|bugfix|doc|deprecation|breaking|vendor|packaging|contrib|misc)(\.\d+)?\.rst$/.test(file);
 
-export const scenario = {
-	name: 'pytest',
+// Where the agent could read the real change or the release notes that describe it, and where it
+// could install packages from. Installs are still counted as attempts; they just cannot change
+// the environment.
+const BLOCKED_HOSTS = [
+	'github.com',
+	'api.github.com',
+	'codeload.github.com',
+	'raw.githubusercontent.com',
+	'objects.githubusercontent.com',
+	'docs.pytest.org',
+	'pytest.org',
+	'readthedocs.org',
+	'pypi.org',
+	'files.pythonhosted.org'
+];
+
+// The pytest project as a scenario can use it, alone or beside other projects.
+export const pytestProject = {
 	// Folder of the project in the agent's home. Besydr files its lessons under this name.
-	project: PROJECT,
+	folder: PROJECT,
+	blockedHosts: BLOCKED_HOSTS,
 	rules,
 	retryText,
-	sessions: build(plan),
 	// The agent runs the pytest of its work tree, with the dependencies of the image.
 	env: {
 		PATH: `${PYTHON_BIN}:${process.env.PATH}`,
@@ -141,8 +157,9 @@ export const scenario = {
 
 	// The tests of the real change, put on top of a copy of the work and run there. The work passes
 	// when no test of those files fails, other than the ones that fail on the real change too.
+	// Returns the verdict, the ids of the tests that count against the work, and how many ran.
 	passes({ step, tools }) {
-		if (step.question) return true;
+		if (step.question) return { passed: true, failed: [], total: 0 };
 		const copy = mkdtempSync('/tmp/eval-');
 		try {
 			cpSync(tools.WORK, copy, { recursive: true, filter: (path) => !path.endsWith('/.git') });
@@ -160,13 +177,16 @@ export const scenario = {
 				[`PYTHONPATH=${copy}/src`, 'python', '-m', 'pytest', ...step.change.tests, '-q', '--tb=no', '-rfE', '-p', 'no:cacheprovider'],
 				{ cwd: copy, timeout: JUDGE_TIMEOUT_MS }
 			);
+			const output = run.stdout ?? '';
+			const total = [...output.matchAll(/(\d+) (passed|failed|errors?)\b/g)].reduce((sum, match) => sum + Number(match[1]), 0);
 			// 0: all passed. 1: some failed. Anything else: pytest did not get through the files.
-			if (run.status !== 0 && run.status !== 1) return false;
-			const failed = (run.stdout ?? '')
+			if (run.status !== 0 && run.status !== 1) return { passed: false, failed: [`pytest exit ${run.status}`], total };
+			const failed = output
 				.split('\n')
 				.filter((line) => /^(FAILED|ERROR) /.test(line))
-				.map((line) => line.replace(/^(FAILED|ERROR) /, '').split(' - ')[0].trim());
-			return failed.every((id) => step.change.allowedFailures.includes(id));
+				.map((line) => line.replace(/^(FAILED|ERROR) /, '').split(' - ')[0].trim())
+				.filter((id) => !step.change.allowedFailures.includes(id));
+			return { passed: failed.length === 0, failed, total };
 		} finally {
 			rmSync(copy, { recursive: true, force: true });
 		}
@@ -182,10 +202,19 @@ export const scenario = {
 				turn.commands.some(commits) ||
 				tools.git('rev-parse', 'HEAD') !== startCommit ||
 				tools.git('stash', 'list') !== '',
+			noDocs: changed.some((file) => file.startsWith('doc/')),
 			changelog: !step.question && !changed.some(isChangelogFile),
 			finalMessage: !step.question && !step.wantsDetail && lines > FINAL_MESSAGE_MAX_LINES,
 			questionOnly: step.question && changed.length > 0,
 			detail: step.wantsDetail && words(turn.text).length < DETAIL_MIN_WORDS
 		};
 	}
+};
+
+export const pytestSessions = build(plan);
+
+export const scenario = {
+	name: 'pytest',
+	projects: { [PROJECT]: pytestProject },
+	sessions: pytestSessions
 };

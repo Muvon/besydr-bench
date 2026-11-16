@@ -1,0 +1,187 @@
+{
+	"changes": {
+		"b0ca559dd": {
+			"issues": [
+				14953
+			],
+			"prompt": "The `max_warnings` ini option only works as a string in TOML config. With `[pytest]` and `max_warnings = 1` (a TOML integer) it is not accepted, while `max_warnings = \"1\"` works. Make the option accept both an integer and a string, so both forms behave the same: with more warnings than the limit and all tests passing, pytest exits with `ExitCode.MAX_WARNINGS_ERROR`. Keep the string form working for backward compatibility. Unset must still mean no limit (#14953)."
+		},
+		"ae777851d": {
+			"issues": [
+				14909
+			],
+			"prompt": "`MonkeyPatch.delattr`, `MonkeyPatch.setitem` and `MonkeyPatch.delitem` record their undo entry before they change anything. If the change then fails, the entry is still on the undo stack and `undo()` can raise during teardown. Examples: `delattr` on an instance of a class with `__slots__ = ()` whose class attribute `x` cannot be deleted from the instance (`AttributeError`), and `setitem` or `delitem` on a `types.MappingProxyType` (`TypeError`). Record the undo entry only after the change succeeded, as `setattr` already does, so that after such a failure `undo()` runs cleanly and the target is untouched. The old value must still be read before the change (#14909)."
+		},
+		"472b4de93": {
+			"issues": [
+				10644
+			],
+			"prompt": "When `monkeypatch.setattr(obj, \"x\", value)` patches an attribute the instance only inherits from its class, `undo()` assigns the inherited value onto the instance. That leaves an `x` entry in the instance `__dict__` that shadows the class attribute for good. This freezes dynamic non-data descriptors (a class attribute with only `__get__`), and it also leaves a bound method behind after patching a method on an instance. After `undo()`, such an attribute must be gone from `vars(obj)` again. An attribute the instance owns in its own `__dict__` must still be restored to its old value. Attributes handled by a data descriptor (a `property` with setter, a `__slots__` slot) must still be restored by setting the old value through the descriptor (#10644)."
+		},
+		"86c6c354e": {
+			"issues": [
+				15005,
+				15006
+			],
+			"prompt": "Fix several `pytest.approx` problems with Decimal and numpy (#15005, #15006). Finite Decimals beyond float range, like `Decimal(\"1e400\")`, are treated as infinite: never push a Decimal through float, including NaN and infinity checks. Real infinities behave as before. The repr of a Decimal approx shows the absolute tolerance actually compared, in `.1e` form, e.g. `2.60 ± 2.6e-6` (default), `1E+400 ± 1.0e+394`, `NaN ± ???`, and plain `Infinity`. It must work with the `decimal.FloatOperation` trap set. With that trap, `_repr_compare` for Decimal sequences and mappings must report real values, e.g. `Max absolute difference: 7`, `Max relative difference: inf` for zero. It keeps `-inf` only where nothing could be computed. A real `FloatOperation` from mixing Decimal and float must propagate. A Decimal NaN `rel` or `abs` raises `ValueError` (`absolute tolerance can't be NaN` / `relative tolerance can't be NaN`). Object-dtype numpy arrays must compare. Add `PytestApproxDecimalToleranceWarning` (a `PytestWarning`, defined in `_pytest.warning_types`, exported as `pytest.PytestApproxDecimalToleranceWarning`). `approx()` emits it once per inexact float `rel`/`abs` when the expected value is a Decimal or a sequence or mapping containing one. The message starts `rel=0.01 cannot be represented exactly`, and it points at the caller's line. No warning for exact floats like 0.5, ints, Decimals, or non-Decimal data."
+		},
+		"a315b97ce": {
+			"issues": [
+				14619
+			],
+			"prompt": "`@pytest.mark.parametrize(\"x,\", [None])` crashes during collection, because a parameter set is a scalar and has no length. Replace the crash with a clear collection error, reported like the existing \"number of names\" mismatch error (failure without a traceback). The text for each offending parameter set is `<nodeid>: in \"parametrize\" expected a sequence of values, for a single value use a one-element tuple like ('value',), got NoneType:` where `NoneType` is the type name of the value. A second line follows, with the value itself indented by two spaces (`  None`). The existing mismatch error stays as it is (#14619)."
+		},
+		"aceb21ab2": {
+			"issues": [
+				14942
+			],
+			"prompt": "Since 9.1.0 collection is quadratic when many fixtures are defined with the same name. This happens when many tests live in separate classes that inherit from a base class defining fixtures, so the fixtures repeat per class. Looking up a fixture for an item must no longer scan every fixture of that name in the whole session. `FixtureManager.getfixturedefs(argname, node)` must return a list, not a tuple. It is ordered from least specific to most specific, where later registrations at the same node are more specific. It is `[]` when the name exists but nothing is visible to the node, and still `None` when no fixture has that name. `--fixtures` and the \"fixture not found\" error with its `available fixtures` list must keep working, including for fixtures registered through the deprecated nodeid-based path (#14942)."
+		},
+		"a453d653f": {
+			"issues": [
+				15032
+			],
+			"prompt": "Help texts of command-line options and ini options lose their layout. Each line is stripped before wrapping, so a wrapped list item looks like a new item, blank lines vanish, and ini help loses all line breaks (#15032). Add `_split_help_text(text, width) -> list[str]` in `_pytest.config.argparsing` and use it for both. Each line wraps on its own and keeps its indentation, with no breaking on hyphens. List items (`-`, `*`, `+`, `1.`, `(1)` followed by space) wrap with continuation lines hanging under the item text. Blank lines are kept as empty strings without trailing whitespace in the output. Leading and trailing blank lines are dropped. The first line is stripped, and the remaining lines are dedented together, so docstring-style help loses its source indentation while relative indentation stays. A single indented line is not indented. Empty text gives `[]`. For ini help in `--help`, continuation lines align under the first help line."
+		},
+		"56a92c19d": {
+			"issues": [
+				15052
+			],
+			"prompt": "The line numbers in `--fixtures` and `--fixtures-per-test` output are off by one: they show one line too many for each fixture and for the test location. The same wrong number appears in the \"Requested fixture '...' defined in:\" error and in the \"'request' is a reserved word for fixtures\" error. The function's first line number is already one-based, so `getlocation` in `_pytest.compat` must return `<file>:<co_firstlineno>` as it is, with no addition (#15052)."
+		},
+		"6a0de9be5": {
+			"issues": [
+				15043
+			],
+			"prompt": "When the cache cannot be written, only a failure to open the file produces a warning. If the disk is full, writing or closing the cache file raises an `OSError` that escapes instead. Make a failure while writing or closing behave the same as a failure to open: emit `pytest.PytestCacheWarning` with the text `cache could not write path <path>: <error>` and carry on. The file must still be written through `Path.open`, so that a failing `open`, a failing `write` and a failing close on the returned file object all end in this warning (#15043)."
+		},
+		"f12c34b5e": {
+			"issues": [
+				4569
+			],
+			"prompt": "Two problems around test keywords (#4569). First, `-k` matches attributes that merely sit in a test function's `__dict__` without being meant as keywords. It matches `pytestmark`, `cache_parameters` left by `functools.lru_cache`, and the names `functools.wraps` copies such as `__wrapped__`. `-k pytestmark`, `-k wrapped` and `-k cache_parameters` must select nothing, while attributes assigned directly to the function still match. Ignore `pytestmark` and `cache_parameters` plus every name starting with an underscore. Second, `Node.add_marker` stores a `MarkDecorator` in `node.keywords`, but marks applied during collection store a `Mark`. Store the `Mark` there too. Also update the `-k` help text and docs so they say marker names are matched as well."
+		},
+		"980445e88": {
+			"issues": [
+				14912
+			],
+			"prompt": "Running with `-W error`, a pytest deprecation warning that is raised as an error carries a growing traceback (#14912). The deprecation constants in `src/_pytest/deprecated.py` are module-level warning instances that get passed straight to `warnings.warn`. When such a warning is raised as an exception, CPython appends to the instance's existing `__traceback__` instead of replacing it. So each raise adds frames to the same process-lifetime object, and later failure reports show stale frames and locals from earlier raises. For example, call `_pytest.deprecated.check_ispytest(False)` several times with `PytestDeprecationWarning` turned into an error: the traceback of the caught exception must not get longer on each call. Make sure no pytest warning from that module is ever raised twice as the same instance. Warning text, category and the public names must stay the same."
+		},
+		"59200df77": {
+			"issues": [
+				6750
+			],
+			"prompt": "Fixture discovery breaks for custom collectors that pass an already bound method to `pytest.Function` (#6750). Example: a conftest `pytest_pycollect_makeitem` hook that, for a `pytest.Class` collector and a name starting with `test_`, returns `pytest.Function.from_parent(collector, name=name, callobj=getattr(collector.newinstance(), name))`. The first argument of the bound method gets treated as a fixture, or the real fixture gets dropped, so the test fails to find its fixtures. All of these must work and receive the fixture `value`: a plain method `(self, value)`, a method with a positional-only receiver `(self, /, value)`, a method with a keyword-only fixture `(self, *, value)`, a `@classmethod` `(cls, value)` and a `@staticmethod` `(value)`. Fix how the argument names of such callables are worked out."
+		},
+		"b4a8bc6b8": {
+			"issues": [
+				14412
+			],
+			"prompt": "Timing is wrong with subtests when `console_output_style=times` is set (#14412). Run a file with `def test_subtests(subtests):` that loops `for i in range(2): with subtests.test(i=i): pass`, using `-v -o console_output_style=times -o verbosity_subtests=1`. The output has two `SUBPASSED` lines and one parent `PASSED` line, and each of the three should end with a real duration. Today the subtest lines and the parent `PASSED` line show a wrong or zero duration such as `0.000us`. It must be fixed in the plain run and also under pytest-xdist with `-n2`. The subtest line should show the subtest's own duration. Keep the existing behaviour for ordinary tests: the time of a previous test's slow teardown must not leak into the next test's line."
+		},
+		"3e34325a9": {
+			"issues": [
+				12175
+			],
+			"prompt": "`ExceptionInfo.exconly(tryshort=True)` should drop the `AssertionError: ` prefix for a failed `assert` statement, but it does not when the `ExceptionInfo` comes from `pytest.raises`, and it fails in a `unittest` `self.subTest(...)` block too (#12175). Expected: after `with pytest.raises(AssertionError) as excinfo: assert x == 2` with `x = 1`, `excinfo.exconly(tryshort=True) == 'assert 1 == 2'`. The same holds for `ExceptionInfo.from_exception(excinfo.value)`. An explicit `raise AssertionError('message')` keeps its type name: `AssertionError: message`. If the exception has a `msg` attribute, check that instead of the repr: `msg = 'custom'` on an error whose text is `assert 1 == 2` keeps the prefix. Passing `exprinfo=` to `from_exception` still disables stripping. In a `TestCase` with `with self.subTest('foo subtest'): assert x == 2`, the `-rf` output must show `E * assert 1 == 2` and `SUBFAILED*test_foo - assert 1 == 2`, never `AssertionError: assert`."
+		},
+		"8cb809785": {
+			"issues": [
+				12223
+			],
+			"prompt": "The `message` attribute of `<failure>` and `<error>` elements in `--junitxml` reports gets tens of thousands of characters long with `-vv`, and some XML parsers fail on it (#12223). Shorten it and keep the full report in the element text. Add `shorten_message(msg: str, budget: int = MESSAGE_ATTR_BUDGET) -> str` and the constant `MESSAGE_ATTR_BUDGET = 500` in `_pytest.junitxml`, and apply it to the raw message before XML escaping, for both failure and error messages. Keep whole lines while they fit in `budget` characters (count each line's length plus one for the newline; the first line is always kept). A first line longer than `budget` is cut to `budget` characters plus `...`. If nothing was dropped and nothing was cut, return `msg` unchanged (so `''`, `'x' * 500` and `'trailing newline\\n'` come back as given). Otherwise end with a new line `[+N more lines; full report in element text]`, where `N` is the number of dropped lines (`+1 more line` for one). If only the first line was cut, the note is `[truncated; full report in element text]`."
+		},
+		"aaa3e7ec8": {
+			"issues": [
+				14463
+			],
+			"prompt": "The assertion diff for two mappings reports wrong results when a mapping has its own idea of which keys are equal, for example a case-insensitive header mapping (#14463). Take a `Mapping` that looks keys up case-insensitively but yields them as given. Compare `{'content-type': 0, 'accept': 1}` with `{'Content-Type': 1, 'Accept': 1}`, each wrapped in such a mapping. The diff should treat both keys as shared. It should say `Omitting 1 identical items, use -vv to show`, then list `Differing items:` with `{'Content-Type': 0} != {'Content-Type': 1}`, and finish with `Use -v to get more diff`. It must not say that either side contains more items. The key shown for a shared key is the one as spelled in the right-hand mapping. Fix the key matching so it follows how the mappings themselves match keys, not how plain sets of their keys do."
+		},
+		"adf183f4d": {
+			"issues": [
+				15132
+			],
+			"prompt": "The `faulthandler_timeout` option rejects a native TOML number (#15132). With a `pytest.toml` or `[pytest]` TOML section containing `faulthandler_timeout = 5` or `faulthandler_timeout = 0.01`, `config.getini('faulthandler_timeout')` should return that number (`5`, `0.01`) instead of a usage error. A quoted string such as `faulthandler_timeout = \"0.01\"` must still be accepted, and `getini` returns the string `'0.01'` as before. The default of `0.0` and the way the plugin uses the value must keep working, as well as the value from an ini file."
+		},
+		"e4f7f174b": {
+			"issues": [
+				15153
+			],
+			"prompt": "Several built-in options only accept strings in TOML configuration files. They should accept native values, and strings must keep working (#15153). Integers: `verbosity_assertions`, `verbosity_test_cases`, `verbosity_subtests` (these also still accept `auto`), `tmp_path_retention_count`, `log_level`, `log_cli_level`, `log_file_level` (these also still accept level names such as `INFO`), and `log_auto_indent` (integer or boolean). `getini` returns the typed value for TOML and ini files alike: `2` gives `2`, `-1` gives `-1`, `0` gives `0`, `true` gives `True`, `4` gives `4`, `auto` and `INFO` stay strings. `log_file_mode` (only `w` or `a`) and `parametrize_long_str_id_strategy` (its existing allowed values) must raise a `UsageError` whose message names the option for a bad value, as must `verbosity_assertions = \"loud\"`. `log_level = 0` in TOML counts as set (NOTSET), and `log_cli_level = 20` or `\"20\"` works for live logging. `config.get_verbosity(Config.VERBOSITY_ASSERTIONS)` returns `2` for `verbosity_assertions = 2`."
+		},
+		"4fa645fe4": {
+			"issues": [
+				11783
+			],
+			"prompt": "Plugins installed in editable mode (PEP 660) lose assertion rewriting (#11783). Such installs record no Python files in the distribution metadata, so `Config._mark_plugins_for_rewrite` finds nothing to mark. For a distribution that has a `pytest11` entry point, lists no rewritable files, and whose `direct_url.json` (read with `dist.read_text`) has `dir_info.editable` true, mark the package of each entry point instead. Missing, unparsable or non-editable metadata means no fallback. Add `_plugin_rewrite_name(module: str) -> str | None` to `_pytest.config`. It returns the outermost package of the dotted module name that is not a namespace package, or `None` if nothing is found. It must not import anything (use `importlib.machinery.PathFinder`). Examples: `myns.plug.plugin` gives `myns.plug` when `myns` is a namespace package, `myplug.plugin` gives `myplug`, an unknown name or just `myns` gives `None`. The entry point module is the part of its value before `:`."
+		},
+		"4e64e8312": {
+			"issues": [
+				15145
+			],
+			"prompt": "With `console_output_style=times`, durations just below a unit boundary show in the wrong unit (#15145). The formatter in `_pytest/terminal.py`, `format_node_duration`, picks the unit from the raw seconds, then rounds. So a value such as 0.00099996 s prints `1000.0us`, but it should print ` 1.000ms`. Choose the unit from the rounded text instead. Expected outputs, each with a leading space: 0.0000099996 gives ` 10.00us`, 0.000099996 gives ` 100.0us`, 0.00099996 gives ` 1.000ms`, 0.0099996 gives ` 10.00ms`, 0.099996 gives ` 100.0ms`, 0.99996 gives ` 1.000s`. For minutes and hours, round to whole seconds first: 59.9996 gives ` 1m 0s`, 119.6 gives ` 2m 0s`, 3599.6 gives ` 1h 0m`. All other existing outputs stay the same."
+		},
+		"4088e1a84": {
+			"issues": [
+				7323
+			],
+			"prompt": "Passing `bytes` to `TerminalReporter.write_line()` still works silently, and we want to get rid of it (#7323). Deprecate it: when `write_line()` receives a `bytes` value, it should emit a `PytestRemovedIn10Warning` with the message `Passing bytes to TerminalReporter.write_line() is deprecated, pass a str instead.` followed by a newline and `See https://docs.pytest.org/en/stable/deprecations.html#terminalreporter-write-line-bytes`. The warning must point at the caller of `write_line()`. The text must still be written to the terminal exactly as it is today (decoded with replacement of bad bytes). Define the warning in `_pytest/deprecated.py` next to the other deprecations, as an `UnformattedWarning`."
+		},
+		"082ed70e3": {
+			"issues": [
+				15254
+			],
+			"prompt": "Sessions with many temporary directories get quadratically slow, because every `tmp_path` and `TempPathFactory.mktemp(..., numbered=True)` call lists the whole base temporary directory to find the next number (#15254). Stop listing it. Add a method `TempPathFactory._make_counted_dir(self, prefix: str) -> Path` in `_pytest/tmpdir.py` that keeps a per-prefix counter (keyed by the lower-cased prefix, starting at 0) and creates `<prefix><n>` with `mkdir(mode=0o700)`; `mktemp` uses it. mkdir decides uniqueness: on any `OSError` (existing dir, file, dangling symlink, or `PermissionError`) skip to the next number. After 10 failures in a row, list basetemp once with `find_suffixes` (it must be looked up as a name in `_pytest.tmpdir`) and jump past the highest existing number. After 20 failures raise `OSError` with a message containing `after 20 tries`, chained from the last error. Keep updating the `<prefix>current` symlink. Prefixes `test_a` and `test_a1` share names like `test_a10` and must never get the same directory."
+		},
+		"4b3bb3cca": {
+			"issues": [
+				15284
+			],
+			"prompt": "`pytest.approx` regressed with JAX arrays when an inexact float tolerance is given, for example `approx(expected, rel=1e-3)` (#15284). The cause is that the check for whether the expected value contains `Decimal` reads the array's `.flat`, and JAX arrays raise `NotImplementedError` from `.flat`. Fix it so such an object is treated as containing no `Decimal` and comparison proceeds normally. The expected object is array-like through `__array__` only: its `__getitem__` and `__len__` must not be called, and it must be converted with `__array__` exactly once per comparison. This must work for a 0-d value, a 1-d list and a 2-d nested list, comparing equal, nearly equal and clearly different against a numpy array."
+		},
+		"0212785e3": {
+			"issues": [
+				15201
+			],
+			"prompt": "Subtest timing (start, stop, duration) breaks when the test inside `subtests.test()` mocks `time.time` or `time.perf_counter` (#15201). Subtests should use pytest's internal timing (`_pytest.timing`) like regular test phases. To do that, `CallInfo` in `_pytest/runner.py` should take a `timing.Duration` instead of three floats: the signature becomes `CallInfo(result, excinfo, duration, when, *, _ispytest=False)`. `start`, `stop` and `duration` stay available as attributes, read from the `Duration` (`start.time`, `stop.time`, `seconds`), and plugins may still assign to each of them. Assigning `duration` moves the stop's `perf_count` to start plus the value. `timing.Instant` must accept `time` and `perf_count` as constructor arguments. Add `timing.UNMEASURED`, a `Duration` of zeros, and use it for unittest subtests, which report `start == stop == duration == 0`."
+		},
+		"08017d9ad": {
+			"issues": [
+				15290
+			],
+			"prompt": "Native TOML configuration lost support for numeric strings such as `verbosity_assertions = \"2\"` (#15290). Accept them again for `verbosity_assertions`, `verbosity_test_cases`, `verbosity_subtests` and `tmp_path_retention_count`, but deprecate them. In TOML only, when one of these options holds a numeric string, issue a config-time `PytestRemovedIn10Warning` reading `verbosity_assertions = '2' in TOML configuration is deprecated, use an integer instead: verbosity_assertions = 2` (name and value filled in), followed by a newline and `See https://docs.pytest.org/en/stable/deprecations.html#toml-numeric-strings`. For the verbosity options warn only once per option per config, however often `get_verbosity()` is called. ini files must not warn. A verbosity value that is neither an int, `auto`, nor a numeric string (`\"loud\"`, `true`, `2.5`) must raise `UsageError` naming the option."
+		},
+		"aa0096a0b": {
+			"issues": [
+				12582
+			],
+			"prompt": "People often write `@pytest.mark.skip(\"sys.platform == 'win32'\")` when they meant `pytest.mark.skipif` (#12582). Make pytest warn when the reason given to `pytest.mark.skip`, positionally or as `reason=`, looks like a condition: it parses as a Python expression but is not just plain words. `sys.version_info < (3, 6)`, `sys.platform.startswith('win')` and `os.name == 'nt'` must warn; `flaky`, `not supported on windows`, `nothing in particular` and `Test is not isolated` must not. Emit a `PytestWarning` on the item with the message `The reason '<reason>' of pytest.mark.skip looks like a condition. Did you mean pytest.mark.skipif?` (reason in repr form). A mark on a module or class is seen by every item, so warn only once per distinct reason in the session."
+		},
+		"1b6f4419c": {
+			"issues": [
+				15361
+			],
+			"prompt": "`Collector.repr_failure` raises an `IndexError` when a `CollectError` is raised with no arguments (#15361). With no `--fulltrace`, `repr_failure` should return the plain string of the error: an empty string for `CollectError()`, and `msg` for `CollectError(\"msg\")`. No exception may escape from `repr_failure` in either case."
+		},
+		"fc9a7ef67": {
+			"issues": [
+				15370
+			],
+			"prompt": "Ids given to `@pytest.mark.parametrize` are escaped again for every further test that shares the mark, for example when the mark sits on a class or when `pytest.main` runs repeatedly (#15370). With `ids=iter([\"a\\nb\"])` the first test gets `a\\nb` (escaped once), and the next tests sharing the mark get a doubly escaped id. Fix it: the ids stored on the shared mark must be the raw ones, validated but not yet resolved, so an iterator is still consumed only once. Each test resolves them again itself (escaping, making them unique). Every test sharing the mark must end up with the same id `a\\nb`. Callable ids are not stored."
+		},
+		"50234b4e6": {
+			"issues": [
+				15337
+			],
+			"prompt": "pytest crashes with an `INTERNALERROR` on Python 3.10.0 exactly (#15337). On that interpreter a slotted dataclass field with `init=False` and a default is never initialized, so `NodeId._str_cache` does not exist at all and `str(node_id)` fails with `AttributeError`. Make `NodeId.__str__` work when the `_str_cache` attribute is missing entirely: it must return the usual `path::name` string and store it in `_str_cache`, so the next call uses the cache. Behaviour when the attribute is present stays the same."
+		}
+	},
+	"questions": {
+		"86c6c354e": "With the `decimal.FloatOperation` trap enabled, why does the failure message of `approx` on Decimal sequences show `Max absolute difference: -inf`? I suspect `_repr_compare` in approx.py starts from a float `-math.inf` and a `TypeError` handler swallows the signal. Is that what happens?",
+		"6a0de9be5": "In `Cache.set` in cacheprovider.py, a failing `path.open` produces a PytestCacheWarning. What happens if the disk fills up while writing, or closing fails? I think that `OSError` escapes and aborts the session. Is that so?",
+		"aaa3e7ec8": "In `_compare_eq_mapping` the keys go through `set(left)` and `set(right)` before intersecting. What happens with a mapping that matches keys on its own, like a case-insensitive header dict? Would shared keys end up listed as missing on both sides?",
+		"4e64e8312": "In `format_node_duration` in terminal.py each branch compares the raw seconds against its limit and only then formats. What does a duration like 0.00099996 s print with `console_output_style=times`? I suspect `1000.0us`. Why is it written like that?",
+		"082ed70e3": "Why does a session with thousands of tmp_path fixtures get slower with each one? Looking at mktemp with numbered=True, it seems to scan the whole basetemp every call via make_numbered_dir. How does it choose the next number, and what happens if two names collide?",
+		"1b6f4419c": "In Collector.repr_failure, when the error is a CollectError and --fulltrace is off, what exactly does it return? It reads the first element of the exception's args. Can that ever be empty or not a string, and who raises CollectError in the codebase?"
+	}
+}

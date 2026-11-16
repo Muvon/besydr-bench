@@ -4,5 +4,7 @@
 # running again.
 results/
 results-*/
+# Notes and Besydr data copied out of runs for the people who fix Besydr. Local, like results/.
+evidence/
 node_modules/
 .DS_Store

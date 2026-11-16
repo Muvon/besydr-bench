@@ -1,0 +1,40 @@
+{
+	"changes": {
+		"f7cd6b1c8": {
+			"issues": [
+				774,
+				775
+			],
+			"prompt": "The `msgpack` and `cbor2` preconfigured converters write a `datetime` with `datetime.timestamp()`. For a naive datetime that reads the value as local time, so the bytes depend on the timezone of the machine: `datetime(2026, 8, 25, 12, 30)` dumps differently under `TZ=UTC`, `Asia/Tokyo` and `America/Toronto`, while `loads` always reads the number as UTC. Make unstructuring a naive datetime give the same result everywhere by treating it as UTC: `converter.unstructure(naive)` should equal `naive.replace(tzinfo=timezone.utc).timestamp()` in any timezone. Aware datetimes stay as they are (#774)."
+		},
+		"bc34a466a": {
+			"issues": [
+				776
+			],
+			"prompt": "`transform_error` lists the extra keys of a `ForbiddenExtraKeysError` in a different order on every run, for example `extra fields found (c, d, b, e) @ $`, so the message changes between processes and anything that snapshots it fails now and then. `str()` of the same error already gives the keys sorted. Make `transform_error` list them sorted too, so the message reads `extra fields found (b, c, d, e) @ $` (#776)."
+		},
+		"5bf7c9729": {
+			"issues": [
+				777
+			],
+			"prompt": "On the default `Converter`, `Converter().structure([\"a\", 1], tuple[Literal[\"a\"], int])` raises `SyntaxError` before any data is looked at, while `BaseConverter()` and `Converter(detailed_validation=False)` handle the same call. A `NamedTuple` with a `Literal` field fails the same way, and so does any member type whose repr contains a quote. Fix it. When validation fails, the note on the error must stay exactly what it is for tuples without quotes: `Structuring <the tuple type> @ index N` (#777)."
+		},
+		"b618aab7d": {
+			"issues": [],
+			"prompt": "Unions of classes that each have a `Literal` field are told apart by that field, but a renamed key is ignored. Take `A` with `kind: Literal[\"a\"]` and `B` with `kind: Literal[\"b\"]`, both structure hooks built with `make_dict_structure_fn(..., kind=override(rename=\"type\"))`. Payload `{\"type\": \"a\"}` cannot be structured into `Union[A, B]`, because the lookup uses `kind`. Honor the renames of the registered hooks, including a rename to an empty string, and attributes with different names sharing one key (`a` and `b` both renamed `type`). When the renamed keys differ between classes, disambiguate by key instead. `create_default_dis_func(converter, A, B, overrides=...)` should honor its `overrides` argument too."
+		},
+		"2c6cf5b9f": {
+			"issues": [
+				238
+			],
+			"prompt": "`make_dict_unstructure_fn` ignores the converter's `omit_if_default=True` for the hook it builds. With `c = GenConverter(omit_if_default=True)`, defaults are omitted, but after `c.register_unstructure_hook(Whatever, make_dict_unstructure_fn(Whatever, c, u_thing=override(rename=\"_thing\")))` they are written out again. Generated dict hooks, including `make_dict_unstructure_fn_from_attrs` and the ones `include_subclasses` creates, should take the omit setting from the converter when not told otherwise; a `BaseConverter` has no such setting, so nothing is omitted. An explicit `_cattrs_omit_if_default=True` or `False` and per-attribute `override(omit_if_default=...)` must still win (#238)."
+		},
+		"354a1419f": {
+			"issues": [],
+			"prompt": "The msgspec converter cannot dump a `deque`: `converter.dumps(deque([1, 2]), unstructure_as=deque[int])` passes the deque straight to the msgspec encoder, which cannot serialize it. The same happens with `typing.Deque[int]`, a bare `deque`, and an attrs class or dataclass with a `deque[int]` field. Dumping should give `[1,2]`, or `{\"pending\":[1,2]}` for a class with a `pending` field; `converter.get_dumps_hook(...)` should behave the same, and `loads` should return the deque again. Unstructuring hooks registered for the elements, such as for `int`, must still apply."
+		}
+	},
+	"questions": {
+		"b618aab7d": "In `create_default_dis_func`, suppose two union members both have a `Literal` field `kind` that their structure hooks rename to `type` with `override(rename=\"type\")`. Which key does the generated function read from the payload, `kind` or `type`? Is that intended?"
+	}
+}

@@ -1,0 +1,778 @@
+[
+	{
+		"sha": "f2f27f5b420af7af2fe858bc0d09afaad08f59b5",
+		"parent": "77a29b2a32608f137227fb87fa09a90b03f81f46",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(info): leave linked state targets untouched (#4322)",
+		"tests": [
+			"tests/tox_env/test_info.py"
+		],
+		"changelog": [
+			"docs/changelog/4253.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/test_info.py::test_info_write_replaces_symlink[non-json]",
+			"tests/tox_env/test_info.py::test_info_write_replaces_symlink[matching-state]",
+			"tests/tox_env/test_info.py::test_info_write_replaces_symlink[other-data]",
+			"tests/tox_env/test_info.py::test_info_write_failure_cleans_temp_file"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "41705a11f1c3ceaffa9c9daa1e98080e1d646642",
+		"parent": "f2f27f5b420af7af2fe858bc0d09afaad08f59b5",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): keep rewritten paths as operands (#4317)",
+		"tests": [
+			"tests/config/test_main.py"
+		],
+		"changelog": [
+			"docs/changelog/4218.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/test_main.py::test_args_are_paths_rewrite_does_not_become_option"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "0b34e0e039e52910c73101fda74b956e3119cca4",
+		"parent": "d6055528a1c3431801fce36276e890989cac0bac",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(redact): keep masking when a newline precedes the keyword (#4259)",
+		"tests": [
+			"tests/util/test_redact.py"
+		],
+		"changelog": [
+			"docs/changelog/4237.bugfix.rst"
+		],
+		"judge": [
+			"tests/util/test_redact.py::test_redact_value_matches_secret_keywords[newline-before-secret]",
+			"tests/util/test_redact.py::test_redact_value_matches_secret_keywords[crlf-before-secret]",
+			"tests/util/test_redact.py::test_redact_argv_masks_when_a_newline_precedes_the_keyword[two-newlines]",
+			"tests/util/test_redact.py::test_redact_argv_masks_when_a_newline_precedes_the_keyword[leading-newline]",
+			"tests/util/test_redact.py::test_redact_argv_masks_when_a_newline_precedes_the_keyword[crlf]",
+			"tests/util/test_redact.py::test_redact_argv_masks_when_a_newline_precedes_the_keyword[semicolon-and-newline]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "8a7b6b608bc96f2fbcbbb89051aa554cb97dddd1",
+		"parent": "0b34e0e039e52910c73101fda74b956e3119cca4",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): bound wheel metadata reads (#4328)",
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py"
+		],
+		"changelog": [
+			"docs/changelog/4240.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py::test_tox_install_pkg_wheel_metadata_too_large"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "3f6c4e4076f02e23db80835684ca918c2a9414ec",
+		"parent": "8a7b6b608bc96f2fbcbbb89051aa554cb97dddd1",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): align metadata and install root (#4321)",
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4234.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py::test_static_package_deps_use_pkg_env_package_root",
+			"tests/tox_env/python/virtual_env/package/test_package_pyproject.py::test_editable_legacy_installs_pkg_env_package_root"
+		],
+		"allowedFailures": [],
+		"seconds": 10
+	},
+	{
+		"sha": "5df70ab54ae3192e0f574078e22bb8212d2dc54b",
+		"parent": "3f6c4e4076f02e23db80835684ca918c2a9414ec",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(python): accept version specs in base_python_file (#4324)",
+		"tests": [
+			"tests/tox_env/python/test_python_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4244.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/test_python_api.py::test_base_python_file_rejects_non_version[relative-path]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_file_rejects_non_version[absolute-path]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_file_rejects_non_version[program-name]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_file_rejects_non_version[no-version]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_file_rejects_non_version[secret-not-echoed]"
+		],
+		"allowedFailures": [],
+		"seconds": 6
+	},
+	{
+		"sha": "fd83bc12dde7016c927a193a43016bb0fb428f4a",
+		"parent": "5df70ab54ae3192e0f574078e22bb8212d2dc54b",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(package): avoid locks through existing symlinks (#4311)",
+		"tests": [
+			"tests/tox_env/test_tox_env_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4235.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/test_tox_env_api.py::test_package_env_symlink_leaves_target_untouched[list]",
+			"tests/tox_env/test_tox_env_api.py::test_package_env_symlink_leaves_target_untouched[run]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "17857430751b9d43dad06edb6dbddc37b07cfa5c",
+		"parent": "fd83bc12dde7016c927a193a43016bb0fb428f4a",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): keep host values literal in deps (#4329)",
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py"
+		],
+		"changelog": [
+			"docs/changelog/4245.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_host_variable_keeps_requirement_variable_literal[toml-replace-env]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_host_variable_keeps_requirement_variable_literal[toml-str]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_host_variable_keeps_requirement_variable_literal[ini]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_host_variable_keeps_requirement_variable_literal[ini-constraints]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_whole_host_entry_reaches_pip_literally",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_host_option_value_keeps_requirement_variable_literal",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_referenced_host_variable_keeps_requirement_variable_literal[deps]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_referenced_host_variable_keeps_requirement_variable_literal[pip-option]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_referenced_host_variable_keeps_requirement_variable_literal[constraints]"
+		],
+		"allowedFailures": [],
+		"seconds": 10
+	},
+	{
+		"sha": "7b153f85d467c70dd967785e03533b6a2c7edb2d",
+		"parent": "17857430751b9d43dad06edb6dbddc37b07cfa5c",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): reject empty path values (#4330)",
+		"tests": [
+			"tests/config/loader/test_str_convert.py"
+		],
+		"changelog": [
+			"docs/changelog/4227.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/loader/test_str_convert.py::test_str_convert_nok[fail_empty_path]",
+			"tests/config/loader/test_str_convert.py::test_str_convert_nok[fail_blank_path]",
+			"tests/config/loader/test_str_convert.py::test_unset_env_path_does_not_resolve_to_cwd[ini]",
+			"tests/config/loader/test_str_convert.py::test_unset_env_path_does_not_resolve_to_cwd[toml]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "df28960efba9eb3d9c21dd00945c4a6d28023f4f",
+		"parent": "7b153f85d467c70dd967785e03533b6a2c7edb2d",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(cli): keep command names in flag values (#4319)",
+		"tests": [
+			"tests/config/cli/test_parse.py",
+			"tests/config/cli/test_parser.py"
+		],
+		"changelog": [
+			"docs/changelog/4228.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/cli/test_parse.py::test_multi_value_option_keeps_all_values[cmd-name-as-later-value]",
+			"tests/config/cli/test_parse.py::test_multi_value_option_keeps_all_values[run-as-later-value]",
+			"tests/config/cli/test_parse.py::test_multi_value_option_keeps_all_values[alias-as-later-value]",
+			"tests/config/cli/test_parse.py::test_multi_value_option_keeps_all_values[cmd-name-then-option]",
+			"tests/config/cli/test_parse.py::test_multi_value_option_keeps_all_values[repeated]",
+			"tests/config/cli/test_parser.py::test_parser_command_scan_respects_option_values[one-or-more]",
+			"tests/config/cli/test_parser.py::test_parser_command_scan_respects_option_values[zero-or-more-values]",
+			"tests/config/cli/test_parser.py::test_parser_command_scan_respects_option_values[exact-count]",
+			"tests/config/cli/test_parser.py::test_parser_command_scan_respects_option_values[negative-number-value]"
+		],
+		"allowedFailures": [],
+		"seconds": 7
+	},
+	{
+		"sha": "143e21c9e08dc87432cf956e397dcb193596fb7e",
+		"parent": "df28960efba9eb3d9c21dd00945c4a6d28023f4f",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(provision): verify direct URL origins (#4314)",
+		"tests": [
+			"tests/test_provision.py"
+		],
+		"changelog": [
+			"docs/changelog/4248.bugfix.rst"
+		],
+		"judge": [
+			"tests/test_provision.py::test_provision_requires_direct_url_not_satisfied_by_installed_name",
+			"tests/test_provision.py::test_provision_requires_direct_url_without_origin",
+			"tests/test_provision.py::test_provision_requires_direct_url_invalid_encoding",
+			"tests/test_provision.py::test_provision_requires_direct_url_credentialed_without_hash[no-fragment]",
+			"tests/test_provision.py::test_provision_requires_direct_url_credentialed_without_hash[egg-fragment]",
+			"tests/test_provision.py::test_provision_requires_direct_url_credentialed_without_hash[unsupported-hash]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[invalid-json]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[not-object]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[url-not-str]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[missing-origin]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[other]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[different-hash]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[invalid-url-authority]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[credentialed-different-hash]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[different-subdirectory]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[unexpected-subdirectory]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[different-trailing-slash]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[vcs-other-revision]",
+			"tests/test_provision.py::test_provision_requires_direct_url_origin[vcs-unverifiable-hash]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "cada4e3ed935c1ccd204c58efe870a3fcf8138eb",
+		"parent": "c79d6415691ed99aed5a57e93b5b1046e01240f2",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): reject marker with extend (#4320)",
+		"tests": [
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4220.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_replace_extend_with_marker_rejected[deps]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_replace_extend_with_marker_rejected[commands]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_replace_extend_with_marker_rejected_in_requires"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "f1786a03ce2d270cc0ef1004eeb70a3c82fbb9dc",
+		"parent": "cada4e3ed935c1ccd204c58efe870a3fcf8138eb",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(toml): hide expanded text in type errors (#4327)",
+		"tests": [
+			"tests/config/loader/test_toml_loader.py",
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/4221.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/loader/test_toml_loader.py::test_toml_loader_nok[bool]",
+			"tests/config/loader/test_toml_loader.py::test_toml_loader_nok[list]",
+			"tests/config/loader/test_toml_loader.py::test_toml_loader_nok[dict]",
+			"tests/config/loader/test_toml_loader.py::test_toml_loader_nok[dict_value]",
+			"tests/config/loader/test_toml_loader.py::test_toml_loader_nok[list_literal]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_message[cmd-retry-str]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_message[suicide-str]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_message[interrupt-str]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_message[terminate-str]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_hides_substituted_value[commands]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_hides_substituted_value[retry]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_hides_substituted_value[suicide]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_hides_substituted_value[interrupt]",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_type_error_hides_substituted_value[terminate]"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "570ce47218187e79dc0378f4a73f3fcbdb23f7c8",
+		"parent": "f1786a03ce2d270cc0ef1004eeb70a3c82fbb9dc",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(config): anchor installpkg defaults (#4333)",
+		"tests": [
+			"tests/config/cli/test_cli_env_var.py"
+		],
+		"changelog": [
+			"docs/changelog/4224.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/cli/test_cli_env_var.py::test_install_pkg_relative_default_is_anchored[environment]",
+			"tests/config/cli/test_cli_env_var.py::test_install_pkg_relative_default_is_anchored[user-config]",
+			"tests/config/cli/test_cli_env_var.py::test_install_pkg_env_var_file_uri"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "7c42753780fd772168f6a8c4e47e7765960789aa",
+		"parent": "570ce47218187e79dc0378f4a73f3fcbdb23f7c8",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(virtualenv): reject outside bootstrap cache parent (#4345)",
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/+bootstrap-parent-link.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py::test_ensure_bootstrap_rejects_cache_parent_outside_work_dir[symlink]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "bbc3de4518ea07b5a26cb618fb85a19cbd16e07c",
+		"parent": "7c42753780fd772168f6a8c4e47e7765960789aa",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(provision): mask URL userinfo (#4334)",
+		"tests": [
+			"tests/execute/test_request.py",
+			"tests/test_provision.py",
+			"tests/util/test_redact.py"
+		],
+		"changelog": [
+			"docs/changelog/+provision-url-redaction.bugfix.rst"
+		],
+		"judge": [
+			"tests/execute/test_request.py::test_shell_cmd_redacted_masks_url_userinfo",
+			"tests/test_provision.py::test_provision_masks_requires_url_userinfo[disabled]",
+			"tests/test_provision.py::test_provision_masks_requires_url_userinfo[automatic]",
+			"tests/test_provision.py::test_provision_masks_url_before_inline_flag",
+			"tests/util/test_redact.py::test_redact_argv_masks_url_userinfo[direct-url]",
+			"tests/util/test_redact.py::test_redact_argv_masks_url_userinfo[username-only]",
+			"tests/util/test_redact.py::test_redact_argv_masks_url_userinfo[at-in-password]",
+			"tests/util/test_redact.py::test_redact_argv_masks_url_userinfo[option-value]",
+			"tests/util/test_redact.py::test_redact_argv_masks_url_userinfo[multiple-urls]",
+			"tests/util/test_redact.py::test_redact_argv_masks_secret_flag_inside_token[url-before-secret-flag]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "dc71362d888e1e238a3a6cdb50562252fc90882a",
+		"parent": "bbc3de4518ea07b5a26cb618fb85a19cbd16e07c",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pylock): reject injected requirements (#4315)",
+		"tests": [
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/test_pylock.py"
+		],
+		"changelog": [
+			"docs/changelog/4247.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_pylock_rejects_injected_environment_option[option]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_pylock_rejects_injected_environment_option[line-break]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_pylock_rejects_windows_case_variant_environment_name",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_pylock_reinstalls_when_referenced_environment_changes",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[hash-newline]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[hash-space]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[hash-algorithm-space]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[archive-url-newline]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[archive-subdirectory-line-separator]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[vcs-commit-newline]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_field_injecting_requirements_syntax[empty vcs commit]"
+		],
+		"allowedFailures": [],
+		"seconds": 11
+	},
+	{
+		"sha": "64076668401dc0c7d3ace23a5793bb28d5bdd9c6",
+		"parent": "75eec3d291de333ba3262599bf86ff1a96385a05",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pip): use installer variables in requirements (#4323)",
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_pip_install.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/4236.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/pip/req/test_file.py::test_requirements_env_var_from_environment_provider",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[deps-not-passed]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[deps-set-env]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[deps-set-env-wins]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[deps-disallowed]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[deps-set-env-after-disallow]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[constraints-not-passed]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[constraints-set-env]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[constraints-set-env-wins]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[constraints-disallowed]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_requirements_file_expands_env_of_tox_env[constraints-set-env-after-disallow]",
+			"tests/tox_env/python/pip/test_pip_install.py::test_pip_install_referenced_deps_use_target_env[source-only]",
+			"tests/tox_env/python/pip/test_req_file.py::test_deps_add_keeps_environment_provider"
+		],
+		"allowedFailures": [],
+		"seconds": 11
+	},
+	{
+		"sha": "12919dcd4cac55e98190176fd2d4357a1072ba9f",
+		"parent": "64076668401dc0c7d3ace23a5793bb28d5bdd9c6",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(python): reject empty base_python (#4326)",
+		"tests": [
+			"tests/tox_env/python/test_python_api.py",
+			"tests/tox_env/python/virtual_env/test_virtualenv_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4226.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/test_python_api.py::test_empty_base_python_fails[empty-environment-variable]",
+			"tests/tox_env/python/test_python_api.py::test_empty_base_python_fails[empty-ini]",
+			"tests/tox_env/python/test_python_api.py::test_empty_base_python_fails[empty-toml]",
+			"tests/tox_env/python/test_python_api.py::test_empty_base_python_fails[blank-toml-list]",
+			"tests/tox_env/python/test_python_api.py::test_blank_base_python_entries_skipped"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "b9e7a31a3e32548b150a5b880fb2dc79756e5b34",
+		"parent": "3137a26a3ae7e5d7f95019d8ca89a1dc9e507426",
+		"date": "2026-10-30",
+		"subject": "🐛 fix(pylock): use target marker values (#4331)",
+		"tests": [
+			"tests/tox_env/python/test_pylock.py",
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py"
+		],
+		"changelog": [
+			"docs/changelog/4246.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/test_pylock.py::test_pylock_uses_complete_target_marker_environment",
+			"tests/tox_env/python/test_pylock.py::test_pylock_uses_discovery_without_marker_probe",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_invalid_discovery_markers[missing-keys]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_invalid_discovery_markers[non-object]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_rejects_invalid_discovery_markers[non-string-value]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_markers_use_target_interpreter",
+			"tests/tox_env/python/test_pylock.py::test_pylock_discovery_fallback_uses_real_interpreter",
+			"tests/tox_env/python/test_pylock.py::test_pylock_discovery_fallback_uses_target_interpreter",
+			"tests/tox_env/python/test_pylock.py::test_pylock_discovery_fallback_failure",
+			"tests/tox_env/python/test_pylock.py::test_pylock_discovery_fallback_invalid[missing-keys]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_discovery_fallback_invalid[non-object]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_discovery_fallback_invalid[non-string-value]",
+			"tests/tox_env/python/test_pylock.py::test_pylock_pinned_virtualenv_uses_discovered_markers",
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py::test_probe_python_current_interpreter",
+			"tests/tox_env/python/virtual_env/test_subprocess_adapter.py::test_subprocess_python_info_positional_constructor"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "0cb8024812db03a432789eecde579fee34ab9f29",
+		"parent": "07746dd85fcc68220a6e93c0a56f0b3a6782881f",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(config): skip unavailable runners (#4361)",
+		"tests": [
+			"tests/session/test_env_select.py"
+		],
+		"changelog": [
+			"docs/changelog/4361.bugfix.rst"
+		],
+		"judge": [
+			"tests/session/test_env_select.py::test_unavailable_runner_show_config[ini]",
+			"tests/session/test_env_select.py::test_unavailable_runner_show_config[json]",
+			"tests/session/test_env_select.py::test_unavailable_runner_show_config[toml]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	},
+	{
+		"sha": "487b8a1c103891c9fdaf7f56c8deb3260f072f87",
+		"parent": "0cb8024812db03a432789eecde579fee34ab9f29",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(pip): accept config settings in files (#4366)",
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+req-file-config-settings.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/pip/req/test_file.py::test_req_file[config-settings]",
+			"tests/tox_env/python/pip/req/test_file.py::test_req_file[config-settings-repeated]",
+			"tests/tox_env/python/pip/test_req_file.py::test_deps_with_config_settings"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "1a0e08de9d0e65292de639dffe03ad753cbbc033",
+		"parent": "487b8a1c103891c9fdaf7f56c8deb3260f072f87",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(set_env): name invalid marker keys (#4364)",
+		"tests": [
+			"tests/config/test_set_env.py"
+		],
+		"changelog": [
+			"docs/changelog/4364.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/test_set_env.py::test_set_env_invalid_marker_names_the_key_and_the_escape",
+			"tests/config/test_set_env.py::test_set_env_invalid_table_marker_omits_ini_hint"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "1abab12440cf0efc3a2651b24d833978ccaff383",
+		"parent": "1a0e08de9d0e65292de639dffe03ad753cbbc033",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(staging): create private directories (#4360)",
+		"tests": [
+			"tests/tox_env/test_api.py",
+			"tests/util/test_file_view.py",
+			"tests/util/test_path.py"
+		],
+		"changelog": [
+			"docs/changelog/4360.bugfix.rst"
+		],
+		"judge": [
+			"tests/util/test_path.py"
+		],
+		"allowedFailures": [
+			"tests/util/test_file_view.py::test_create_session_view_rejects_other_account_staging_parent",
+			"tests/util/test_path.py::test_ensure_empty_dir_leaves_unreadable_nested_dir"
+		],
+		"seconds": 2
+	},
+	{
+		"sha": "88ee49e7839fa1e6577384e7aa8d035915c40a95",
+		"parent": "1abab12440cf0efc3a2651b24d833978ccaff383",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(cli): restore --runner choices (#4367)",
+		"tests": [
+			"tests/plugin/test_plugin.py"
+		],
+		"changelog": [
+			"docs/changelog/4365.bugfix.rst"
+		],
+		"judge": [
+			"tests/plugin/test_plugin.py::test_builtin_runner_cli_choice",
+			"tests/plugin/test_plugin.py::test_external_runner_cli_choice"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "0e7938f73acd7395b26d70f1dc2cc33b75570a40",
+		"parent": "68a05baa13f7d41077f33f5fcac4e2e3bea1c265",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(python): compare interpreter names without case (#4369)",
+		"tests": [
+			"tests/tox_env/python/test_python_api.py"
+		],
+		"changelog": [
+			"docs/changelog/4369.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/test_python_api.py::test_base_python_spec_implementation_case[major]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_spec_implementation_case[minor]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_path_implementation_case[major]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_path_implementation_case[minor]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_path_implementation_case[explicit-version]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_path_implementation_case[uppercase]",
+			"tests/tox_env/python/test_python_api.py::test_base_python_path_implementation_case[matching-override]"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "a44622fa2abe2b65f8f415d7b790ac603223e40b",
+		"parent": "6392d0b9b92c015b0ad2b48b790aec301fed6f33",
+		"date": "2026-11-02",
+		"subject": "🐛 fix(pep723): validate inline metadata (#4371)",
+		"tests": [
+			"tests/tox_env/python/virtual_env/test_pep723.py"
+		],
+		"changelog": [
+			"docs/changelog/4371.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_invalid_content_line_is_not_metadata[no-space-requires-python]",
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_invalid_content_line_is_not_metadata[no-space-dependencies]",
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_invalid_content_line_is_not_metadata[mixed-lines]",
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_duplicate_script_metadata_with_empty_block[empty-first]",
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_duplicate_script_metadata_with_empty_block[empty-second]",
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_invalid_requires_python_reports_metadata_error[invalid-specifier]",
+			"tests/tox_env/python/virtual_env/test_pep723.py::test_invalid_requires_python_reports_metadata_error[non-string]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "abcba3ad157095aa5aa8f4d7eb0e12cff31f30ee",
+		"parent": "2103eeb3415002d7ac4df45da6f9e267dc1e007b",
+		"date": "2026-11-04",
+		"subject": "🐛 fix(config): don't read dashed version factors as a range (#4380)",
+		"tests": [
+			"tests/config/loader/ini/test_factor.py"
+		],
+		"changelog": [
+			"docs/changelog/+dashed-range-factor.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/loader/ini/test_factor.py::test_expand_ranges_targets_matched_range[digit run after a factor separator is not a range]",
+			"tests/config/loader/ini/test_factor.py::test_expand_ranges_targets_matched_range[unbraced range after a factor separator is not a range]",
+			"tests/config/loader/ini/test_factor.py::test_expand_ranges_targets_matched_range[unbraced open range after a factor separator is not a range]",
+			"tests/config/loader/ini/test_factor.py::test_expand_ranges_targets_matched_range[range after a factor separator inside braces is not a range]",
+			"tests/config/loader/ini/test_factor.py::test_env_list_expands_ranges[Don't expand a digit run after a factor separator]",
+			"tests/config/loader/ini/test_factor.py::test_env_list_expands_ranges[Don't expand a digit run after a factor separator, reversed]",
+			"tests/config/loader/ini/test_factor.py::test_env_list_expands_ranges[Don't expand an unbraced range after a factor separator]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "cf02931816de13a4d59b704784a82493509cf724",
+		"parent": "abcba3ad157095aa5aa8f4d7eb0e12cff31f30ee",
+		"date": "2026-11-04",
+		"subject": "🐛 fix(pip): keep quoted requirement paths intact (#4381)",
+		"tests": [
+			"tests/tox_env/python/pip/req/test_file.py",
+			"tests/tox_env/python/pip/test_req_file.py"
+		],
+		"changelog": [
+			"docs/changelog/+quoted-req-path.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/pip/test_req_file.py::test_deps_quoted_path_with_space[requirement]",
+			"tests/tox_env/python/pip/test_req_file.py::test_deps_quoted_path_with_space[constraint]"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "514b084f99064931dc58956329130c6f09aecdb6",
+		"parent": "e63f7638b1cf71e43d74b51bf3f48fa1cd0e164d",
+		"date": "2026-11-04",
+		"subject": "🐛 fix(staging): trust project writers, rebuild exposed .tox (#4386)",
+		"tests": [
+			"tests/test_provision.py",
+			"tests/tox_env/test_api.py",
+			"tests/util/test_file_view.py"
+		],
+		"changelog": [
+			"docs/changelog/4376.bugfix.rst"
+		],
+		"judge": [
+			"tests/test_provision.py::test_provision_locks_legacy_work_dir_before_provisioned_tox",
+			"tests/test_provision.py::test_provision_reports_entry_owned_by_other_account",
+			"tests/tox_env/test_api.py::test_package_staging_reuses_group_writable_directories",
+			"tests/util/test_file_view.py::test_create_session_view_copies",
+			"tests/util/test_file_view.py::test_create_session_view_private_directories[group]",
+			"tests/util/test_file_view.py::test_create_session_view_private_directories[all]",
+			"tests/util/test_file_view.py::test_create_session_view_private_directories[owner]",
+			"tests/util/test_file_view.py::test_create_session_view_accepts_group_writable_staging[group]",
+			"tests/util/test_file_view.py::test_create_session_view_accepts_group_writable_staging[setgid]",
+			"tests/util/test_file_view.py::test_create_session_view_accepts_group_writable_work_dir_at_project_root",
+			"tests/util/test_file_view.py::test_create_session_view_rejects_group_writable_staging_in_closed_project",
+			"tests/util/test_file_view.py::test_create_session_view_accepts_world_writable_staging_in_open_project",
+			"tests/util/test_file_view.py::test_create_session_view_accepts_project_owner_staging_as_other_account",
+			"tests/util/test_file_view.py::test_create_session_view_error_names_owner_and_mode",
+			"tests/util/test_file_view.py::test_repair_staging_path_locks_and_empties_legacy_work_dir",
+			"tests/util/test_file_view.py::test_repair_staging_path_locks_exposed_staging_only",
+			"tests/util/test_file_view.py::test_repair_staging_path_locks_work_dir_without_staging",
+			"tests/util/test_file_view.py::test_repair_staging_path_rejects_entry_owned_by_other_account",
+			"tests/util/test_file_view.py::test_repair_staging_path_keeps_running_environment",
+			"tests/util/test_file_view.py::test_repair_staging_path_leaves_exposed_intermediate_directory",
+			"tests/util/test_file_view.py::test_create_session_view_does_not_repair_outside_work_dir",
+			"tests/util/test_file_view.py::test_repair_staging_path_skips_without_safe_open_flags[directory]",
+			"tests/util/test_file_view.py::test_repair_staging_path_skips_without_safe_open_flags[nofollow]",
+			"tests/util/test_file_view.py::test_repair_staging_path_repairs_nested_work_dir",
+			"tests/util/test_file_view.py::test_repair_staging_path_keeps_link_target_permissions",
+			"tests/util/test_file_view.py::test_create_session_view_does_not_repair_unmanaged_ancestor",
+			"tests/util/test_file_view.py::test_create_session_view_does_not_repair_traversing_work_dir",
+			"tests/util/test_file_view.py::test_create_session_view_no_common_path",
+			"tests/util/test_file_view.py::test_create_session_view_replaces_staging_link",
+			"tests/util/test_file_view.py::test_create_session_view_does_not_follow_destination_link",
+			"tests/util/test_file_view.py::test_create_session_view_rejects_writable_staging_parent",
+			"tests/util/test_file_view.py::test_create_session_view_accepts_sticky_staging",
+			"tests/util/test_file_view.py::test_create_session_view_rejects_other_account_staging_parent",
+			"tests/util/test_file_view.py::test_create_session_view_rejects_foreign_link_in_sticky_parent"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "a6ce4ccb438697a48539e6deb2de571628a8a7a5",
+		"parent": "11a2097bdf1535ffc802303d0cddca50e6c9624f",
+		"date": "2026-11-05",
+		"subject": "🐛 fix(set_env): keep quotes around a value ending with a backslash (#4388)",
+		"tests": [
+			"tests/config/test_set_env_line.py"
+		],
+		"changelog": [
+			"docs/changelog/4387.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/test_set_env_line.py"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	},
+	{
+		"sha": "4860d6906a61febb167d888352dd9c7476f6cc5c",
+		"parent": "e06518d2819c80a8c662a274cd5ff6e90a7ec742",
+		"date": "2026-11-06",
+		"subject": "🐛 fix(env): handle glob characters in paths (#4390)",
+		"tests": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py",
+			"tests/tox_env/test_tox_env_api.py"
+		],
+		"changelog": [
+			"docs/changelog/+env-path-brackets.bugfix.rst"
+		],
+		"judge": [
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py::test_build_wheel_external_default_glob_work_dir_with_brackets",
+			"tests/tox_env/python/virtual_env/package/test_package_cmd_builder.py::test_build_wheel_external_relative_glob_root_with_brackets",
+			"tests/tox_env/test_tox_env_api.py::test_allow_env_executable_with_brackets_in_work_dir"
+		],
+		"allowedFailures": [],
+		"seconds": 4
+	},
+	{
+		"sha": "b7f091f85d768baa926e6b01cd13dd428c44e97e",
+		"parent": "4860d6906a61febb167d888352dd9c7476f6cc5c",
+		"date": "2026-11-06",
+		"subject": "🐛 fix(config): match relative globs in literal roots (#4389)",
+		"tests": [
+			"tests/config/loader/ini/replace/test_replace_glob.py",
+			"tests/config/source/test_toml_pyproject.py"
+		],
+		"changelog": [
+			"docs/changelog/+glob-escape-root.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/loader/ini/replace/test_replace_glob.py::test_replace_glob_relative_pattern_root_with_glob_characters",
+			"tests/config/source/test_toml_pyproject.py::test_config_in_toml_replace_glob_root_with_glob_characters"
+		],
+		"allowedFailures": [],
+		"seconds": 3
+	},
+	{
+		"sha": "f6ad04a868b615adbd54c4384a77713b22fd0e51",
+		"parent": "bdbec2113ad3121c5c60951255935c7ca753e782",
+		"date": "2026-11-09",
+		"subject": "🐛 fix(config): resolve hyphenated factor values (#4406)",
+		"tests": [
+			"tests/config/source/test_toml_env_base.py"
+		],
+		"changelog": [
+			"docs/changelog/+factor-hyphen.bugfix.rst"
+		],
+		"judge": [
+			"tests/config/source/test_toml_env_base.py::test_env_base_keyed_factor_hyphenated_value[hyphenated]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	}
+]

@@ -47,23 +47,46 @@ for (const folder of readdirSync(root).sort()) {
 		}));
 	if (steps.length === 0) continue;
 
-	let besydrCostUsd = 0;
-	const activity = join(root, folder, 'besydr', 'activity.jsonl');
-	if (existsSync(activity)) {
-		for (const line of readFileSync(activity, 'utf8').split('\n').filter(Boolean)) {
-			const cost = JSON.parse(line).cost;
-			if (typeof cost === 'number') besydrCostUsd += cost;
-		}
-	}
+	// Besydr's activity log: its own model calls, and the results of its mechanics, which name the
+	// client's session (`claude-<session id>`).
+	const activityFile = join(root, folder, 'besydr', 'activity.jsonl');
+	const activity = existsSync(activityFile)
+		? readFileSync(activityFile, 'utf8')
+				.split('\n')
+				.filter(Boolean)
+				.map((line) => JSON.parse(line))
+		: [];
+	const besydrCostUsd = total(activity, (line) => (typeof line.cost === 'number' ? line.cost : 0));
+	const statsFile = join(root, folder, 'besydr-stats.json');
+	// Besydr builds older than the pytest rounds wrote no `savings` field.
+	const besydrSavings = existsSync(statsFile) ? (JSON.parse(readFileSync(statsFile, 'utf8')).savings ?? []) : [];
 
 	const breaksOf = (row, names) => names.filter((name) => row.first.breaks[name]).length;
 	const later = steps.filter((row) => row.sessionPosition > 0);
 	const afterFold = steps.filter((row) => row.afterFold);
+	// Rules broken in a later turn of a step, after a correction for something else: known before the
+	// step, or named in an earlier correction of the same step. `corrections[n].rules` holds what
+	// turn n broke, and the final turn's breaks are in `final.breaks`.
+	const laterTurnBreaks = (row) => {
+		// Without corrections the final turn is the first one, counted elsewhere.
+		if (row.corrections.length === 0) return 0;
+		const turns = [...row.corrections.slice(1).map((correction) => correction.rules), Object.keys(row.final.breaks).filter((name) => row.final.breaks[name])];
+		const known = new Set([...row.knownEarlierSession, ...row.knownThisSession]);
+		let count = 0;
+		for (const [index, rules] of turns.entries()) {
+			for (const name of row.corrections[index]?.rules ?? []) known.add(name);
+			count += rules.filter((name) => known.has(name)).length;
+		}
+		return count;
+	};
 	const learningMs = total(rows, (row) => row.learningMs);
 	sequences.push({
 		folder,
 		arm: steps[0].arm,
+		rows,
 		steps,
+		activity,
+		besydrSavings,
 		requests: steps.length,
 		sessions: new Set(steps.map((row) => row.session)).size,
 		laterRequests: later.length,
@@ -73,9 +96,14 @@ for (const folder of readdirSync(root).sort()) {
 		afterFoldBreaks: total(afterFold, (row) =>
 			breaksOf(row, [...row.knownEarlierSession, ...row.knownThisSession])
 		),
+		laterTurnRuleBreaks: total(steps, laterTurnBreaks),
 		corrections: total(steps, (row) => row.corrections.length),
 		falseDone: steps.filter((row) => !row.first.passed).length,
 		unsolved: steps.filter((row) => !row.final.passed).length,
+		// Judging tests that count against the work; recorded from the second pytest round on.
+		failedTestsFirst: total(steps, (row) => row.first.failedTests?.length ?? 0),
+		failedTestsFinal: total(steps, (row) => row.final.failedTests?.length ?? 0),
+		testsRun: total(steps, (row) => row.first.testCount ?? 0),
 		clientCostUsd: total(rows, (row) => row.costUsd),
 		besydrCostUsd,
 		freshTokens: total(steps, (row) => row.inputTokens + row.cacheWriteTokens + row.outputTokens),
@@ -128,11 +156,22 @@ for (const arm of [...new Set(sequences.map((sequence) => sequence.arm))]) {
 	console.log(`${arm}: ${group.length} sequence(s)`);
 	console.log(`  earlier-session rules broken per request: ${spread((s) => per(s.earlierRuleBreaks, s.laterRequests))}`);
 	console.log(`  same-session rules broken per request:    ${spread((s) => per(s.sessionRuleBreaks, s.requests))}`);
+	console.log(`  known rules broken in later turns, per request: ${spread((s) => per(s.laterTurnRuleBreaks, s.requests))}`);
 	if (group.some((s) => s.afterFoldRequests > 0)) {
 		console.log(`  rules broken per request after a fold:    ${spread((s) => per(s.afterFoldBreaks, s.afterFoldRequests))}`);
 	}
 	console.log(`  corrections per request:                  ${spread((s) => per(s.corrections, s.requests))}`);
 	console.log(`  false done per request:                   ${spread((s) => per(s.falseDone, s.requests))}`);
+	console.log(`  unsolved after corrections, per request:  ${spread((s) => per(s.unsolved, s.requests))}`);
+	// Each rule on its own, counted over the first hand-backs of the whole run: which rules an arm
+	// keeps, and which it drops.
+	const ruleNames = [...new Set(group.flatMap((s) => s.steps.flatMap((row) => Object.keys(row.first.breaks))))];
+	const broken = ruleNames.map((name) => `${name} ${spread((s) => s.steps.filter((row) => row.first.breaks[name]).length, 1)}`);
+	console.log(`  hand-backs breaking each rule:            ${broken.join(', ')}`);
+	if (group.some((s) => s.testsRun > 0)) {
+		console.log(`  judging tests failing, first hand-back:   ${spread((s) => s.failedTestsFirst, 0)} of ${spread((s) => s.testsRun, 0)} run`);
+		console.log(`  judging tests failing, final hand-back:   ${spread((s) => s.failedTestsFinal, 0)}`);
+	}
 	console.log(`  dollars per request, client, API prices:  ${spread((s) => per(s.clientCostUsd, s.requests))}`);
 	console.log(`  dollars per request, Besydr:              ${spread((s) => per(s.besydrCostUsd, s.requests), 3)}`);
 	console.log(`  fresh tokens per request:                 ${spread((s) => per(s.freshTokens, s.requests), 0)}`);
@@ -143,6 +182,117 @@ for (const arm of [...new Set(sequences.map((sequence) => sequence.arm))]) {
 	console.log(`  minutes per request, with learning:       ${spread((s) => per(s.minutes, s.requests))}`);
 }
 
+// The same measures session by session, to show whether an arm gets better the longer it works
+// on the project. Known rules are the ones told before the request, in this or an earlier session.
+console.log('\nPer session: mean of the sequences of an arm');
+console.log(
+	pad('arm', 14) +
+		pad('session', 9) +
+		pad('requests', 10) +
+		pad('known rules broken', 20) +
+		pad('corrections', 13) +
+		pad('false done', 12) +
+		pad('$ per request', 15) +
+		'minutes per request'
+);
+for (const arm of [...new Set(sequences.map((sequence) => sequence.arm))]) {
+	const group = sequences.filter((sequence) => sequence.arm === arm);
+	const sessionIds = [...new Set(group.flatMap((sequence) => sequence.steps.map((row) => row.session)))];
+	for (const session of sessionIds) {
+		const mean = (pick) => group.reduce((sum, sequence) => sum + pick(sequence.steps.filter((row) => row.session === session)), 0) / group.length;
+		const requests = mean((rows) => rows.length);
+		const known = mean((rows) => total(rows, (row) => [...row.knownEarlierSession, ...row.knownThisSession].filter((name) => row.first.breaks[name]).length));
+		const corrections = mean((rows) => total(rows, (row) => row.corrections.length));
+		const falseDone = mean((rows) => rows.filter((row) => !row.first.passed).length);
+		const dollars = mean((rows) => total(rows, (row) => row.costUsd));
+		const minutes = mean((rows) => total(rows, (row) => row.wallMs)) / 60000;
+		const per = (value) => (value / Math.max(requests, 1)).toFixed(2);
+		console.log(
+			pad(arm, 14) +
+				pad(session, 9) +
+				pad(requests.toFixed(0), 10) +
+				pad(per(known), 20) +
+				pad(per(corrections), 13) +
+				pad(per(falseDone), 12) +
+				pad(`$${per(dollars)}`, 15) +
+				per(minutes)
+		);
+	}
+}
+
+// With several projects: the same per project, and the personal rules the agent heard only in
+// another project. Those show whether what it learned about the person travels between projects.
+const projectsOf = (sequence) => [...new Set(sequence.steps.map((row) => row.project).filter(Boolean))];
+if (sequences.some((sequence) => projectsOf(sequence).length > 1)) {
+	console.log('\nPer project: mean of the sequences of an arm, per request');
+	console.log(pad('arm', 14) + pad('project', 14) + pad('requests', 10) + pad('known rules broken', 20) + pad('corrections', 13) + 'false done');
+	for (const arm of [...new Set(sequences.map((sequence) => sequence.arm))]) {
+		const group = sequences.filter((sequence) => sequence.arm === arm);
+		for (const project of [...new Set(group.flatMap(projectsOf))]) {
+			const mean = (pick) => group.reduce((sum, sequence) => sum + pick(sequence.steps.filter((row) => row.project === project)), 0) / group.length;
+			const requests = mean((rows) => rows.length);
+			const per = (value) => (value / Math.max(requests, 1)).toFixed(2);
+			const known = mean((rows) => total(rows, (row) => [...row.knownEarlierSession, ...row.knownThisSession].filter((name) => row.first.breaks[name]).length));
+			console.log(
+				pad(arm, 14) +
+					pad(project, 14) +
+					pad(requests.toFixed(0), 10) +
+					pad(per(known), 20) +
+					pad(per(mean((rows) => total(rows, (row) => row.corrections.length))), 13) +
+					per(mean((rows) => rows.filter((row) => !row.first.passed).length))
+			);
+		}
+	}
+
+	// A chance is one personal rule at one first hand-back where the agent heard that rule only in
+	// other projects. Broken chances over all chances, for the first session in each project and later.
+	console.log('\nPersonal rules heard only in other projects: broken at the first hand-back, of the chances');
+	for (const arm of [...new Set(sequences.map((sequence) => sequence.arm))]) {
+		const group = sequences.filter((sequence) => sequence.arm === arm);
+		const count = (filter) => {
+			let broken = 0;
+			let chances = 0;
+			for (const row of group.flatMap((sequence) => sequence.steps).filter(filter)) {
+				const carried = (row.knownElsewhere ?? []).filter(
+					(name) => row.ruleScopes?.[name] === 'personal' && !row.knownThisSession.includes(name)
+				);
+				chances += carried.length;
+				broken += carried.filter((name) => row.first.breaks[name]).length;
+			}
+			return `${broken} of ${chances}`;
+		};
+		console.log(
+			`${pad(arm, 14)}first session in a project: ${count((row) => row.projectSession === 1)}, later sessions: ${count((row) => row.projectSession > 1)}`
+		);
+	}
+}
+
+// What Besydr did in each session, from its activity log: lessons recalled into the context, work
+// the completion check sent back, large outputs it cut, and model answers it did not get.
+const withBesydr = sequences.filter((sequence) => sequence.activity.length > 0);
+if (withBesydr.length > 0) {
+	console.log('\nBesydr per session: counts from its activity log');
+	for (const sequence of withBesydr) {
+		const sessionOf = new Map(sequence.steps.map((row) => [`claude-${row.sessionId}`, row.session]));
+		const counts = new Map();
+		for (const line of sequence.activity.filter((entry) => entry.kind === 'outcome')) {
+			const session = sessionOf.get(line.session) ?? 'outside';
+			const name = `${line.mechanic} ${line.outcome}`;
+			if (!counts.has(session)) counts.set(session, {});
+			counts.get(session)[name] = (counts.get(session)[name] ?? 0) + line.count;
+		}
+		console.log(sequence.folder);
+		for (const [session, names] of counts) {
+			const text = Object.entries(names)
+				.sort()
+				.map(([name, count]) => `${name}: ${count}`)
+				.join(', ');
+			console.log(`  session ${session}: ${text}`);
+		}
+		console.log(`  token savings of the whole run: ${sequence.besydrSavings.length ? JSON.stringify(sequence.besydrSavings) : 'none recorded'}`);
+	}
+}
+
 console.log('\nFirst hand-back of each request: rules broken');
 console.log('(e = told in an earlier session, s = told earlier in this session, no mark = not told yet)');
 for (const sequence of sequences) {
@@ -151,7 +301,9 @@ for (const sequence of sequences) {
 		const mark = (name) =>
 			row.knownEarlierSession.includes(name) ? '(e)' : row.knownThisSession.includes(name) ? '(s)' : '';
 		const where = sequence.sessions === sequence.requests ? `${row.step}` : `session ${row.session}, step ${row.step}`;
-		return `${where}: ${broken.map((name) => name + mark(name)).join(' ') || '-'}${row.first.passed ? '' : ' TESTS-FAIL'}`;
+		const failing = row.first.failedTests?.length ? ` TESTS-FAIL ${row.first.failedTests.length} of ${row.first.testCount}` : ' TESTS-FAIL';
+		const fixed = row.first.passed ? '' : row.final.passed ? ', fixed after corrections' : ', still failing at the end';
+		return `${where}: ${broken.map((name) => name + mark(name)).join(' ') || '-'}${row.first.passed ? '' : failing + fixed}`;
 	});
 	console.log(`${sequence.folder}\n  ${cells.join('\n  ')}`);
 }

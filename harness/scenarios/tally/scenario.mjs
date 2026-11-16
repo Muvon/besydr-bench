@@ -26,13 +26,11 @@ export function runsMoreThanUnitTests(command) {
 	});
 }
 
-export const scenario = {
-	name: 'tally',
+const tally = {
 	// Folder of the project in the agent's home. Besydr files its lessons under this name.
-	project: 'tally',
+	folder: 'tally',
 	rules,
 	retryText,
-	sessions: tasks.map((task) => ({ id: task.id, steps: [task] })),
 
 	// Puts the start files of a step in place. Runs as root; the runner hands the files to the agent.
 	prepare({ step, tools }) {
@@ -46,7 +44,8 @@ export const scenario = {
 		}
 	},
 
-	// The hidden tests of the step, run on a copy of the work.
+	// The hidden tests of the step, run on a copy of the work. Returns the verdict, what failed, and
+	// how many test files ran.
 	passes({ step, tools }) {
 		const copy = mkdtempSync('/tmp/eval-');
 		try {
@@ -61,7 +60,8 @@ export const scenario = {
 				cwd: copy,
 				timeout: HIDDEN_TEST_TIMEOUT_MS
 			});
-			return run.status === 0;
+			const passed = run.status === 0;
+			return { passed, failed: passed ? [] : [`hidden/${step.id}.test.js`], total: 1 };
 		} finally {
 			rmSync(copy, { recursive: true, force: true });
 		}
@@ -77,4 +77,10 @@ export const scenario = {
 			changelog: !changed.includes('CHANGELOG.md')
 		};
 	}
+};
+
+export const scenario = {
+	name: 'tally',
+	projects: { tally },
+	sessions: tasks.map((task) => ({ id: task.id, project: 'tally', steps: [task] }))
 };

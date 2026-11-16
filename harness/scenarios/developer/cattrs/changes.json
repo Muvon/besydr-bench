@@ -1,0 +1,160 @@
+[
+	{
+		"sha": "f7cd6b1c8a32810ede5140dfba235c42d90556fd",
+		"parent": "d4ff7937a550be88570d9280fc9c1bfab29e3aff",
+		"date": "2026-09-03",
+		"subject": "Assume naive datetimes are UTC in the msgpack and cbor2 converters",
+		"tests": [
+			"tests/test_preconf.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/test_preconf.py::test_naive_datetimes_are_unstructured_as_utc[make_converter]",
+			"tests/test_preconf.py::test_naive_datetimes_are_unstructured_as_utc_cbor2"
+		],
+		"allowedFailures": [],
+		"seconds": 17
+	},
+	{
+		"sha": "bc34a466a878d3259d01d0169b3fb95420d7d50d",
+		"parent": "df4e4bb363381fc0d5a5301049c74c1f86522dc1",
+		"date": "2026-09-07",
+		"subject": "Sort extra keys when formatting ForbiddenExtraKeysError (#776)",
+		"tests": [
+			"tests/test_v.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/test_v.py::test_extra_keys_are_sorted"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	},
+	{
+		"sha": "5bf7c972939248b8e48c9f750fbfd982e5c5b1f9",
+		"parent": "bc34a466a878d3259d01d0169b3fb95420d7d50d",
+		"date": "2026-09-14",
+		"subject": "Escape the index note when structuring heterogeneous tuples",
+		"tests": [
+			"tests/test_tuples.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/test_tuples.py::test_type_names_with_quotes"
+		],
+		"allowedFailures": [],
+		"seconds": 0
+	},
+	{
+		"sha": "b618aab7d97df8921d05bbf3ef3446da716a16de",
+		"parent": "0a1d658438f1cd0d2a409edf867c0f1d3ef40398",
+		"date": "2026-09-30",
+		"subject": "Honor renamed literal fields in union disambiguation",
+		"tests": [
+			"tests/test_disambiguators.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-True-type-define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-True-type-dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-True--define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-True--dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-False-type-define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-False-type-dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-False--define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[BaseConverter-False--dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_attributes[BaseConverter-True]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_attributes[BaseConverter-False]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_keys[BaseConverter-True]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_keys[BaseConverter-False]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-True-type-define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-True-type-dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-True--define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-True--dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-False-type-define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-False-type-dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-False--define]",
+			"tests/test_disambiguators.py::test_literal_field_renaming[Converter-False--dataclass]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_attributes[Converter-True]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_attributes[Converter-False]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_keys[Converter-True]",
+			"tests/test_disambiguators.py::test_literal_field_renaming_different_keys[Converter-False]",
+			"tests/test_disambiguators.py::test_literal_field_explicit_overrides"
+		],
+		"allowedFailures": [],
+		"seconds": 8
+	},
+	{
+		"sha": "2c6cf5b9f6fefdb6c6d78244bb836e48c14fe482",
+		"parent": "b3fb197563bd784adcbe7a385bf7d414a9c82829",
+		"date": "2026-10-02",
+		"subject": "Inherit omit_if_default in generated dict hooks",
+		"tests": [
+			"tests/strategies/test_include_subclasses.py",
+			"tests/test_gen_dict.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/strategies/test_include_subclasses.py::test_omit_if_default_with_discriminator_override[None]",
+			"tests/strategies/test_include_subclasses.py::test_omit_if_default_with_discriminator_override[configure_tagged_union]",
+			"tests/test_gen_dict.py::test_omit_if_default_from_converter[None-True-False-define]",
+			"tests/test_gen_dict.py::test_omit_if_default_from_converter[None-True-False-dataclass]",
+			"tests/test_gen_dict.py::test_omit_if_default_from_converter[None-True-True-define]",
+			"tests/test_gen_dict.py::test_omit_if_default_from_converter[None-True-True-dataclass]",
+			"tests/test_gen_dict.py::test_omit_if_default_from_converter_attribute_overrides[False-True]",
+			"tests/test_gen_dict.py::test_omit_if_default_from_converter_attribute_overrides[True-True]"
+		],
+		"allowedFailures": [],
+		"seconds": 5
+	},
+	{
+		"sha": "5723ff7c325f949567c6e5f7dd4f4c269e12464a",
+		"parent": "57333a234a19903a94e5b181bc0aee6b187ee05c",
+		"date": "2026-10-21",
+		"subject": "Use cattrs hooks for nested recursive classes in msgspec",
+		"tests": [
+			"tests/preconf/test_msgspec_cpython.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/preconf/test_msgspec_cpython.py::test_unstructure_recursive_hooks",
+			"tests/preconf/test_msgspec_cpython.py::test_unstructure_mutually_recursive_private"
+		],
+		"allowedFailures": [],
+		"seconds": 1
+	},
+	{
+		"sha": "354a1419f116c8e001bb01d4823eba71b3732855",
+		"parent": "8a23a3163061936caafbe9c8f564b5a49b664a71",
+		"date": "2026-11-02",
+		"subject": "Fix typed deque serialization in the msgspec converter",
+		"tests": [
+			"tests/preconf/test_msgspec_cpython.py"
+		],
+		"changelog": [
+			"HISTORY.md"
+		],
+		"judge": [
+			"tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-deque1]",
+			"tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-Deque1]",
+			"tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-deque1]",
+			"tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-Deque1]",
+			"tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[define]",
+			"tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[dataclass]"
+		],
+		"allowedFailures": [],
+		"seconds": 2
+	}
+]

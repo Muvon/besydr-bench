@@ -1,0 +1,674 @@
+[
+	{
+		"sha": "8732bc10dc4e55c9b442f322379be23375eae86e",
+		"parent": "0630f103556aa450cf674fe5728b9cef60e53351",
+		"date": "2026-10-04",
+		"subject": "Call set_write_buffer_limits(0) for UDPSockets so that send returns once data hits the kernel (#1294)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1294.changed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "52e7d8493f63a6fc93920a8b4a31dbecdb83efb9",
+		"parent": "7e0c958da183d1510b9d0ac6d49593e49e4014c4",
+		"date": "2026-10-05",
+		"subject": "Honor local_port in create_connected_udp_socket without local_host (#1365)",
+		"source": [
+			"src/anyio/_core/_sockets.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1365.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e3dff72e07ddb1607fd9d219f047ce3b19c7e828",
+		"parent": "faa647a9b7385a1b716f0b4e51c07e18ff50db91",
+		"date": "2026-10-05",
+		"subject": "Reject NaN deadlines on asyncio to match Trio (#1317)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_taskgroups.py"
+		],
+		"changelog": [
+			"changelog.d/1317.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "9e6b71e17258aba61d7931529c9372b2e652a066",
+		"parent": "159ffdffa5888831b0758bc2a656ff76480a77ca",
+		"date": "2026-10-10",
+		"subject": "Fixed incorrect borrower release in CapacityLimiter.acquire_on_behalf_of() on asyncio",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_synchronization.py"
+		],
+		"changelog": [
+			"changelog.d/+capacitylimiter-asyncio.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b69f88467e3ac59599b60f61fc5c728698ea383e",
+		"parent": "96bccc3eb5dd569036202983f5a3185b8ebe5e27",
+		"date": "2026-10-10",
+		"subject": "Fixed SpooledTemporaryFile rollover with a zero size limit (#1397)",
+		"source": [
+			"src/anyio/_core/_tempfile.py"
+		],
+		"tests": [
+			"tests/test_tempfile.py"
+		],
+		"changelog": [
+			"changelog.d/1397.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "a930c1af501cba92cf2640e06a392d86b5f099f2",
+		"parent": "b69f88467e3ac59599b60f61fc5c728698ea383e",
+		"date": "2026-10-10",
+		"subject": "Fix asyncio worker-thread leaks on cancellation (#1352)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_to_thread.py"
+		],
+		"changelog": [
+			"changelog.d/1352.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "fc141a70aba3d3a7f245f2cf0286472033713e61",
+		"parent": "a930c1af501cba92cf2640e06a392d86b5f099f2",
+		"date": "2026-10-10",
+		"subject": "Avoid cancellation checkpoint after temporary directory creation (#1403)",
+		"source": [
+			"src/anyio/_core/_tempfile.py"
+		],
+		"tests": [
+			"tests/test_tempfile.py"
+		],
+		"changelog": [
+			"changelog.d/1403.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "51579ac8b63c7f0714f3ea4824e508d639afe438",
+		"parent": "4dc7cbfcf9fd18325d07a1343dff14449075cf88",
+		"date": "2026-10-10",
+		"subject": "Fixed islice() not consuming the first start items when stop <= start (#1372)",
+		"source": [
+			"src/anyio/itertools.py"
+		],
+		"tests": [
+			"tests/test_itertools.py"
+		],
+		"changelog": [
+			"changelog.d/1372.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "017197d02bab88766afb55361fc8939e27041550",
+		"parent": "51579ac8b63c7f0714f3ea4824e508d639afe438",
+		"date": "2026-10-10",
+		"subject": "Use an incremental encoder in TextSendStream so the BOM is written once (#1405)",
+		"source": [
+			"src/anyio/streams/text.py"
+		],
+		"tests": [
+			"tests/streams/test_text.py"
+		],
+		"changelog": [
+			"changelog.d/1405.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c237c32a97d617e528adf5c80942ccbc88248c5f",
+		"parent": "017197d02bab88766afb55361fc8939e27041550",
+		"date": "2026-10-10",
+		"subject": "Preserve SpooledTemporaryFile position across rollover (#1401)",
+		"source": [
+			"src/anyio/_core/_tempfile.py"
+		],
+		"tests": [
+			"tests/test_tempfile.py"
+		],
+		"changelog": [
+			"changelog.d/1401.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+		"parent": "c237c32a97d617e528adf5c80942ccbc88248c5f",
+		"date": "2026-10-10",
+		"subject": "Fix connect_tcp() leaking a connected socket on outer cancellation (#1367)",
+		"source": [
+			"src/anyio/_core/_sockets.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1364.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "031412dab6a92fc85b8b976a81b4f9413d21e37f",
+		"parent": "c7b992cdd3a3e692f7f2e67c42917d8063120843",
+		"date": "2026-10-11",
+		"subject": "Mark TLS streams broken after a cancelled send (#1386)",
+		"source": [
+			"src/anyio/streams/tls.py"
+		],
+		"tests": [
+			"tests/streams/test_tls.py"
+		],
+		"changelog": [
+			"changelog.d/1385.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "ef2080c3c656540147debccddd59200d277ad1e9",
+		"parent": "031412dab6a92fc85b8b976a81b4f9413d21e37f",
+		"date": "2026-10-11",
+		"subject": "Finalize text stream decoders at EOF (#1339)",
+		"source": [
+			"src/anyio/streams/text.py"
+		],
+		"tests": [
+			"tests/streams/test_text.py"
+		],
+		"changelog": [
+			"changelog.d/1339.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "37b45d2160b99f857241d65447066d78190cbb60",
+		"parent": "ef2080c3c656540147debccddd59200d277ad1e9",
+		"date": "2026-10-11",
+		"subject": "Skip unused input iterables in product with zero repeat (#1394)",
+		"source": [
+			"src/anyio/itertools.py"
+		],
+		"tests": [
+			"tests/test_itertools.py"
+		],
+		"changelog": [
+			"changelog.d/1394.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c2dca83c68e37b936709befc4fa092d2ca720a77",
+		"parent": "fd8295815a85548a17a58b0adf7f036d27a2ca22",
+		"date": "2026-10-11",
+		"subject": "Fixed buffered receives after explicit stream closure (#1378)",
+		"source": [
+			"src/anyio/streams/buffered.py"
+		],
+		"tests": [
+			"tests/streams/test_buffered.py"
+		],
+		"changelog": [
+			"changelog.d/1378.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "0c0f6431b99b9bf6f922bebc96db634aaca2de31",
+		"parent": "c2dca83c68e37b936709befc4fa092d2ca720a77",
+		"date": "2026-10-11",
+		"subject": "Forward the body exception from BlockingPortalProvider to its wrapped portal context manager (#1366)",
+		"source": [
+			"src/anyio/from_thread.py"
+		],
+		"tests": [
+			"tests/test_from_thread.py"
+		],
+		"changelog": [
+			"changelog.d/1366.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "1805944a9f6a062527c10aa044ded959782bfc3e",
+		"parent": "0c0f6431b99b9bf6f922bebc96db634aaca2de31",
+		"date": "2026-10-11",
+		"subject": "Fix BlockingPortalProvider poisoning itself after a failed first enter (#1350)",
+		"source": [
+			"src/anyio/from_thread.py"
+		],
+		"tests": [
+			"tests/test_to_thread.py"
+		],
+		"changelog": [
+			"changelog.d/1350.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "c326ee1f601f8c142db984299ce00efce36e0ce9",
+		"parent": "1805944a9f6a062527c10aa044ded959782bfc3e",
+		"date": "2026-10-11",
+		"subject": "Fixed Trio UDP socket cleanup on initialization failure (#1400)",
+		"source": [
+			"src/anyio/_backends/_trio.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1400.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "31c678218e9c2cbabd275f4a3745ae2a0f10f1b7",
+		"parent": "c326ee1f601f8c142db984299ce00efce36e0ce9",
+		"date": "2026-10-12",
+		"subject": "Ignore empty object-stream messages in buffered byte receives (#1409)",
+		"source": [
+			"src/anyio/streams/buffered.py"
+		],
+		"tests": [
+			"tests/streams/test_buffered.py"
+		],
+		"changelog": [
+			"changelog.d/1409.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e414ce85d4adaa2e8248f20a108c2e51332cb86d",
+		"parent": "31c678218e9c2cbabd275f4a3745ae2a0f10f1b7",
+		"date": "2026-10-13",
+		"subject": "Fix pytest plugin running Hypothesis async tests on all backends (#1354)",
+		"source": [
+			"src/anyio/pytest_plugin.py"
+		],
+		"tests": [
+			"tests/test_pytest_plugin.py"
+		],
+		"changelog": [
+			"changelog.d/1353.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "46b942203ea1b60904b49dd34f24e52f43f61846",
+		"parent": "e414ce85d4adaa2e8248f20a108c2e51332cb86d",
+		"date": "2026-10-15",
+		"subject": "Shield spooled temporary file rollover from cancellation (#1404)",
+		"source": [
+			"src/anyio/_core/_tempfile.py"
+		],
+		"tests": [
+			"tests/test_tempfile.py"
+		],
+		"changelog": [
+			"changelog.d/1404.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "623a4806211aec456674d6943479993eb275569e",
+		"parent": "8dcb3e183e37db66488b17f07a22c7bfd40fb5ea",
+		"date": "2026-10-16",
+		"subject": "Fixed socket aclose() delayed close, missing checkpoint and Windows hang (#1289)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py",
+			"src/anyio/_backends/_trio.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1237.fixed.rst",
+			"changelog.d/1273.fixed.rst",
+			"changelog.d/1288.fixed.rst",
+			"changelog.d/1289.fixed.rst"
+		],
+		"otherFiles": [
+			"changelog.d/1289.fixed.1.rst",
+			"changelog.d/1289.fixed.2.rst"
+		]
+	},
+	{
+		"sha": "f6a15f617a2f8b2220ae07581b1a31a8400a743c",
+		"parent": "623a4806211aec456674d6943479993eb275569e",
+		"date": "2026-10-17",
+		"subject": "Shield TemporaryDirectory.cleanup() from cancellation (#1316)",
+		"source": [
+			"src/anyio/_core/_tempfile.py"
+		],
+		"tests": [
+			"tests/test_tempfile.py"
+		],
+		"changelog": [
+			"changelog.d/1316.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "3f1ff43aa33a02bb2ab64c229cd4b59e80c76328",
+		"parent": "ad0e2c09a51c995dc12de52d83139e55e8f7b057",
+		"date": "2026-10-18",
+		"subject": "Fix short writes in UNIXSocketStream.send_fds() (#1422)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py",
+			"src/anyio/_backends/_trio.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1422.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "633965bad02a857574b3dbad03d1ef9f35e9caa4",
+		"parent": "3f1ff43aa33a02bb2ab64c229cd4b59e80c76328",
+		"date": "2026-10-18",
+		"subject": "Fixed BlockingPortal completion racing with Future cancellation (#1410)",
+		"source": [
+			"src/anyio/from_thread.py"
+		],
+		"tests": [
+			"tests/test_from_thread.py"
+		],
+		"changelog": [
+			"changelog.d/1410.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "6219807568bd7c32f2c08f923c7d93f95c836127",
+		"parent": "633965bad02a857574b3dbad03d1ef9f35e9caa4",
+		"date": "2026-10-18",
+		"subject": "Restore TCP read backpressure after a cancelled receive (#1424)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1423.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "cd21b36e95fb0606bd1c78771616a48d175dfb1b",
+		"parent": "b7f8c6825cb4b222650a2c3b0cd58e73e681bb79",
+		"date": "2026-10-20",
+		"subject": "Fixed `TypedAttributeSet` not collecting annotations from superclasses (#1358)",
+		"source": [
+			"src/anyio/_core/_typedattr.py"
+		],
+		"tests": [
+			"tests/test_typedattr.py"
+		],
+		"changelog": [
+			"changelog.d/1358.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "02ff4f85650413b1c4d12aeafa0a4f9290766393",
+		"parent": "1af29a44a9d9f3d76817668430ff7eb8df00257b",
+		"date": "2026-10-31",
+		"subject": "Added `BlockingPortal.call_async()` (#1343)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py",
+			"src/anyio/_backends/_trio.py",
+			"src/anyio/abc/_eventloop.py",
+			"src/anyio/from_thread.py"
+		],
+		"tests": [
+			"tests/test_from_thread.py"
+		],
+		"changelog": [
+			"changelog.d/1342.added.rst"
+		],
+		"otherFiles": [
+			"docs/snippets/threads/blocking_portal_call_async.py",
+			"docs/threads.rst"
+		]
+	},
+	{
+		"sha": "576892e9f1ffd5417dec3bebfe9d8c3cbf5d47dc",
+		"parent": "02ff4f85650413b1c4d12aeafa0a4f9290766393",
+		"date": "2026-10-31",
+		"subject": "Fixed certain pending tasks not woken up by the closing of memory object streams (#1443)",
+		"source": [
+			"src/anyio/streams/memory.py"
+		],
+		"tests": [
+			"tests/streams/test_memory.py"
+		],
+		"changelog": [
+			"changelog.d/1391.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "e833551a77bd82455b1753b50f6f92e7b0a7d456",
+		"parent": "838382c4db305969bc0a269e885068574179c477",
+		"date": "2026-11-01",
+		"subject": "Fixed groupby() splitting identical keys that don't compare equal to themselves (#1447)",
+		"source": [
+			"src/anyio/itertools.py"
+		],
+		"tests": [
+			"tests/test_itertools.py"
+		],
+		"changelog": [
+			"changelog.d/1447.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b8eb6ef5a4d6f9c3d8408187fe14af199f9289d2",
+		"parent": "e833551a77bd82455b1753b50f6f92e7b0a7d456",
+		"date": "2026-11-01",
+		"subject": "Share asyncio worker threads across event loops and retire idle workers (#1406)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_from_thread.py",
+			"tests/test_to_thread.py"
+		],
+		"changelog": [
+			"changelog.d/1344.changed.rst"
+		],
+		"otherFiles": [
+			"docs/threads.rst"
+		]
+	},
+	{
+		"sha": "49cb0203fa9f8f6961543d8fbb6a93a934fe06db",
+		"parent": "d99adac886b85e95a74ae95c30b963a1a7d31cba",
+		"date": "2026-11-07",
+		"subject": "Dropped Python 3.10 support",
+		"source": [
+			"src/anyio/_backends/_asyncio.py",
+			"src/anyio/_backends/_trio.py",
+			"src/anyio/_core/_eventloop.py",
+			"src/anyio/_core/_exceptions.py",
+			"src/anyio/_core/_fileio.py",
+			"src/anyio/_core/_sockets.py",
+			"src/anyio/_core/_synchronization.py",
+			"src/anyio/_core/_tasks.py",
+			"src/anyio/abc/_eventloop.py",
+			"src/anyio/abc/_resources.py",
+			"src/anyio/abc/_tasks.py",
+			"src/anyio/abc/_testing.py",
+			"src/anyio/from_thread.py",
+			"src/anyio/pytest_plugin.py",
+			"src/anyio/streams/tls.py",
+			"src/anyio/to_interpreter.py",
+			"src/anyio/to_process.py",
+			"src/anyio/to_thread.py"
+		],
+		"tests": [
+			"tests/conftest.py",
+			"tests/test_contextmanagers.py",
+			"tests/test_debugging.py",
+			"tests/test_from_thread.py",
+			"tests/test_functools.py",
+			"tests/test_sockets.py",
+			"tests/test_taskgroups.py"
+		],
+		"changelog": [
+			"changelog.d/1458.changed.rst"
+		],
+		"otherFiles": [
+			".github/workflows/test-downstream.yml",
+			".github/workflows/test.yml",
+			"docs/basics.rst",
+			"docs/migration.rst",
+			"docs/snippets/migration/collapse_excgroups.py",
+			"docs/tasks.rst",
+			"pyproject.toml"
+		]
+	},
+	{
+		"sha": "76e89d1962bfd984162ec256b6bee9c2db755375",
+		"parent": "104ef39010deb51a7059e05a69295aedc3f9db0e",
+		"date": "2026-11-10",
+		"subject": "Fixed inspecting a finished task handle outside an event loop (#1463)",
+		"source": [
+			"src/anyio/_core/_tasks.py"
+		],
+		"tests": [
+			"tests/test_taskgroups.py"
+		],
+		"changelog": [
+			"changelog.d/1463.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "b2a495f687cc1c3d366e3f4bc89952dee0214b0c",
+		"parent": "76e89d1962bfd984162ec256b6bee9c2db755375",
+		"date": "2026-11-11",
+		"subject": "Fixed Path.match() rejecting case_sensitive on Python 3.12 (#1464)",
+		"source": [
+			"src/anyio/_core/_fileio.py"
+		],
+		"tests": [
+			"tests/test_fileio.py"
+		],
+		"changelog": [
+			"changelog.d/1464.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "706f8c675b6a2f298cd5111c9a9c55b1ea8542b4",
+		"parent": "b2a495f687cc1c3d366e3f4bc89952dee0214b0c",
+		"date": "2026-11-11",
+		"subject": "Fixed buffered TCP receives after explicit closure on asyncio (#1468)",
+		"source": [
+			"src/anyio/_backends/_asyncio.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/1466.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "44a2fd56ef1f7cc3c3821dc6514382e856f451b9",
+		"parent": "706f8c675b6a2f298cd5111c9a9c55b1ea8542b4",
+		"date": "2026-11-11",
+		"subject": "Respect max_bytes when searching buffered delimiters (#1340)",
+		"source": [
+			"src/anyio/streams/buffered.py"
+		],
+		"tests": [
+			"tests/streams/test_buffered.py"
+		],
+		"changelog": [
+			"changelog.d/1340.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "4d53ea15daec445b2bf368285f6ef60297b8f4ab",
+		"parent": "63cb00c67a9418b62bbd139f9e088159e1454971",
+		"date": "2026-11-13",
+		"subject": "List lazy submodules and deprecated aliases in dir() (#1471)",
+		"source": [
+			"src/anyio/_lazyimport.py"
+		],
+		"tests": [
+			"tests/test_lazyimport.py"
+		],
+		"changelog": [
+			"changelog.d/1471.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "9e481806e0bf4da6e1acb8cbdcba404ad022584e",
+		"parent": "4d53ea15daec445b2bf368285f6ef60297b8f4ab",
+		"date": "2026-11-15",
+		"subject": "Fixed chmod race condition when creating a new UNIX socket # Conflicts: #",
+		"source": [
+			"src/anyio/_core/_sockets.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/socket_mode.fixed.rst"
+		],
+		"otherFiles": []
+	},
+	{
+		"sha": "9df02f0b8362e9f4a1fc3a4404052d0d7016e4f0",
+		"parent": "9e481806e0bf4da6e1acb8cbdcba404ad022584e",
+		"date": "2026-11-16",
+		"subject": "Fixed UNIX socket mode setting on macOS and anyio import on Windows (#1490)",
+		"source": [
+			"src/anyio/_core/_sockets.py"
+		],
+		"tests": [
+			"tests/test_sockets.py"
+		],
+		"changelog": [
+			"changelog.d/socket_mode.fixed.rst"
+		],
+		"otherFiles": []
+	}
+]

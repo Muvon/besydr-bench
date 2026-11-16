@@ -1,0 +1,44 @@
+{
+	"changes": {
+		"e3dff72e0": {
+			"issues": [
+				1317
+			],
+			"prompt": "On asyncio, `CancelScope(deadline=math.nan)` and `scope.deadline = math.nan` are accepted silently. Every comparison with NaN is false, so the scope never fires: `fail_after(math.nan)` returns instead of raising `TimeoutError`, and `move_on_after(math.nan)` never cancels. Trio raises `ValueError` here, and `sleep(math.nan)` already does on both backends. Make asyncio reject a NaN deadline in the constructor and in the `deadline` setter with `ValueError(\"deadline must not be NaN\")`, the same message Trio uses (#1317)."
+		},
+		"b69f88467": {
+			"issues": [
+				1397
+			],
+			"prompt": "`anyio.SpooledTemporaryFile()` with the default `max_size=0` rolls over to disk on the first non-empty `write()` or `writelines()`. The stdlib `tempfile.SpooledTemporaryFile` treats 0 as no limit and never rolls over by itself. Do the same here: a zero `max_size` disables automatic rollover, while positive limits still roll over when exceeded and an explicit `rollover()` keeps working. After a write the file should still be in memory (the `_rolled` attribute stays false) and reading it back returns the data (#1397)."
+		},
+		"51579ac8b": {
+			"issues": [
+				1372
+			],
+			"prompt": "`anyio.itertools.islice()` returns early without touching the iterator when `stop` is not greater than `start`, for example `islice(it, 3, 3)`, `islice(it, 3, 1)` or `islice(it, 3, 0)`. The stdlib `itertools.islice()` still consumes the first `start` items in that case, and the `consume()` recipe from the itertools docs, `next(islice(iterator, n, n), None)`, depends on it. Make anyio's version behave the same: it yields nothing, but the first `start` items are gone from the iterator afterwards (#1372)."
+		},
+		"031412dab": {
+			"issues": [
+				1386,
+				1385
+			],
+			"prompt": "A cancelled `TLSStream.send()` can corrupt the stream. If the cancel lands after the data was encrypted but before the record reached the transport, the record is lost, and every later record fails on the peer with `DECRYPTION_FAILED_OR_BAD_RECORD_MAC`. To reproduce, send `b\"first\"`, send again inside an already cancelled `CancelScope`, then send once more. Follow Trio's `SSLStream` and treat the stream as broken once a record is lost: later `send()` and `receive()` calls raise `BrokenResourceError`, and `aclose()` skips the closing handshake (#1385)."
+		},
+		"ef2080c3c": {
+			"issues": [
+				1339
+			],
+			"prompt": "`TextReceiveStream` silently drops an incomplete character at the end of the data. If the transport delivers `b\"\\xc3\"` (half of a two-byte UTF-8 character) and then ends, `receive()` raises `EndOfStream` whatever `errors` is set to, so strict decoding never reports the bad input and replace decoding loses the final `\\ufffd`. Finalize the decoder at end of stream: strict should raise `UnicodeDecodeError`, replace should return `\"\\ufffd\"`, ignore should just raise `EndOfStream`, and any later `receive()` raises `EndOfStream` (#1339)."
+		},
+		"e833551a7": {
+			"issues": [
+				1447
+			],
+			"prompt": "`anyio.itertools.groupby()` splits keys that are the same object but don't equal themselves. With `data = [math.nan, math.nan, 1.0]` the stdlib gives `nan` with two items and `1.0` with one, because it checks identity before equality, while anyio starts a new group for every nan. Match the stdlib for sync and async iterables: a key identical to the current group's key joins the group, otherwise `group_key == next_key` decides, with the group's key on the left, so keys that never compare equal and asymmetric `__eq__` behave as in `itertools.groupby` (#1447)."
+		}
+	},
+	"questions": {
+		"51579ac8b": "Why does `anyio.itertools.islice(it, 3, 3)` return without consuming anything from the iterator? The stdlib `itertools.islice(it, 3, 3)` still skips the first 3 items. Is leaving the iterator untouched here intended?"
+	}
+}

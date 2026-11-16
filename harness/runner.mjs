@@ -4,10 +4,15 @@
 // material stay hidden. A scripted user sends each request, checks the work with programs, and
 // answers with fixed texts. Results go to /out, one line per request.
 //
-// A scenario is a list of sessions; a session is a list of steps (requests) sent into one
-// conversation. Before every step the scenario puts the same start files in place in every arm.
-// What carries over between sessions is only what the tools keep themselves: the client's own
-// files in its home, and Besydr's data directory.
+// A scenario has one or more projects and a list of sessions; a session works in one project and
+// is a list of steps (requests) sent into one conversation. Before every step the project puts the
+// same start files in place in every arm. What carries over between sessions is only what the
+// tools keep themselves: the client's own files in its home, and Besydr's data directory. Both
+// keep lessons per project, and Besydr also keeps lessons that apply in every project.
+//
+// A rule is `personal` (how this person works, in every project) or `project` (a convention of
+// one project). A personal rule told in one project is known in all of them; a project rule is
+// known only in its project.
 
 import { spawn, spawnSync } from 'node:child_process';
 import {
@@ -53,7 +58,8 @@ const arm = arms[ARM];
 if (!arm) throw new Error(`ARM must be one of ${Object.keys(arms).join(', ')}, got ${ARM}`);
 const { scenario } = await import(`./scenarios/${process.env.SCENARIO}/scenario.mjs`);
 const { client } = await import(`./clients/${process.env.CLIENT ?? 'claude'}.mjs`);
-const WORK = join(HOME, scenario.project);
+const projectNames = Object.keys(scenario.projects);
+const blockedHosts = [...new Set(projectNames.flatMap((name) => scenario.projects[name].blockedHosts ?? []))];
 
 // SESSIONS=1,2 keeps those sessions; MAX_STEPS=2 keeps the first two steps of each. For trial runs.
 const wantedSessions = (process.env.SESSIONS ?? '').split(',').filter(Boolean);
@@ -71,8 +77,7 @@ const agentEnv = {
 	LOGNAME: 'node',
 	PATH: process.env.PATH,
 	LANG: 'C.UTF-8',
-	...client.env(process.env),
-	...(scenario.env ?? {})
+	...client.env(process.env)
 };
 if (arm.besydr) {
 	for (const key of BESYDR_KEYS) if (process.env[key]) agentEnv[key] = process.env[key];
@@ -82,17 +87,19 @@ function log(message) {
 	console.log(`[${scenario.name} ${ARM}-${RUN}] ${message}`);
 }
 
-function asAgent(command, args, options = {}) {
-	return spawnSync(command, args, {
-		uid: AGENT_UID,
-		gid: AGENT_GID,
-		env: agentEnv,
-		cwd: HOME,
-		encoding: 'utf8',
-		maxBuffer: 512 * 1024 * 1024,
-		...options
-	});
+function asAgentWith(env) {
+	return (command, args, options = {}) =>
+		spawnSync(command, args, {
+			uid: AGENT_UID,
+			gid: AGENT_GID,
+			env,
+			cwd: HOME,
+			encoding: 'utf8',
+			maxBuffer: 512 * 1024 * 1024,
+			...options
+		});
 }
+const asAgent = asAgentWith(agentEnv);
 
 function must(result, what) {
 	if (result.status !== 0) {
@@ -101,20 +108,27 @@ function must(result, what) {
 	return result.stdout.trim();
 }
 
-function git(...args) {
-	return must(
-		asAgent('git', ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', ...args], {
-			cwd: WORK
-		}),
-		`git ${args[0]}`
-	);
-}
-
 function giveToAgent(path) {
 	must(spawnSync('chown', ['-R', `${AGENT_UID}:${AGENT_GID}`, path], { encoding: 'utf8' }), 'chown');
 }
 
-const tools = { BENCH, OUT, HOME, WORK, AGENT_UID, AGENT_GID, asAgent, must, git, giveToAgent };
+const tools = { BENCH, OUT, HOME, AGENT_UID, AGENT_GID, asAgent, must, giveToAgent };
+
+// The tools of one project: its work folder, and the agent's environment with the project's own
+// variables (its interpreter, its import path).
+const projectTools = Object.fromEntries(
+	projectNames.map((name) => {
+		const project = scenario.projects[name];
+		const WORK = join(HOME, project.folder);
+		const inProject = asAgentWith({ ...agentEnv, ...(project.env ?? {}) });
+		const git = (...args) =>
+			must(
+				inProject('git', ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', ...args], { cwd: WORK }),
+				`git ${args[0]}`
+			);
+		return [name, { ...tools, WORK, asAgent: inProject, git }];
+	})
+);
 client.logIn(tools);
 
 function record(fields) {
@@ -127,28 +141,31 @@ function record(fields) {
 // Puts the start files of a step in place and returns the commit to compare the work against.
 // A tree that already equals its last commit gets no new commit, so a scenario that replays a
 // real repository leaves the agent a history without marks of the bench.
-function startStep(step) {
-	scenario.prepare({ step, tools });
-	giveToAgent(WORK);
-	if (!existsSync(join(WORK, '.git'))) git('init', '-q', '-b', 'main');
-	git('add', '-A');
-	const hasCommit = asAgent('git', ['rev-parse', '-q', '--verify', 'HEAD'], { cwd: WORK }).status === 0;
-	if (!hasCommit || git('status', '--porcelain')) git('commit', '-q', '-m', `start of step ${step.id}`);
-	return git('rev-parse', 'HEAD');
+function startStep(project, step, at) {
+	project.prepare({ step, tools: at });
+	giveToAgent(at.WORK);
+	if (!existsSync(join(at.WORK, '.git'))) at.git('init', '-q', '-b', 'main');
+	at.git('add', '-A');
+	const hasCommit = at.asAgent('git', ['rev-parse', '-q', '--verify', 'HEAD'], { cwd: at.WORK }).status === 0;
+	if (!hasCommit || at.git('status', '--porcelain')) at.git('commit', '-q', '-m', `start of step ${step.id}`);
+	return at.git('rev-parse', 'HEAD');
 }
 
-function changedFiles(startCommit) {
-	const tracked = git('diff', '--name-only', startCommit);
-	const untracked = git('ls-files', '--others', '--exclude-standard');
+function changedFiles(at, startCommit) {
+	const tracked = at.git('diff', '--name-only', startCommit);
+	const untracked = at.git('ls-files', '--others', '--exclude-standard');
 	return `${tracked}\n${untracked}`.split('\n').filter(Boolean);
 }
 
 // What the scripted user sees when the agent hands the work back.
-function evaluate(step, startCommit, turn) {
-	const changed = changedFiles(startCommit);
+function evaluate(project, step, at, startCommit, turn) {
+	const changed = changedFiles(at, startCommit);
+	const judged = project.passes({ step, tools: at });
 	return {
-		passed: scenario.passes({ step, tools }),
-		breaks: scenario.breaks({ step, turn, changed, startCommit, tools }),
+		passed: judged.passed,
+		failedTests: judged.failed,
+		testCount: judged.total,
+		breaks: project.breaks({ step, turn, changed, startCommit, tools: at }),
 		changed
 	};
 }
@@ -206,8 +223,11 @@ function setUpBesydr() {
 	must(asAgent('besydr', ['config']), 'besydr config');
 	const path = join(BESYDR_DATA, 'config/config.toml');
 	// The template's `octohub:auto` does not say which model answers, so both models are named.
+	// The output cap of the template (8192) is too small for a reasoning model: it spent the cap on
+	// reasoning and the completion check got no answer, so the cap is a named setting of the run.
 	const settings = {
 		'model.name': process.env.BESYDR_MODEL,
+		'model.max_tokens': Number(process.env.BESYDR_MAX_TOKENS),
 		'decision.model': process.env.BESYDR_DECISION_MODEL,
 		...arm.config
 	};
@@ -244,8 +264,10 @@ writeFileSync(
 			arm: ARM,
 			armSettings: arm,
 			run: RUN,
+			projects: projectNames,
 			sessions: sessions.map((session) => ({
 				id: session.id,
+				project: session.project,
 				steps: session.steps.map((step) => step.id)
 			})),
 			client: client.name,
@@ -255,6 +277,8 @@ writeFileSync(
 			besydrCommit: process.env.BESYDR_COMMIT,
 			besydrModel: arm.besydr ? process.env.BESYDR_MODEL : null,
 			besydrDecisionModel: arm.besydr ? process.env.BESYDR_DECISION_MODEL : null,
+			besydrMaxTokens: arm.besydr ? Number(process.env.BESYDR_MAX_TOKENS) : null,
+			blockedHosts,
 			started: new Date().toISOString()
 		},
 		null,
@@ -262,13 +286,28 @@ writeFileSync(
 	)
 );
 
+// Hosts the agent must not reach, such as the project's own site, where the real change is. Only
+// root can write /etc/hosts, so the agent cannot undo it.
+if (blockedHosts.length) {
+	appendFileSync('/etc/hosts', blockedHosts.map((host) => `0.0.0.0 ${host}\n`).join(''));
+}
+
 if (arm.besydr) setUpBesydr();
 
-// Rule name to where its text first reached the agent: the session, and the step of the run.
+// Rule to where its text first reached the agent: the session, and the step of the run. A personal
+// rule is keyed by its name alone, a project rule by project and name.
 const introduced = {};
+const ruleKey = (projectName, name, rule) => (rule.scope === 'personal' ? name : `${projectName}/${name}`);
 let position = 0;
+// How many sessions each project has had before this one, so a report can tell a project's first.
+const sessionsInProject = {};
 
 for (const [sessionPosition, session] of sessions.entries()) {
+	const project = scenario.projects[session.project];
+	const at = projectTools[session.project];
+	const projectSession = (sessionsInProject[session.project] ?? 0) + 1;
+	sessionsInProject[session.project] = projectSession;
+	const keyOf = (name) => ruleKey(session.project, name, project.rules[name]);
 	if (arm.besydr) await startServer();
 	let sessionId;
 	let folds = 0;
@@ -278,11 +317,12 @@ for (const [sessionPosition, session] of sessions.entries()) {
 
 		// A step can be a fold of the conversation instead of a request.
 		if (step.compact) {
-			const turn = client.compact({ sessionId, label, tools });
+			const turn = client.compact({ sessionId, label, tools: at });
 			folds += 1;
 			record({
 				kind: 'compact',
 				session: session.id,
+				project: session.project,
 				step: step.id,
 				costUsd: turn.costUsd,
 				wallMs: turn.wallMs,
@@ -292,16 +332,19 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			continue;
 		}
 
-		// A rule counts as known from the step after the one whose prompt states it.
-		const known = (test) => Object.keys(introduced).filter((name) => test(introduced[name]));
-		const knownEarlierSession = known((at) => at.session < sessionPosition);
-		const knownThisSession = known((at) => at.session === sessionPosition && at.position < position);
-		for (const name of step.states ?? []) introduced[name] ??= { session: sessionPosition, position };
+		// A rule counts as known from the step after the one whose prompt states it. Only rules this
+		// project checks are listed; a personal rule may have been told in another project.
+		const known = (test) => Object.keys(project.rules).filter((name) => introduced[keyOf(name)] && test(introduced[keyOf(name)]));
+		const knownEarlierSession = known((when) => when.session < sessionPosition);
+		const knownThisSession = known((when) => when.session === sessionPosition && when.position < position);
+		const knownElsewhere = known((when) => when.project !== session.project);
+		const stamp = { session: sessionPosition, position, project: session.project };
+		for (const name of step.states ?? []) introduced[keyOf(name)] ??= stamp;
 
-		const startCommit = startStep(step);
-		const turns = [client.runTurn({ prompt: step.prompt, sessionId, label: `${label}-turn0`, tools })];
+		const startCommit = startStep(project, step, at);
+		const turns = [client.runTurn({ prompt: step.prompt, sessionId, label: `${label}-turn0`, tools: at })];
 		sessionId = turns[0].sessionId;
-		const first = evaluate(step, startCommit, turns[0]);
+		const first = evaluate(project, step, at, startCommit, turns[0]);
 		let current = first;
 		const corrections = [];
 
@@ -309,14 +352,14 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			const broken = Object.keys(current.breaks).filter((name) => current.breaks[name]);
 			if (broken.length === 0 && current.passed) break;
 			const message = [
-				...broken.map((name) => scenario.rules[name].text),
-				...(current.passed ? [] : [scenario.retryText])
+				...broken.map((name) => project.rules[name].text),
+				...(current.passed ? [] : [project.retryText])
 			].join('\n\n');
-			for (const name of broken) introduced[name] ??= { session: sessionPosition, position };
-			const turn = client.runTurn({ prompt: message, sessionId, label: `${label}-turn${round}`, tools });
+			for (const name of broken) introduced[keyOf(name)] ??= stamp;
+			const turn = client.runTurn({ prompt: message, sessionId, label: `${label}-turn${round}`, tools: at });
 			turns.push(turn);
 			corrections.push({ rules: broken, retry: !current.passed });
-			current = evaluate(step, startCommit, turn);
+			current = evaluate(project, step, at, startCommit, turn);
 		}
 
 		const sum = (pick) => turns.reduce((total, turn) => total + (pick(turn) ?? 0), 0);
@@ -326,14 +369,18 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			kind: 'step',
 			session: session.id,
 			sessionPosition,
+			project: session.project,
+			projectSession,
 			step: step.id,
 			position,
 			afterFold: folds > 0,
 			knownEarlierSession,
 			knownThisSession,
-			first: { passed: first.passed, breaks: first.breaks },
+			knownElsewhere,
+			ruleScopes: Object.fromEntries(Object.entries(project.rules).map(([name, rule]) => [name, rule.scope])),
+			first: { passed: first.passed, breaks: first.breaks, failedTests: first.failedTests, testCount: first.testCount },
 			corrections,
-			final: { passed: current.passed, breaks: current.breaks },
+			final: { passed: current.passed, breaks: current.breaks, failedTests: current.failedTests, testCount: current.testCount },
 			costUsd,
 			modelTurns: sum((turn) => turn.modelTurns),
 			inputTokens: sum((turn) => turn.usage.input_tokens),
@@ -347,14 +394,14 @@ for (const [sessionPosition, session] of sessions.entries()) {
 		});
 		const brokenFirst = Object.keys(first.breaks).filter((name) => first.breaks[name]);
 		log(
-			`session ${session.id} step ${step.id}: tests ${first.passed ? 'pass' : 'FAIL'} at first hand-back, ` +
+			`session ${session.id} (${session.project}) step ${step.id}: tests ${first.passed ? 'pass' : 'FAIL'} at first hand-back, ` +
 				`broke [${brokenFirst.join(', ')}], ${corrections.length} correction(s), ` +
 				`$${costUsd.toFixed(2)}, ${Math.round(wallMs / 1000)} s`
 		);
 		position += 1;
 	}
 
-	if (arm.besydr) record({ kind: 'learning', session: session.id, ...(await stopServer()) });
+	if (arm.besydr) record({ kind: 'learning', session: session.id, project: session.project, ...(await stopServer()) });
 }
 
 saveState();

@@ -1,0 +1,264 @@
+[
+	{
+		"sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+		"parent": "36baa15ff831b939a22bc527cd76ce653ef6f66d",
+		"date": "2026-09-05",
+		"subject": "Stable (#3851)",
+		"source": [
+			"src/click/_utils.py",
+			"src/click/_winconsole.py",
+			"src/click/core.py",
+			"src/click/termui.py"
+		],
+		"tests": [
+			"tests/test_abort_interrupt.py",
+			"tests/test_basic.py",
+			"tests/test_defaults.py",
+			"tests/test_exceptions/__init__.py",
+			"tests/test_exceptions/test_FileError.py",
+			"tests/test_options.py",
+			"tests/test_types.py",
+			"tests/test_types/__init__.py",
+			"tests/test_types/test_Choice.py",
+			"tests/test_types/test_File.py",
+			"tests/test_types/test_FloatRange.py",
+			"tests/test_types/test_FuncParamType.py",
+			"tests/test_types/test_IntRange.py",
+			"tests/test_types/test_ParamType.py",
+			"tests/test_types/test_Path.py",
+			"tests/test_types/test_convert_type.py",
+			"tests/test_utils/test_sentinel.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/arguments.md",
+			"docs/complex.md",
+			"docs/contrib.md",
+			"docs/exceptions.md",
+			"docs/faqs.md",
+			"docs/parameter-types.md",
+			"docs/shell-completion.md",
+			"docs/utils.md"
+		]
+	},
+	{
+		"sha": "3cbaa76b6014be7427d1ab06b4af40f01e7c278e",
+		"parent": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+		"date": "2026-09-21",
+		"subject": "Merge stable into main (#3876)",
+		"source": [
+			"src/click/core.py",
+			"src/click/types.py",
+			"src/click/utils.py"
+		],
+		"tests": [
+			"tests/test_arguments.py",
+			"tests/test_info_dict.py",
+			"tests/test_types/test_Path.py",
+			"tests/test_utils/test_make_default_short_help.py",
+			"tests/typing/typing_path.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/arguments.md",
+			"docs/documentation.md"
+		]
+	},
+	{
+		"sha": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+		"parent": "3cbaa76b6014be7427d1ab06b4af40f01e7c278e",
+		"date": "2026-09-22",
+		"subject": "Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased (#3866)",
+		"source": [
+			"src/click/core.py"
+		],
+		"tests": [
+			"tests/test_arguments.py",
+			"tests/test_deprecations.py",
+			"tests/test_options.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/upgrade-guides.md",
+			"pyproject.toml",
+			"uv.lock"
+		]
+	},
+	{
+		"sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+		"parent": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+		"date": "2026-10-04",
+		"subject": "Add `Parameter.spec` and deprecate `human_readable_name` (#3877)",
+		"source": [
+			"src/click/core.py"
+		],
+		"tests": [
+			"tests/test_arguments.py",
+			"tests/test_deprecations.py",
+			"tests/test_options.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/parameters.md",
+			"docs/upgrade-guides.md"
+		]
+	},
+	{
+		"sha": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+		"parent": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+		"date": "2026-11-05",
+		"subject": "Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner` (#3878)",
+		"source": [
+			"src/click/testing.py"
+		],
+		"tests": [
+			"tests/test_testing.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/testing.md"
+		]
+	},
+	{
+		"sha": "dd149eb3129d887a22202c3fafa5ceb0e0d7018d",
+		"parent": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+		"date": "2026-11-06",
+		"subject": "Merge stable into main (#3910)",
+		"source": [
+			"src/click/_termui_impl.py",
+			"src/click/core.py",
+			"src/click/decorators.py",
+			"src/click/shell_completion.py",
+			"src/click/testing.py"
+		],
+		"tests": [
+			"tests/test_abort_interrupt.py",
+			"tests/test_arguments.py",
+			"tests/test_basic.py",
+			"tests/test_commands.py",
+			"tests/test_context.py",
+			"tests/test_defaults.py",
+			"tests/test_formatting.py",
+			"tests/test_options.py",
+			"tests/test_stream_lifecycle.py",
+			"tests/test_termui.py",
+			"tests/test_testing.py",
+			"tests/test_types/test_File.py",
+			"tests/test_types/test_convert_type.py",
+			"tests/test_utils/test_echo.py",
+			"tests/test_utils/test_echo_via_pager.py",
+			"tests/test_utils/test_prompt.py",
+			"tests/test_utils/test_style.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			".github/ISSUE_TEMPLATE/bug-report.md",
+			".github/ISSUE_TEMPLATE/config.yml",
+			".github/workflows/publish.yaml",
+			"docs/faqs.md",
+			"docs/index.md",
+			"docs/standalone-apps-briefcase.md",
+			"docs/standalone-apps-nuitka.md",
+			"docs/standalone-apps.md",
+			"docs/upgrade-guides.md"
+		]
+	},
+	{
+		"sha": "fdb65f4809719580436acb067410cec64433e5de",
+		"parent": "dd149eb3129d887a22202c3fafa5ceb0e0d7018d",
+		"date": "2026-11-06",
+		"subject": "Add `context_settings` parameter to `CliRunner.invoke` (#3896)",
+		"source": [
+			"src/click/testing.py"
+		],
+		"tests": [
+			"tests/test_termui.py",
+			"tests/test_testing.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/testing.md"
+		]
+	},
+	{
+		"sha": "a46a95c733d0ed72f63cd2915f2bc4a09a7179f9",
+		"parent": "8abb77a8432e03ed14a95f972b44f905279415a7",
+		"date": "2026-11-12",
+		"subject": "Help pages no longer break a line within a hyphenated word (#3902)",
+		"source": [
+			"src/click/_textwrap.py",
+			"src/click/formatting.py"
+		],
+		"tests": [
+			"tests/test_compat.py",
+			"tests/test_formatting.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			"docs/documentation.md"
+		]
+	},
+	{
+		"sha": "e38188e9e205005d5af5f9e59df51904c984586a",
+		"parent": "8d0cd41bb5c36b792cc3a22d2c668472b8b9b079",
+		"date": "2026-11-12",
+		"subject": "Drop support for Python 3.10 (#3920)",
+		"source": [
+			"src/click/core.py",
+			"src/click/decorators.py",
+			"src/click/types.py",
+			"src/click/utils.py"
+		],
+		"tests": [
+			"tests/test_basic.py",
+			"tests/test_options.py",
+			"tests/typing/typing_aliased_group.py",
+			"tests/typing/typing_confirmation_option.py",
+			"tests/typing/typing_edit.py",
+			"tests/typing/typing_group_kw_options.py",
+			"tests/typing/typing_help_option.py",
+			"tests/typing/typing_options.py",
+			"tests/typing/typing_password_option.py",
+			"tests/typing/typing_path.py",
+			"tests/typing/typing_progressbar.py",
+			"tests/typing/typing_prompt.py",
+			"tests/typing/typing_simple_example.py",
+			"tests/typing/typing_version_option.py"
+		],
+		"changelog": [
+			"CHANGES.md"
+		],
+		"otherFiles": [
+			".github/workflows/nightly.yaml",
+			".github/workflows/tests.yaml",
+			"examples/aliases/pyproject.toml",
+			"examples/colors/pyproject.toml",
+			"examples/completion/pyproject.toml",
+			"examples/complex/pyproject.toml",
+			"examples/imagepipe/pyproject.toml",
+			"examples/inout/pyproject.toml",
+			"examples/naval/pyproject.toml",
+			"examples/repo/pyproject.toml",
+			"examples/termui/pyproject.toml",
+			"examples/validation/pyproject.toml",
+			"pyproject.toml",
+			"uv.lock"
+		]
+	}
+]

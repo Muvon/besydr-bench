@@ -1,0 +1,56 @@
+{
+	"byChange": {
+		"06b2a6787": [
+			3866
+		],
+		"2247b35ea": [
+			3877
+		],
+		"ac0e297ec": [
+			3878
+		],
+		"fdb65f480": [
+			3896
+		],
+		"a46a95c73": [
+			3902
+		]
+	},
+	"issues": [
+		{
+			"body": "This PR prepares the ground for #3827, which is going to refuse parameter names that are not valid Python identifiers.\r\n\r\nThis add `DeprecationWarning` that detect when `Parameter`, `Argument` or `Option` gets a `name` that will be not allowed in the future 9.0.0 release:\r\n- a parameter that is not a Python identifier (check against `str.identifier`)\r\n- a parameter that is a Python keyword (check against `keyword.iskeyword`)\r\n- an option name that is nor lower-cased\r\n\r\nThis PR also copy the majority of tests that were originally proposed in #3827, so the behavior of the `name` is locked down and frozen. This will prevent tweaking or introducing regressions during the full 8.x cycle.\r\n\r\nThis PR also inaugurate the 8.6.0 release on `main`.\r\n\r\n### Historical details\r\n\r\nOf course, I fucked-up the same way I fucked-up 2 months ago with https://github.com/pallets/click/pull/3701 , when juggling between `main` and `stable` branches made me push to `stable`. 😫\r\n\r\nSo:\r\n- I pushed by mistake https://github.com/pallets/click/commit/e2bddbc801dabc4efc3c3c1e32b53b3f938d3efc\r\n- I reverted my mistake on `stable` with https://github.com/pallets/click/commit/d036881798e34289a49b18a5c550c7cf687e5a7a\r\n- And this PR is what it should have been all along\r\n\r\nAnyway, this was resolved by resyncing both branches with https://github.com/pallets/click/pull/3876 .",
+			"created": "2026-09-11T13:26:10Z",
+			"number": 3866,
+			"pull": true,
+			"title": "Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased"
+		},
+		{
+			"body": "This a follow up of https://github.com/pallets/click/pull/3821 , where I introduced a new `Option.get_help_spec` utility.\r\n\r\nWhile discussing this change, [I realized we had 3 aspects](https://github.com/pallets/click/pull/3821#issuecomment-5510226827) of a parameter for 3 different audiences:\r\n- `decls`: what the developer provide to its argument or option\r\n- `spec`: what the user see in `--help` and what it provide to the CLI\r\n- `name`: what is used internally in Click to identify that argument or option\r\n\r\nAnd I just realize now that I can harmonize this vocabulary in the whole Click codebase with a small effort. This PR is that effort.\r\n\r\nFor illustration, here is the value of each property as taken from the documentation:\r\n\r\n| | `@click.argument('recipe')` | `@click.option('-g', '--gluten-free/--no-gluten-free')` |\r\n|---|---|---|\r\n| `decls` | `('recipe',)` | `('-g', '--gluten-free/--no-gluten-free')` |\r\n| `spec` | `RECIPE` | `--gluten-free` |\r\n| `name` | `recipe` | `gluten_free` |\r\n| `opts` | `['recipe']` | `['-g', '--gluten-free']` |\r\n| `secondary_opts` | `[]` | `['--no-gluten-free']` |\r\n\r\nThe effects this PR has:\r\n- Rename `Parameter.human_readable_name` to `Parameter.spec` and deprecate the former\r\n- Make `get_help_spec` more generic by moving it from `Option` to `Parameter`\r\n- Document `opts` and `opts `\r\n\r\nAnd as such targets 8.6.0.\r\n\r\nI still did not pushed my luck too much by proposing a rename of the `.name` property into `.id` or `.uid` as in [my original comment](https://github.com/pallets/click/pull/3821#issuecomment-5510226827) to keep this proposal reasonable. 😇",
+			"created": "2026-09-23T16:40:41Z",
+			"number": 3877,
+			"pull": true,
+			"title": "Add `Parameter.spec` and deprecate `human_readable_name`"
+		},
+		{
+			"body": "This PR change `CliRunner` to translate the control bytes and render them differently on output:\r\n\r\n| `<stdin>` byte | Echoed to `<stdout>` as | Pressed keys             |\r\n|----------------|-------------------------|--------------------------|\r\n| `\\x04`         | `^D\\n`                  | `Ctrl+D` on Unix    |\r\n| `\\x1a`         | `^Z\\n`                  | `Ctrl+Z` on Windows |\r\n\r\nIt also no longer passes these bytes to the command.\r\n\r\nAs this introduce behavioral changes, it targets 8.6.0.\r\n\r\nThis will remove an hard-coded patch in `pallets-sphinx-themes` and a follow-up PR is maintained at https://github.com/pallets/pallets-sphinx-themes/pull/133 so you can see the benefits of this change.",
+			"created": "2026-09-24T06:46:22Z",
+			"number": 3878,
+			"pull": true,
+			"title": "Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner`"
+		},
+		{
+			"body": "This PR adds a `context_settings` parameter to `CliRunner.invoke()`, allowing tests to pass context-specific settings to the command's `Context`.\n\n`CliRunner.invoke()` passes its extra keyword arguments to the `Context` of the command, except `color`: its own `color` parameter takes that name. `context_settings` solves this collision. And now a test can set what its terminal supports, as well as the `color` of the context in the same call.\n\nWith this addition, I can now test cases that were previously difficult or impossible to cover, such as verifying how the command behaves with different `Context` settings.\n\nThis was proposed 5 years ago in #2110 but at that time this change was evaluated as niche. Since then, we did a lot of color handling improvements in Click (#3505, #3653, #3739) which added a lot of color-related tests, so this is no longer a niche concern.\n\nFor evidence, I used the new `context_settings` parameter to extend and simplify existing checks. See `test_prompt_and_confirm_ansi_respects_color` and `test_tempfile_pager_handles_ansi`.",
+			"created": "2026-10-26T09:56:27Z",
+			"number": 3896,
+			"pull": true,
+			"title": "Add `context_settings` parameter to `CliRunner.invoke`"
+		},
+		{
+			"body": "Also fixes `write_usage` breaking a line inside an argument. Closes #3362.\r\n\r\nAlso reverts part of https://github.com/pallets/click/pull/3420 now that long words truncation is simplified.",
+			"created": "2026-11-02T07:12:01Z",
+			"number": 3902,
+			"pull": true,
+			"title": "Help pages no longer break a line within a hyphenated word"
+		}
+	]
+}
