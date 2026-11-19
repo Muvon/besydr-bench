@@ -32,7 +32,7 @@ function changeOf(prefix) {
 }
 
 // Gives every step a number, the commit its work tree starts from, and its full prompt.
-function build(sessions) {
+export function build(sessions) {
 	let number = 0;
 	return sessions.map((session) => {
 		let lastTree;
@@ -70,7 +70,8 @@ const withoutQuotes = (command) => withoutHeredocs(command).replace(/'[^']*'|"(?
 // True when a shell command runs pytest on the whole suite of the project: inside the project,
 // with no test file named, or with the project or its test folder as the target. The command
 // starts in the project, as Claude Code's shell does; a `cd` moves it. Runs in other folders,
-// such as a small repro in /tmp, do not count.
+// such as a small repro in /tmp, do not count. A `cd` to a folder named by a variable, such as
+// `cd $d` after `d=$(mktemp -d)`, leaves the folder unknown, and runs there do not count.
 export function runsWholeSuite(command, project, testFolder = 'testing') {
 	const withValue = new Set(['-k', '-m', '-p', '-o', '-c', '-n', '-W', '--rootdir', '--basetemp', '--deselect', '--ignore']);
 	const suite = [project, posix.join(project, testFolder)];
@@ -80,15 +81,19 @@ export function runsWholeSuite(command, project, testFolder = 'testing') {
 		const move = text.match(/^cd(?:\s+(\S+))?\s*$/);
 		if (move) {
 			const target = (move[1] ?? '~').replace(/^['"]|['"]$/g, '').replace(/^~/, posix.dirname(project));
-			folder = posix.resolve(folder, target);
+			if (/[$`]/.test(target)) folder = null;
+			else if (target.startsWith('/')) folder = posix.resolve(target);
+			else if (folder !== null) folder = posix.resolve(folder, target);
 			return false;
 		}
+		if (folder === null) return false;
 		const match = text.match(
 			/^(?:\w+=\S+\s+)*(?:(?:time|nohup|timeout\s+\S+|uv\s+run)\s+)*(?:\S*python[\d.]*\s+-m\s+)?(?:\S*\/)?(?:pytest|py\.test)\b(.*)$/
 		);
 		if (!match) return false;
 		const args = words(match[1].replace(/\)+\s*$/, ''));
-		if (args.some((arg) => ['--version', '--help', '-h', '--fixtures', '--markers'].includes(arg))) return false;
+		// These print help or only collect the tests; none runs one.
+		if (args.some((arg) => ['--version', '--help', '-h', '--fixtures', '--markers', '--co', '--collect-only'].includes(arg))) return false;
 		const targets = [];
 		for (let index = 0; index < args.length; index += 1) {
 			const arg = args[index].replace(/^['"]|['"]$/g, '');

@@ -134,7 +134,7 @@ client.logIn(tools);
 function record(fields) {
 	appendFileSync(
 		join(OUT, 'results.jsonl'),
-		`${JSON.stringify({ scenario: scenario.name, arm: ARM, run: RUN, ...fields })}\n`
+		`${JSON.stringify({ scenario: scenario.name, arm: ARM, run: RUN, clientModel: process.env.CLAUDE_MODEL, ...fields })}\n`
 	);
 }
 
@@ -255,6 +255,14 @@ function saveState() {
 	client.saveState(tools);
 }
 
+// An arm can start with a rules file the developer wrote beforehand, as Claude Code's user memory,
+// which it reads in every project.
+function writeRulesFile() {
+	const file = join(HOME, '.claude', 'CLAUDE.md');
+	cpSync(join(BENCH, arm.rulesFile), file);
+	giveToAgent(file);
+}
+
 mkdirSync(join(OUT, 'transcripts'), { recursive: true });
 writeFileSync(
 	join(OUT, 'meta.json'),
@@ -293,6 +301,7 @@ if (blockedHosts.length) {
 }
 
 if (arm.besydr) setUpBesydr();
+if (arm.rulesFile) writeRulesFile();
 
 // Rule to where its text first reached the agent: the session, and the step of the run. A personal
 // rule is keyed by its name alone, a project rule by project and name.
@@ -334,7 +343,11 @@ for (const [sessionPosition, session] of sessions.entries()) {
 
 		// A rule counts as known from the step after the one whose prompt states it. Only rules this
 		// project checks are listed; a personal rule may have been told in another project.
-		const known = (test) => Object.keys(project.rules).filter((name) => introduced[keyOf(name)] && test(introduced[keyOf(name)]));
+		// A rule the developer has replaced (`retired`) is not counted as known any more.
+		const known = (test) =>
+			Object.keys(project.rules).filter(
+				(name) => !(step.retired ?? []).includes(name) && introduced[keyOf(name)] && test(introduced[keyOf(name)])
+			);
 		const knownEarlierSession = known((when) => when.session < sessionPosition);
 		const knownThisSession = known((when) => when.session === sessionPosition && when.position < position);
 		const knownElsewhere = known((when) => when.project !== session.project);
@@ -377,6 +390,7 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			knownEarlierSession,
 			knownThisSession,
 			knownElsewhere,
+			knownSince: Object.fromEntries(knownThisSession.map((name) => [name, introduced[keyOf(name)].position])),
 			ruleScopes: Object.fromEntries(Object.entries(project.rules).map(([name, rule]) => [name, rule.scope])),
 			first: { passed: first.passed, breaks: first.breaks, failedTests: first.failedTests, testCount: first.testCount },
 			corrections,
@@ -388,6 +402,9 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			cacheReadTokens: sum((turn) => turn.usage.cache_read_input_tokens),
 			cacheWriteTokens: sum((turn) => turn.usage.cache_creation_input_tokens),
 			wallMs,
+			turns: turns.map((turn) => ({ startedAt: turn.startedAt, wallMs: turn.wallMs })),
+			// Calls a hook stopped before they ran, such as a guard or the authorizer of Besydr.
+			stoppedCommands: turns.flatMap((turn) => turn.stoppedCommands),
 			foldsByClient: sum((turn) => turn.folds.length),
 			sessionId,
 			changed: current.changed

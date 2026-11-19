@@ -2,14 +2,18 @@
 # Measures a coding agent with and without Besydr. Each sequence runs in its own container.
 #
 #   ./run.sh build [scenario]            export the Besydr source, build the base image and,
-#                                        if the scenario has a Dockerfile, its image
+#                                        if the scenario has a Dockerfile, its image.
+#                                        BESYDR_REF picks the commit (default HEAD); a
+#                                        `git stash create` id builds uncommitted work
 #   ./run.sh selfcheck <scenario>        check the scenario's material without calling a model
 #   ./run.sh seq <scenario> <arm> <run>  run one sequence; <run> is a label for the result folder
 #   ./run.sh rounds <scenario> <count> <arm> [<arm> ...]
-#                                        run <count> rounds; the arms of a round run side by side
-#   ./run.sh report <scenario>           print the table from results/<scenario>/
+#                                        run <count> rounds; the arms of a round run side by side.
+#                                        LABEL=x names the runs x1, x2, ... instead of 1, 2, ...
+#   ./run.sh report <scenario> [<regex>] print the table from results/<scenario>/, only the result
+#                                        folders whose name matches <regex> if given
 #
-# Arms are listed in harness/arms.mjs: bare, besydr, besydr-full.
+# Arms are listed in harness/arms.mjs. CLAUDE_MODEL sets the client's model (default below).
 # SESSIONS=1,2 and MAX_STEPS=2 shorten a sequence for a trial run.
 #
 # Claude Code runs on the subscription this machine is logged in with. Each run copies the
@@ -56,9 +60,10 @@ run_sequence() {
 	export CLAUDE_LOGIN
 	mkdir -p "$out"
 	keys=""
-	if [ "$arm" != bare ]; then
-		keys="-e ISOQUANT_API_KEY -e TYPESAFE_API_KEY -e OCTOHUB_API_KEY -e OPENROUTER_API_KEY"
-	fi
+	case "$arm" in
+	bare*) ;;
+	*) keys="-e ISOQUANT_API_KEY -e TYPESAFE_API_KEY -e OCTOHUB_API_KEY -e OPENROUTER_API_KEY" ;;
+	esac
 	# shellcheck disable=SC2086
 	docker run --rm --name "bench-$scenario-$arm-$run" \
 		-e CLAUDE_LOGIN $keys \
@@ -76,8 +81,8 @@ case "${1:-}" in
 build)
 	rm -rf .build/besydr-src
 	mkdir -p .build/besydr-src
-	git -C "$BESYDR_REPO" archive HEAD | tar -x -C .build/besydr-src
-	git -C "$BESYDR_REPO" rev-parse HEAD > .build/besydr-commit
+	git -C "$BESYDR_REPO" archive "${BESYDR_REF:-HEAD}" | tar -x -C .build/besydr-src
+	git -C "$BESYDR_REPO" rev-parse "${BESYDR_REF:-HEAD}" > .build/besydr-commit
 	docker build --target tools -t "$BASE_IMAGE-tools" .
 	docker build -t "$BASE_IMAGE" .
 	if [ -n "${2:-}" ] && [ -f "harness/scenarios/$2/Dockerfile" ]; then
@@ -98,17 +103,17 @@ rounds)
 	round=1
 	while [ "$round" -le "$count" ]; do
 		for arm in "$@"; do
-			run_sequence "$scenario" "$arm" "$round" > ".build/logs/$scenario/$arm-$round.log" 2>&1 &
+			run_sequence "$scenario" "$arm" "${LABEL:-}$round" > ".build/logs/$scenario/$arm-${LABEL:-}$round.log" 2>&1 &
 		done
 		wait
 		round=$((round + 1))
 	done
 	;;
 report)
-	node analyze.mjs "results/$2"
+	node analyze.mjs "results/$2" ${3:+"$3"}
 	;;
 *)
-	sed -n '2,16p' "$0"
+	sed -n '2,17p' "$0"
 	exit 2
 	;;
 esac

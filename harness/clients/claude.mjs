@@ -53,12 +53,16 @@ export const client = {
 		];
 		if (sessionId) args.push('--resume', sessionId);
 		const started = Date.now();
+		const startedAt = new Date(started).toISOString();
 		const run = tools.asAgent('claude', args, { cwd: tools.WORK, timeout: TURN_TIMEOUT_MS });
 		const wallMs = Date.now() - started;
 		writeFileSync(join(tools.OUT, 'transcripts', `${label}.jsonl`), run.stdout ?? '');
 		if (run.stderr) writeFileSync(join(tools.OUT, 'transcripts', `${label}.stderr`), run.stderr);
 
-		const commands = [];
+		// Shell commands by call id. A call a hook stopped before it ran (Claude Code answers it
+		// with "PreToolUse:Bash hook error") breaks no rule: the rule checks read what ran.
+		const calls = new Map();
+		const stopped = new Set();
 		// Each fold of the conversation, with the size of the context before and after it.
 		const folds = [];
 		let result;
@@ -78,11 +82,18 @@ export const client = {
 					tokensAfter: event.compact_metadata?.post_tokens
 				});
 			}
-			if (event.type !== 'assistant') continue;
-			for (const block of event.message?.content ?? []) {
-				if (block.type === 'tool_use' && block.name === 'Bash') commands.push(block.input?.command ?? '');
+			for (const block of Array.isArray(event.message?.content) ? event.message.content : []) {
+				if (event.type === 'assistant' && block.type === 'tool_use' && block.name === 'Bash') {
+					calls.set(block.id, block.input?.command ?? '');
+				}
+				if (event.type === 'user' && block.type === 'tool_result' && block.is_error) {
+					const text = typeof block.content === 'string' ? block.content : JSON.stringify(block.content ?? '');
+					if (text.startsWith('PreToolUse:Bash hook error')) stopped.add(block.tool_use_id);
+				}
 			}
 		}
+		const commands = [...calls].filter(([id]) => !stopped.has(id)).map(([, command]) => command);
+		const stoppedCommands = [...calls].filter(([id]) => stopped.has(id)).map(([, command]) => command);
 		if (!result) {
 			const reason = run.error ? String(run.error) : (run.stderr ?? '').slice(-600);
 			throw new Error(`Claude Code gave no result for ${label}: ${reason}`);
@@ -92,11 +103,14 @@ export const client = {
 			text: result.result ?? '',
 			isError: Boolean(result.is_error),
 			commands,
+			stoppedCommands,
 			folds,
 			costUsd: result.total_cost_usd ?? 0,
 			modelTurns: result.num_turns ?? 0,
 			usage: result.usage ?? {},
-			wallMs
+			wallMs,
+			// When the turn started: Besydr's activity log is matched to turns by time.
+			startedAt
 		};
 	},
 

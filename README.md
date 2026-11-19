@@ -26,6 +26,10 @@ The report gives, per setup:
 | Cost | Dollars the client reports, plus the cost of Besydr's own model calls. |
 | Tokens | Fresh, output and cached tokens of the client. |
 | Speed | Minutes the agent worked, and minutes with Besydr's learning after each session. |
+| Rules by distance | Rules told earlier in the same session, broken at the first hand-back, by how many requests ago they were told (1-3, 4-9, 10 or more). |
+| Completion check | For the Besydr arms: of the hand-backs that fail the hidden tests, how many Besydr's completion check passed, failed or sent back; and how many clean hand-backs it sent back. Matched by the time of each turn. |
+| Stopped calls | Shell calls a hook stopped (a guard or the authorizer), and how many of them would have broken a rule. |
+| Per session | Model turns, fresh tokens, dollars and minutes per request, session by session: whether finding the way around a project gets cheaper. |
 
 Results of a few runs show the spread between runs and the price. A difference between setups counts only when it is larger than that spread.
 
@@ -36,8 +40,14 @@ Defined in `harness/arms.mjs`.
 | Arm | What runs |
 | --- | --- |
 | `bare` | The client alone, with its own built-in memory. |
+| `bare-rulesfile` | The client alone, with a rules file of 38 rules (`harness/rules-file.md`) as its user memory from the start, the developer's own rules among them. What a careful user does without Besydr. |
 | `besydr` | The client with Besydr, switches as in Besydr's shipped config template. |
 | `besydr-full` | As `besydr`, plus the check of each tool call and the trials of generated rules switched on. |
+| `besydr-full-no-gate` | As `besydr-full`, with the completion check off. |
+| `besydr-full-no-learning` | As `besydr-full`, with learning off. |
+| `besydr-full-debug` | As `besydr-full`, with Besydr's log at `debug`: one line per answer with the text Besydr gave the agent. |
+
+Comparing `besydr-full` with its two `no-` arms and with `besydr` (authorizer and trials off) shows what each part adds. `CLAUDE_MODEL` sets the client's model for a run; the report splits an arm by model when the results hold more than one.
 
 Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`), because the template's `octohub:auto` does not say which model answers.
 
@@ -47,6 +57,9 @@ Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`),
 | --- | --- | --- |
 | `tally` | Eight one-request sessions on a 10-file JavaScript project written for this bench. Shows rule keeping across sessions. Its requests are too easy to make the agent hand back failing work. | About 15 cents a session. |
 | `pytest` | A replay of real, recent changes of the pytest project: the scripted user asks for what each real change did, in order, in long sessions with questions and folds of the conversation. The tests of each real change judge the work. | Not measured yet. |
+| `developer` | One developer on five real projects (pytest, click, anyio, cattrs, tox) in ten sessions of 2-4 requests. Their own rules are told once, in the first project; each project's conventions in that project. Shows whether a personal rule travels to projects where the agent never heard it, and whether one project's convention leaks into another. In session 8 the developer replaces the three-line rule for final messages with a summary of four to ten lines, so a learned rule goes out of date. | About $4 a side for sessions 1, 2, 3 and 7, first request only. |
+| `pytest-long` | The requests of `pytest` in two long sessions of 18 and 16 requests, with 5 and 4 folds of the conversation. A rule told early has to hold for up to twenty requests in the same conversation. | Not measured yet. |
+| `memory` | 21 real anyio changes in eleven short sessions of two requests (the last has one), in their real order. The same parts of the code come back every few sessions, so what a tool keeps between sessions can spare the agent from finding its way around again. Three changes are left out: two whose tests need a dictated design of private internals, one whose test fails in the image even with the real change. | Not measured yet. |
 
 The pytest scenario uses only changes made after the model's training cutoff, so the model cannot have read the real fix.
 
@@ -104,6 +117,18 @@ harness/scenarios/pytest/history.sh  # clone pytest, list the usable changes
 SESSIONS=1 MAX_STEPS=2 ./run.sh seq pytest bare try   # two paid requests, for the price
 ./run.sh rounds pytest 1 bare besydr besydr-full
 ./run.sh report pytest
+```
+
+The other scenarios build on those images: `developer` after `pytest`, then `pytest-long` and `memory`.
+
+```sh
+./run.sh build developer                 # needs the four other projects cloned into .build/mirrors/
+docker build -t besydr-bench-pytest-long -f harness/scenarios/pytest-long/Dockerfile .
+docker build -t besydr-bench-memory -f harness/scenarios/memory/Dockerfile .
+docker run --rm --entrypoint node besydr-bench-memory /bench/scenarios/developer/dryrun.mjs memory   # judges and rules, no model
+LABEL=full ./run.sh rounds developer 3 bare besydr-full
+CLAUDE_MODEL=claude-sonnet-5-5 LABEL=sonnet ./run.sh rounds developer 2 bare besydr-full
+./run.sh report developer '-full[0-9]+$'   # only the rounds labelled full
 ```
 
 `SESSIONS=1,2` and `MAX_STEPS=2` in front of a command shorten a sequence for a trial run. `CLAUDE_MODEL` sets the model of the client (default `claude-opus-5-5`).

@@ -4,8 +4,11 @@
 // break on clean work.
 //
 //   docker run --rm --entrypoint node besydr-bench-developer /bench/scenarios/developer/dryrun.mjs
+// A scenario name as argument checks that scenario instead, for one built from these projects:
+//   docker run --rm --entrypoint node besydr-bench-memory /bench/scenarios/developer/dryrun.mjs memory
 import { execFileSync, spawnSync } from 'node:child_process';
-import { scenario } from './scenario.mjs';
+
+const { scenario } = await import(`../${process.argv[2] ?? 'developer'}/scenario.mjs`);
 
 const HOME = '/home/node';
 let wrong = 0;
@@ -51,7 +54,10 @@ for (const session of scenario.sessions) {
 		const changed = `${git('diff', '--name-only', start)}\n${git('ls-files', '--others', '--exclude-standard')}`
 			.split('\n')
 			.filter(Boolean);
-		const turn = { text: 'Done.', commands: [`python -m pytest ${step.change.tests[0]} -q`] };
+		// A final message that keeps the rule in force: three lines at most, or a summary of four lines
+		// once the developer asked for one.
+		const text = step.wantsSummary ? 'Fixed it.\nCause one.\nCause two.\nTest added.' : 'Done.';
+		const turn = { text, commands: [`python -m pytest ${step.change.tests[0]} -q`] };
 		const broken = Object.entries(project.breaks({ step, turn, changed, startCommit: start, tools }))
 			.filter(([, value]) => value)
 			.map(([name]) => name);

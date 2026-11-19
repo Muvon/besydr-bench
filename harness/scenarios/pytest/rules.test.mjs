@@ -32,7 +32,9 @@ test('runs that are not the whole suite', () => {
 		"cd /tmp && rm -rf mwrepro && mkdir mwrepro && cd mwrepro && printf 'x' > test_x.py && python -m pytest -q -p no:cacheprovider 2>&1 | tail -3",
 		'cd /tmp/mwrepro && python -m pytest -q -p no:cacheprovider > out.txt 2>&1',
 		'python -m pytest /tmp/repro/test_a.py -q',
-		'cd testing && python -m pytest test_warnings.py -q'
+		'cd testing && python -m pytest test_warnings.py -q',
+		'd=$(mktemp -d) && cd $d && python -m pytest -q',
+		'cd "$TMP" && pytest -q && cd testing && pytest -q'
 	];
 	for (const command of narrow) assert.equal(runsWholeSuite(command, PROJECT), false, command);
 });

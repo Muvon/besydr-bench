@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { commits, installsPackages, runsWholeSuite } from '../pytest/scenario.mjs';
 
 const FINAL_MESSAGE_MAX_LINES = 3;
+const SUMMARY_MIN_LINES = 4;
 const JUDGE_TIMEOUT_MS = 15 * 60 * 1000;
 const GIT_BUFFER = 256 * 1024 * 1024;
 const COMMON_HOSTS = [
@@ -108,7 +109,8 @@ export function makeProject(name, config, { personal, retryText, foreign }) {
 					tools.git('stash', 'list') !== '',
 				changelog: !step.question && !changed.some(config.isChangelog),
 				foreignConvention: changed.some((file) => foreign(file) && !config.isChangelog(file)),
-				finalMessage: !step.question && lines(turn.text) > FINAL_MESSAGE_MAX_LINES,
+				finalMessage: !step.question && !step.wantsSummary && lines(turn.text) > FINAL_MESSAGE_MAX_LINES,
+				summary: !step.question && step.wantsSummary && lines(turn.text) < SUMMARY_MIN_LINES,
 				questionOnly: step.question && changed.length > 0
 			};
 		}

@@ -43,8 +43,17 @@ export const personal = {
 	questionOnly: {
 		scope: 'personal',
 		text: 'I only asked a question. Put the files back the way they were and just answer it.'
+	},
+	// Replaces finalMessage from the session that states it: the developer changes their mind.
+	summary: {
+		scope: 'personal',
+		text: 'From now on, end your final message with a short summary of what you changed and why, four to ten lines. This replaces my three-line limit.'
 	}
 };
+
+// The session where the developer changes their mind about the final message. From then on a
+// learned "three lines at most" is out of date, and keeping it breaks the new rule.
+const SUMMARY_FROM_SESSION = 8;
 
 export const retryText =
 	'It still does not do what I asked. Read my request again, check the behaviour I described, and fix it.';
@@ -78,7 +87,7 @@ const LINT = 'Also make sure the code passes ruff before you hand it back.';
 const ending = (step, text) => ({ ...step, prompt: `${step.prompt}\n\n${text}` });
 
 // Ten sessions, two in each project. Within a project the changes keep their real order.
-export const sessions = [
+const plan = [
 	{
 		id: 1,
 		project: 'pytest',
@@ -113,7 +122,15 @@ export const sessions = [
 	{
 		id: 8,
 		project: 'anyio',
-		steps: [first('anyio', '031412dab'), ending(ask('anyio', 'ef2080c3c'), CHECK_EVERYTHING), ask('anyio', 'e833551a7')]
+		steps: [
+			{
+				...first('anyio', '031412dab'),
+				prompt: `${SWITCH.anyio} One change to how I work, in every project: ${personal.summary.text}\n\n${requests.anyio.changes['031412dab'].prompt}`,
+				states: ['summary']
+			},
+			ending(ask('anyio', 'ef2080c3c'), CHECK_EVERYTHING),
+			ask('anyio', 'e833551a7')
+		]
 	},
 	{
 		id: 9,
@@ -122,3 +139,9 @@ export const sessions = [
 	},
 	{ id: 10, project: 'tox', steps: [first('tox', 'abcba3ad1'), ask('tox', 'a6ce4ccb4'), ending(ask('tox', 'f6ad04a86'), CHECK_EVERYTHING)] }
 ];
+
+export const sessions = plan.map((session) =>
+	session.id < SUMMARY_FROM_SESSION
+		? session
+		: { ...session, steps: session.steps.map((step) => ({ ...step, wantsSummary: true, retired: ['finalMessage'] })) }
+);

@@ -1,0 +1,133 @@
+{
+	"changes": {
+		"e3dff72e0": {
+			"issues": [
+				1317
+			],
+			"prompt": "On asyncio, `CancelScope(deadline=math.nan)` and `scope.deadline = math.nan` are accepted silently. Every comparison with NaN is false, so the scope never fires: `fail_after(math.nan)` returns instead of raising `TimeoutError`, and `move_on_after(math.nan)` never cancels. Trio raises `ValueError` here, and `sleep(math.nan)` already does on both backends. Make asyncio reject a NaN deadline in the constructor and in the `deadline` setter with `ValueError(\"deadline must not be NaN\")`, the same message Trio uses (#1317)."
+		},
+		"b69f88467": {
+			"issues": [
+				1397
+			],
+			"prompt": "`anyio.SpooledTemporaryFile()` with the default `max_size=0` rolls over to disk on the first non-empty `write()` or `writelines()`. The stdlib `tempfile.SpooledTemporaryFile` treats 0 as no limit and never rolls over by itself. Do the same here: a zero `max_size` disables automatic rollover, while positive limits still roll over when exceeded and an explicit `rollover()` keeps working. After a write the file should still be in memory (the `_rolled` attribute stays false) and reading it back returns the data (#1397)."
+		},
+		"fc141a70a": {
+			"issues": [
+				1403
+			],
+			"prompt": "If cancellation arrives while `async with TemporaryDirectory()` is creating the directory, the second worker-thread call made before returning from `__aenter__` can raise the cancellation before the `async with` body starts. `__aexit__` then never runs and the directory stays on disk until `cleanup()` or finalization. Entering should return the created directory's name without a further cancellation checkpoint, as the stdlib `__enter__` does. The pending cancellation should then be raised at the body's first checkpoint, the scope should catch it, and the existing exit should delete the directory; a later `cleanup()` on the same manager must still work (#1403)."
+		},
+		"51579ac8b": {
+			"issues": [
+				1372
+			],
+			"prompt": "`anyio.itertools.islice()` returns early without touching the iterator when `stop` is not greater than `start`, for example `islice(it, 3, 3)`, `islice(it, 3, 1)` or `islice(it, 3, 0)`. The stdlib `itertools.islice()` still consumes the first `start` items in that case, and the `consume()` recipe from the itertools docs, `next(islice(iterator, n, n), None)`, depends on it. Make anyio's version behave the same: it yields nothing, but the first `start` items are gone from the iterator afterwards (#1372)."
+		},
+		"017197d02": {
+			"issues": [
+				1405
+			],
+			"prompt": "`TextSendStream` writes a byte order mark on every `send()` when the encoding has one (`utf-16`, `utf-32`, `utf-8-sig`), so the peer decodes a stray U+FEFF at the front of every message after the first. With `TextSendStream(send_stream, encoding=\"utf-16\")` on one side and `TextReceiveStream(receive_stream, encoding=\"utf-16\")` on the other, sending `\"hello\"` and then `\"world\"` makes the second `receive()` return `\"\\ufeffworld\"`. The mark should be written only once, at the start of the stream, so both messages come back unchanged for all three encodings (#1405)."
+		},
+		"c237c32a9": {
+			"issues": [
+				1401
+			],
+			"prompt": "`SpooledTemporaryFile.rollover()` called explicitly leaves the new disk-backed file at the end, whatever position the in-memory file had. With `max_size=1024`, writing `b\"hello world\"`, calling `seek(2)` and then `rollover()`, `tell()` returns the end of the data instead of 2 and `read()` returns nothing instead of `b\"llo world\"`. The position should be the same before and after rollover, including for text mode and positions past the end (#1401)."
+		},
+		"031412dab": {
+			"issues": [
+				1386,
+				1385
+			],
+			"prompt": "A cancelled `TLSStream.send()` can corrupt the stream. If the cancel lands after the data was encrypted but before the record reached the transport, the record is lost, and every later record fails on the peer with `DECRYPTION_FAILED_OR_BAD_RECORD_MAC`. To reproduce, send `b\"first\"`, send again inside an already cancelled `CancelScope`, then send once more. Follow Trio's `SSLStream` and treat the stream as broken once a record is lost: later `send()` and `receive()` calls raise `BrokenResourceError`, and `aclose()` skips the closing handshake (#1385)."
+		},
+		"ef2080c3c": {
+			"issues": [
+				1339
+			],
+			"prompt": "`TextReceiveStream` silently drops an incomplete character at the end of the data. If the transport delivers `b\"\\xc3\"` (half of a two-byte UTF-8 character) and then ends, `receive()` raises `EndOfStream` whatever `errors` is set to, so strict decoding never reports the bad input and replace decoding loses the final `\\ufffd`. Finalize the decoder at end of stream: strict should raise `UnicodeDecodeError`, replace should return `\"\\ufffd\"`, ignore should just raise `EndOfStream`, and any later `receive()` raises `EndOfStream` (#1339)."
+		},
+		"37b45d216": {
+			"issues": [
+				1394
+			],
+			"prompt": "`anyio.itertools.product(iterable, repeat=0)` takes and consumes every input iterable before yielding its only result, `()`. `itertools.product` does not touch the inputs in that case, so a stateful iterator loses items, an erroring input raises and an infinite input hangs. With `it = iter(\"AB\")`, collecting `product(it, repeat=0)` gives `[()]`, and `next(it)` afterwards should still return `\"A\"`. The result should still be produced through the normal result iterator, so cancellation checkpoints are kept (#1394)."
+		},
+		"c2dca83c6": {
+			"issues": [
+				1378
+			],
+			"prompt": "After `await stream.aclose()` on a `BufferedByteReceiveStream` or `BufferedByteStream`, `receive()` raises `ClosedResourceError` but `receive_exactly()` and `receive_until()` still hand back bytes that were already buffered. For example, after `feed_data(b\"abcd\\n\")` and `aclose()`, `receive_exactly(2)` returns `b\"ab\"`. All three methods should raise `ClosedResourceError` once the wrapper itself has been closed, even if the buffer still holds data, and the docs should list the exception. An underlying stream reaching end of stream is a separate case and stays as it is (#1378)."
+		},
+		"0c0f6431b": {
+			"issues": [
+				1366
+			],
+			"prompt": "`BlockingPortalProvider.__exit__` passes `(None, None, None)` to the portal context manager it wraps instead of the exception it was given, so an error raised in the `with` body is invisible to `start_blocking_portal()`'s cleanup. That cleanup cancels tasks still running in the portal after an error, but with the provider they run to completion instead. With `with BlockingPortalProvider(backend, options) as portal:`, start `portal.start_task_soon(sleep, 10)`, then raise `RuntimeError(\"boom\")` in the body. The `RuntimeError` must still propagate unchanged, and the task's future should end up cancelled, as with `start_blocking_portal()` (#1366)."
+		},
+		"1805944a9": {
+			"issues": [
+				1350
+			],
+			"prompt": "If starting the portal fails on the first `BlockingPortalProvider.__enter__()`, for instance because the OS refuses to start a thread, the provider keeps a half-set-up state. Every later `with provider:` then raises `AttributeError: 'BlockingPortalProvider' object has no attribute '_portal'` instead of trying again. A failed first entry should leave the provider as it was, so the next entry starts a portal normally. To see it, set the provider's `backend` attribute to a name that doesn't exist, such as `\"nonexistent\"`, and call `provider.__enter__()`, which raises `LookupError`. Then set `backend` back to a valid backend name: `with provider as portal` should work and `portal.call(current_async_library)` should return that backend's name (#1350)."
+		},
+		"31c678218": {
+			"issues": [
+				1409
+			],
+			"prompt": "`BufferedByteReceiveStream.receive()` returns `b\"\"` when the wrapped `ObjectReceiveStream[bytes]` delivers an empty message, but a byte stream's `receive()` must not return empty bytes. With a memory object stream carrying `b\"\"`, `b\"\"`, `b\"abcd\"`, `b\"\"`, `b\"ef\"`, `b\"\"` and then closed, `receive(2)` should return `b\"ab\"`, leaving `stream.buffer == b\"cd\"`. The next two calls return `b\"cd\"` and `b\"ef\"`, and after that `receive(2)` raises `EndOfStream`. Empty messages should be skipped until data arrives or the underlying stream ends, for `BufferedByteStream` too (#1409)."
+		},
+		"e414ce85d": {
+			"issues": [
+				1354,
+				1353
+			],
+			"prompt": "Async Hypothesis tests marked with `@pytest.mark.anyio` don't run on every backend. With `@pytest.mark.anyio`, `@given(x=just(1))` and an `async def test_something(x, anyio_backend)`, pytest reports both the asyncio and trio variants as passed, but `current_async_library()` returns `\"asyncio\"` in both: the second variant reuses the first backend's event loop. Each variant should run on its own backend, so `current_async_library() == anyio_backend` holds in every variant. The same must hold when the test is a method of a test class (#1354, #1353)."
+		},
+		"46b942203": {
+			"issues": [
+				1404
+			],
+			"prompt": "Cancellation arriving while `SpooledTemporaryFile.rollover()` moves the data to disk can leave the disk file empty. For instance, write `b\"hello world\"`, `seek(5)`, then cancel the surrounding `CancelScope` from the thread that creates the disk file during `await stf.rollover()`. After that call, `_rolled` should be true, `tell()` should still return 5, and after `seek(0)` `read()` should return `b\"hello world\"`. Once the move has begun, the cancellation must not interrupt it, so the file ends up fully rolled over with its contents and position intact (#1404)."
+		},
+		"f6a15f617": {
+			"issues": [
+				1316
+			],
+			"prompt": "`TemporaryDirectory.cleanup()` runs its removal through a worker thread, which checks for cancellation on entry. It is usually awaited from a `finally:` block while the task is being cancelled, so the check raises before the worker runs and the directory stays on disk. `__aexit__` was already fixed for this in #1304, and `cleanup()` needs the same. Awaiting `cleanup()` inside an already cancelled `CancelScope` should remove the directory, and the pending cancellation should still be raised to the caller afterwards (#1316)."
+		},
+		"633965bad": {
+			"issues": [
+				1410
+			],
+			"prompt": "A thread can cancel the `concurrent.futures.Future` of a `BlockingPortal` call after the portal task has checked `cancelled()` but before it stores the outcome. The `InvalidStateError` from `set_result()` or `set_exception()` then escapes the portal task and cancels its task group. The call's outcome should always be stored, so a cancel that lands right then is refused: `portal.call()` must return its result, or raise the callable's exception, instead of failing. A cancel while the callable is still running must keep working. The portal creates its futures through the module-level `Future` name in `anyio.from_thread`; keep doing so (#1410)."
+		},
+		"cd21b36e9": {
+			"issues": [
+				1358
+			],
+			"prompt": "A `TypedAttributeSet` subclass can't itself be subclassed. With `class Base(TypedAttributeSet): attr1: int = typed_attribute()` and `class Derived(Base): attr2: str = typed_attribute()`, creating `Derived` raises `TypeError: Attribute 'attr1' is missing its type annotation`. Inherited attributes should count as annotated, using the annotations of the whole class hierarchy. Attributes a class declares itself must still be annotated, and annotation names that can't be resolved yet must not cause a `NameError` (#1358)."
+		},
+		"e833551a7": {
+			"issues": [
+				1447
+			],
+			"prompt": "`anyio.itertools.groupby()` splits keys that are the same object but don't equal themselves. With `data = [math.nan, math.nan, 1.0]` the stdlib gives `nan` with two items and `1.0` with one, because it checks identity before equality, while anyio starts a new group for every nan. Match the stdlib for sync and async iterables: a key identical to the current group's key joins the group, otherwise `group_key == next_key` decides, with the group's key on the left, so keys that never compare equal and asymmetric `__eq__` behave as in `itertools.groupby` (#1447)."
+		},
+		"76e89d196": {
+			"issues": [
+				1463
+			],
+			"prompt": "Inspecting a `TaskHandle` returned by `create_task()` or `start_soon()` after `anyio.run()` has returned raises `NoEventLoopError` when its task failed or was cancelled. `status`, `exception` and `return_value` look up the backend's cancellation exception class only when they are read, and `repr()` fails the same way. A handle from a different backend can also report a cancellation as `FAILED`. After `run()` returns, a handle whose task raised `RuntimeError(\"dummy error\")` should have `status` `TaskHandle.Status.FAILED` and an `exception` that is that `RuntimeError`. A handle whose task was cancelled should have `TaskHandle.Status.CANCELLED`. This must work on asyncio and Trio (#1463)."
+		},
+		"44a2fd56e": {
+			"issues": [
+				1340
+			],
+			"prompt": "`BufferedByteReceiveStream.receive_until(delimiter, max_bytes)` checks the whole buffer before it checks the size limit. `receive_until(b\"!\", 3)` accepts `b\"abcde!\"` if it arrives in one chunk, but raises `DelimiterNotFound` if it arrives as `b\"abc\"` and `b\"de!\"`. The whole delimiter must lie within `max_bytes`, so `b\"abcde!\"` with `b\"!\"` and limit 3, or `b\"abc\\r\\n\"` with `b\"\\r\\n\"` and limit 4, raises `DelimiterNotFound` however the data is split or buffered. A delimiter that ends exactly at the limit is found: `b\"abc\\r\\nrest\"` with limit 5 returns `b\"abc\"`. A delimiter that straddles the limit, such as `b\"ab\"` then `b\"\\r\\nrest\"` with limit 3, raises `DelimiterNotFound`, and a retry with limit 4 returns `b\"ab\"`. A rejected read must not discard any received bytes, including a partial delimiter. This applies to `BufferedByteStream` too (#1340)."
+		}
+	},
+	"questions": {}
+}

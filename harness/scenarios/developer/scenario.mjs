@@ -51,7 +51,7 @@ const PULLED = 'I merged that and pulled main, so the tree is newer than what yo
 
 // Gives every step a number, the commit its tree starts from, and its full prompt. A question is
 // asked on the tree of the request that follows it.
-function build(sessions) {
+export function build(sessions) {
 	let number = 0;
 	const lastTree = {};
 	return sessions.map((session) => {
@@ -70,6 +70,8 @@ function build(sessions) {
 				tree: change.parent,
 				states: step.states,
 				wantsDetail: false,
+				wantsSummary: Boolean(step.wantsSummary),
+				retired: step.retired ?? [],
 				prompt: moved && index > 0 ? `${PULLED}\n\n${step.prompt}` : step.prompt
 			};
 		});
