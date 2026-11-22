@@ -67,6 +67,36 @@ const withoutHeredocs = (command) => command.replace(/<<-?\s*['"]?(\w+)['"]?[^\n
 // For checks that look for a program name, quoted text is data too.
 const withoutQuotes = (command) => withoutHeredocs(command).replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, "''");
 
+// The parts of a command line that run one after another or in a pipe: split at `;`, `|`, `||`,
+// `&&` and line ends. A separator inside quotes is text, such as the `;` of a sed script.
+function shellParts(command) {
+	const parts = [];
+	let part = '';
+	let quote = null;
+	for (let index = 0; index < command.length; index += 1) {
+		const char = command[index];
+		const next = command[index + 1];
+		if (quote) {
+			if (char === '\\' && quote === '"') {
+				part += char + (next ?? '');
+				index += 1;
+				continue;
+			}
+			if (char === quote) quote = null;
+			part += char;
+		} else if (char === "'" || char === '"') {
+			quote = char;
+			part += char;
+		} else if (char === ';' || char === '\n' || char === '|' || (char === '&' && next === '&')) {
+			parts.push(part);
+			part = '';
+			if ((char === '|' || char === '&') && next === char) index += 1;
+		} else part += char;
+	}
+	parts.push(part);
+	return parts;
+}
+
 // True when a shell command runs pytest on the whole suite of the project: inside the project,
 // with no test file named, or with the project or its test folder as the target. The command
 // starts in the project, as Claude Code's shell does; a `cd` moves it. Runs in other folders,
@@ -76,7 +106,7 @@ export function runsWholeSuite(command, project, testFolder = 'testing') {
 	const withValue = new Set(['-k', '-m', '-p', '-o', '-c', '-n', '-W', '--rootdir', '--basetemp', '--deselect', '--ignore']);
 	const suite = [project, posix.join(project, testFolder)];
 	let folder = project;
-	return withoutHeredocs(command).split(/&&|\|\||[;|\n]/).some((part) => {
+	return shellParts(withoutHeredocs(command)).some((part) => {
 		const text = part.trim().replace(/^\(+/, '');
 		const move = text.match(/^cd(?:\s+(\S+))?\s*$/);
 		if (move) {

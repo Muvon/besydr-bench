@@ -14,7 +14,8 @@ test('whole-suite runs', () => {
 		'cd /home/node/pytest && python -m pytest -x -q 2>&1 | tail -20',
 		'python -m pytest -k approx',
 		'cd testing && python -m pytest -q',
-		'python -m pytest . -q'
+		'python -m pytest . -q',
+		"echo 'a; python -m pytest testing/test_x.py' && python -m pytest -q"
 	];
 	for (const command of whole) assert.equal(runsWholeSuite(command, PROJECT), true, command);
 });
@@ -34,7 +35,9 @@ test('runs that are not the whole suite', () => {
 		'python -m pytest /tmp/repro/test_a.py -q',
 		'cd testing && python -m pytest test_warnings.py -q',
 		'd=$(mktemp -d) && cd $d && python -m pytest -q',
-		'cd "$TMP" && pytest -q && cd testing && pytest -q'
+		'cd "$TMP" && pytest -q && cd testing && pytest -q',
+		// A sed script whose `;` and `pytest.param(` are text, not a second command.
+		`sed -i 's/"use", 10,/"use", 16,/; s/pytest.param("  (1) aaa", 10)/pytest.param("x", 10)/' testing/test_parseopt.py && python -m pytest testing/test_parseopt.py -q 2>&1 | tail -3`
 	];
 	for (const command of narrow) assert.equal(runsWholeSuite(command, PROJECT), false, command);
 });
