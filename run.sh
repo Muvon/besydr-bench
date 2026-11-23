@@ -2,7 +2,8 @@
 # Measures a coding agent with and without Besydr. Each sequence runs in its own container.
 #
 #   ./run.sh build [scenario]            export the Besydr source, build the base image and,
-#                                        if the scenario has a Dockerfile, its image.
+#                                        if the scenario has a Dockerfile, its image after
+#                                        the scenario images it builds on.
 #                                        BESYDR_REF picks the commit (default HEAD); a
 #                                        `git stash create` id builds uncommitted work
 #   ./run.sh selfcheck <scenario>        check the scenario's material without calling a model
@@ -77,6 +78,17 @@ run_sequence() {
 		"$(image_of "$scenario")"
 }
 
+# Builds the image of a scenario after the scenario image it starts from. Without that order
+# the image keeps the Besydr and the harness of the last time its parent was built.
+build_scenario() {
+	[ -f "harness/scenarios/$1/Dockerfile" ] || return 0
+	parent=$(sed -n "s/^FROM $BASE_IMAGE-//p" "harness/scenarios/$1/Dockerfile")
+	if [ -n "$parent" ] && [ "$parent" != tools ]; then
+		build_scenario "$parent"
+	fi
+	docker build -t "$BASE_IMAGE-$1" -f "harness/scenarios/$1/Dockerfile" .
+}
+
 case "${1:-}" in
 build)
 	rm -rf .build/besydr-src
@@ -85,8 +97,8 @@ build)
 	git -C "$BESYDR_REPO" rev-parse "${BESYDR_REF:-HEAD}" > .build/besydr-commit
 	docker build --target tools -t "$BASE_IMAGE-tools" .
 	docker build -t "$BASE_IMAGE" .
-	if [ -n "${2:-}" ] && [ -f "harness/scenarios/$2/Dockerfile" ]; then
-		docker build -t "$BASE_IMAGE-$2" -f "harness/scenarios/$2/Dockerfile" .
+	if [ -n "${2:-}" ]; then
+		build_scenario "$2"
 	fi
 	;;
 selfcheck)

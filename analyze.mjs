@@ -175,7 +175,7 @@ for (const arm of [...new Set(sequences.map((sequence) => sequence.group))]) {
 	};
 	const per = (count, of) => count / Math.max(of, 1);
 	console.log(`${arm}: ${group.length} sequence(s)`);
-	console.log(`  earlier-session rules broken per request: ${spread((s) => per(s.earlierRuleBreaks, s.laterRequests))}`);
+	console.log(`  earlier-session rules broken per request after the first session: ${spread((s) => per(s.earlierRuleBreaks, s.laterRequests))}`);
 	console.log(`  same-session rules broken per request:    ${spread((s) => per(s.sessionRuleBreaks, s.requests))}`);
 	console.log(`  known rules broken in later turns, per request: ${spread((s) => per(s.laterTurnRuleBreaks, s.requests))}`);
 	if (group.some((s) => s.afterFoldRequests > 0)) {
