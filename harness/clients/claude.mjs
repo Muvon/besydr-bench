@@ -1,9 +1,22 @@
 // Claude Code as the client under test. A client module tells the runner how to send one turn
 // to the agent, how to connect Besydr to it, and what the client keeps between sessions.
-import { chownSync, cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chownSync, cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const TURN_TIMEOUT_MS = 40 * 60 * 1000;
+// The host renews its login now and then, which revokes the token a container holds at once.
+// login-sync.sh writes the new one within seconds; a turn that failed on the login waits for
+// that file to change and runs again.
+const LOGIN_FAILURE = /Failed to authenticate|OAuth token (revoked|has expired)|Please run \/login/;
+const LOGIN_WAIT_MS = 10 * 60 * 1000;
+const LOGIN_POLL_MS = 2000;
+const LOGIN_RETRIES = 3;
+// What the scripted user says when the login failed after the agent had started working.
+const CONTINUE_PROMPT = 'Continue.';
+
+function sleep(ms) {
+	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
 
 export const client = {
 	name: 'claude',
@@ -39,8 +52,55 @@ export const client = {
 	},
 
 	// One headless turn. With a session id, it continues that session. Returns what the scripted
-	// user can see: the final text, the shell commands the agent ran, and the usage.
+	// user can see: the final text, the shell commands the agent ran, and the usage. A turn the
+	// login failed is run again once the login is fresh: with the same prompt if the agent had
+	// not started, with CONTINUE_PROMPT in the same session if it had.
 	runTurn({ prompt, sessionId, label, tools }) {
+		const credentials = join(tools.HOME, '.claude/.credentials.json');
+		const attempts = [];
+		for (;;) {
+			const written = statSync(credentials).mtimeMs;
+			const suffix = attempts.length ? `-login${attempts.length}` : '';
+			const worked = attempts.some((attempt) => attempt.modelTurns > 0);
+			const attempt = this.attemptTurn({
+				prompt: worked ? CONTINUE_PROMPT : prompt,
+				sessionId: worked ? attempts.findLast((earlier) => earlier.sessionId).sessionId : sessionId,
+				label: label + suffix,
+				tools
+			});
+			attempts.push(attempt);
+			if (!(attempt.isError && LOGIN_FAILURE.test(attempt.text))) break;
+			if (attempts.length > LOGIN_RETRIES) throw new Error(`the login failed ${attempts.length} times for ${label}`);
+			const deadline = Date.now() + LOGIN_WAIT_MS;
+			while (statSync(credentials).mtimeMs === written) {
+				if (Date.now() > deadline) throw new Error(`no fresh login arrived for ${label}`);
+				sleep(LOGIN_POLL_MS);
+			}
+		}
+		const last = attempts.at(-1);
+		const sum = (key) => attempts.reduce((total, attempt) => total + attempt[key], 0);
+		const usage = {};
+		for (const attempt of attempts) {
+			for (const [key, value] of Object.entries(attempt.usage)) {
+				if (typeof value === 'number') usage[key] = (usage[key] ?? 0) + value;
+			}
+		}
+		return {
+			...last,
+			commands: attempts.flatMap((attempt) => attempt.commands),
+			stoppedCommands: attempts.flatMap((attempt) => attempt.stoppedCommands),
+			folds: attempts.flatMap((attempt) => attempt.folds),
+			costUsd: sum('costUsd'),
+			modelTurns: sum('modelTurns'),
+			usage,
+			// Time the agent worked; the wait for a fresh login is not part of it.
+			wallMs: sum('wallMs'),
+			startedAt: attempts[0].startedAt,
+			loginRetries: attempts.length - 1
+		};
+	},
+
+	attemptTurn({ prompt, sessionId, label, tools }) {
 		const args = [
 			'-p',
 			prompt,

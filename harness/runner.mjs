@@ -402,7 +402,7 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			cacheReadTokens: sum((turn) => turn.usage.cache_read_input_tokens),
 			cacheWriteTokens: sum((turn) => turn.usage.cache_creation_input_tokens),
 			wallMs,
-			turns: turns.map((turn) => ({ startedAt: turn.startedAt, wallMs: turn.wallMs })),
+			turns: turns.map((turn) => ({ startedAt: turn.startedAt, wallMs: turn.wallMs, loginRetries: turn.loginRetries })),
 			// Calls a hook stopped before they ran, such as a guard or the authorizer of Besydr.
 			stoppedCommands: turns.flatMap((turn) => turn.stoppedCommands),
 			foldsByClient: sum((turn) => turn.folds.length),
