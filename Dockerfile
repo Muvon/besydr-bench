@@ -10,6 +10,8 @@ RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.l
 	&& apt-get update \
 	&& apt-get install -y --no-install-recommends protobuf-compiler pkg-config cmake clang \
 	&& rm -rf /var/lib/apt/lists/*
+# build.rs builds Besydr's record page with bun; the version is the one in ui/package.json.
+COPY --from=oven/bun:1.3.14 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
 COPY .build/besydr-src/ .
 # The release profile uses full LTO and one codegen unit, which takes very long on a laptop.
@@ -21,7 +23,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 
 # The full image, not the slim one: it already has git and CA certificates, so no apt run here.
 FROM node:22-trixie AS tools
-ARG CLAUDE_CODE_VERSION=2.1.325
+ARG CLAUDE_CODE_VERSION=2.1.330
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
 COPY --from=besydr-build /besydr /usr/local/bin/besydr
 
