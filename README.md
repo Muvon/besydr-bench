@@ -2,7 +2,7 @@
 
 A measurement of a coding agent with and without Besydr. The same scripted user gives the same requests to the agent in each setup, and programs judge every piece of work the agent hands back. Each run happens in its own Docker container.
 
-Today the only agent it drives is Claude Code. Another client is one more file in `harness/clients/`.
+It drives two agents: Claude Code (`CLIENT=claude`, the default) and Codex (`CLIENT=codex`). Another client is one more file in `harness/clients/`.
 
 ## What it measures
 
@@ -133,6 +133,22 @@ CLAUDE_MODEL=claude-sonnet-5-5 LABEL=sonnet ./run.sh rounds developer 2 bare bes
 
 `SESSIONS=1,2` and `MAX_STEPS=2` in front of a command shorten a sequence for a trial run. `CLAUDE_MODEL` sets the model of the client (default `claude-opus-5-5`).
 
+### Codex
+
+```sh
+CLIENT=codex CODEX_MODEL=gpt-6.2-sol LABEL=codex-sol ./run.sh rounds developer 2 bare besydr-full
+./run.sh report developer 'codex-sol[0-9]+$'
+```
+
+Codex runs on the ChatGPT subscription this machine is signed in with (`~/.codex/auth.json`). Each run copies the access and ID tokens into the container, with an empty refresh token, so a container can never rotate the login. A run refuses to start when the access token expires within `MIN_TOKEN_MINUTES`, and stops when an `OPENAI_API_KEY` or `CODEX_API_KEY` reaches the container. Codex reports tokens, not dollars, so the client's cost in the report is 0.
+
+- Each turn is one `codex exec` process; later turns of a conversation use `codex exec resume`.
+- `codex exec` has no `/compact`: a fold of the conversation goes through `codex app-server` (`thread/compact/start`), driven by `harness/clients/codex-app-server.mjs`.
+- Codex runs a hook only after it has been trusted. After `besydr install codex`, the same driver trusts the new hooks through the app server, as a user does in `/hooks`, and the run stops if one is left untrusted.
+- Web search is off (`web_search = "disabled"`), so the agent cannot look up the real change.
+- The model runs shell commands through a JavaScript tool, `exec`, which calls `exec_command({cmd, workdir})`. The JSON events give the command without its folder, so the client reads the folder from Codex's session file and writes the command as `cd <folder> && <command>` for the rule checks.
+- A call a hook refused is missing from the JSON events. The client reads it from the line Codex writes on stderr (`Command blocked by PreToolUse hook: ...`).
+
 Everything a run produces lands in `results/<scenario>/<arm>-<run>/`: one line per request in `results.jsonl`, every transcript, Besydr's lessons and activity log, and the client's own memory files.
 
 ## Layout
@@ -144,6 +160,7 @@ Everything a run produces lands in `results/<scenario>/<arm>-<run>/`: one line p
 | `harness/runner.mjs` | Runs one sequence inside the container: scripted user, judging, Besydr's server. |
 | `harness/arms.mjs` | The setups. |
 | `harness/clients/claude.mjs` | How to send a turn to Claude Code, connect Besydr, fold the conversation. |
+| `harness/clients/codex.mjs` | The same for Codex, with `codex-app-server.mjs` for folds and hook trust, and `codex-login.mjs` for the login. |
 | `harness/scenarios/<name>/scenario.mjs` | Sessions, requests, rules, start files and judges of a scenario. |
 | `analyze.mjs` | The report. |
 
@@ -153,7 +170,7 @@ The runner is root inside the container. The agent runs as the user `node`, whic
 
 ## Add a client
 
-Write `harness/clients/<name>.mjs` with the same functions as `claude.mjs`: `env`, `logIn`, `version`, `connectBesydr`, `runTurn`, `compact`, `saveState`. Install the client in the `Dockerfile`. Run with `CLIENT=<name>`.
+Write `harness/clients/<name>.mjs` with the same fields and functions as `claude.mjs`: `name`, `model`, `rulesFile`, `env`, `logIn`, `version`, `connectBesydr`, `runTurn`, `compact`, `saveState`. Install the client in the `Dockerfile`. Run with `CLIENT=<name>`.
 
 ## Add a scenario
 
@@ -164,4 +181,4 @@ Write `harness/scenarios/<name>/scenario.mjs` exporting `scenario` with: `name`,
 - One project per scenario, and a scripted user with fixed words. A real developer varies more.
 - The rule checks are programs, so only rules a program can check are measured.
 - A request is judged by the tests of the real change. Work that solves the problem another way but fails those tests counts as failed.
-- With Claude Code, Besydr can replace the output of Bash calls only, so its cut of large tool output is measured for Bash alone.
+- With Claude Code, Besydr can replace the output of Bash calls only, so its cut of large tool output is measured for Bash alone. With Codex it can replace none, because Codex's hooks have no field for it.

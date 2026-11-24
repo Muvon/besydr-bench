@@ -14,7 +14,8 @@
 #   ./run.sh report <scenario> [<regex>] print the table from results/<scenario>/, only the result
 #                                        folders whose name matches <regex> if given
 #
-# Arms are listed in harness/arms.mjs. CLAUDE_MODEL sets the client's model (default below).
+# Arms are listed in harness/arms.mjs. CLIENT picks the client (claude or codex); CLAUDE_MODEL and
+# CODEX_MODEL set its model (defaults below).
 # SESSIONS=1,2 and MAX_STEPS=2 shorten a sequence for a trial run.
 #
 # Claude Code runs on the subscription this machine is logged in with. Each run copies the
@@ -28,8 +29,12 @@ cd "$(dirname "$0")"
 
 MIN_TOKEN_MINUTES=${MIN_TOKEN_MINUTES:-90}
 
-# Prints the access part of this machine's Claude Code login as JSON, or fails.
+# Prints the access part of this machine's login of the client as JSON, or fails.
 host_login() {
+	if [ "$CLIENT" = codex ]; then
+		node harness/clients/codex-login.mjs "$MIN_TOKEN_MINUTES" < "$HOME/.codex/auth.json"
+		return
+	fi
 	if [ "$(uname)" = Darwin ]; then
 		security find-generic-password -s 'Claude Code-credentials' -w
 	else
@@ -41,6 +46,7 @@ BASE_IMAGE=besydr-bench
 BESYDR_REPO=${BESYDR_REPO:-../besydr}
 CLIENT=${CLIENT:-claude}
 CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-5}
+CODEX_MODEL=${CODEX_MODEL:-gpt-6.2-sol}
 # Besydr's two models. The defaults are the ones in the local Besydr config of this machine.
 BESYDR_MODEL=${BESYDR_MODEL:-isoquant:deepseek-v4.1-flash-1017-fast}
 BESYDR_DECISION_MODEL=${BESYDR_DECISION_MODEL:-typesafe:jev-latest}
@@ -57,8 +63,13 @@ run_sequence() {
 	arm=$2
 	run=$3
 	out="$PWD/results/$scenario/$arm-$run"
-	CLAUDE_LOGIN=$(host_login)
-	export CLAUDE_LOGIN
+	if [ "$CLIENT" = codex ]; then
+		login_var=CODEX_LOGIN
+	else
+		login_var=CLAUDE_LOGIN
+	fi
+	login=$(host_login)
+	export "$login_var=$login"
 	mkdir -p "$out"
 	keys=""
 	case "$arm" in
@@ -67,10 +78,10 @@ run_sequence() {
 	esac
 	# shellcheck disable=SC2086
 	docker run --rm --name "bench-$scenario-$arm-$run" \
-		-e CLAUDE_LOGIN $keys \
+		-e "$login_var" $keys \
 		-e SCENARIO="$scenario" -e CLIENT="$CLIENT" -e ARM="$arm" -e RUN="$run" \
 		-e SESSIONS="${SESSIONS:-}" -e MAX_STEPS="${MAX_STEPS:-}" \
-		-e CLAUDE_MODEL="$CLAUDE_MODEL" \
+		-e CLAUDE_MODEL="$CLAUDE_MODEL" -e CODEX_MODEL="$CODEX_MODEL" \
 		-e BESYDR_MODEL="$BESYDR_MODEL" -e BESYDR_DECISION_MODEL="$BESYDR_DECISION_MODEL" \
 		-e BESYDR_MAX_TOKENS="$BESYDR_MAX_TOKENS" \
 		-e BESYDR_COMMIT="$(cat .build/besydr-commit)" \

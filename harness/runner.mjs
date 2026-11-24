@@ -25,7 +25,7 @@ import {
 	statSync,
 	writeFileSync
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { arms, setConfigValue } from './arms.mjs';
 
@@ -134,7 +134,7 @@ client.logIn(tools);
 function record(fields) {
 	appendFileSync(
 		join(OUT, 'results.jsonl'),
-		`${JSON.stringify({ scenario: scenario.name, arm: ARM, run: RUN, clientModel: process.env.CLAUDE_MODEL, ...fields })}\n`
+		`${JSON.stringify({ scenario: scenario.name, arm: ARM, run: RUN, clientModel: client.model, ...fields })}\n`
 	);
 }
 
@@ -255,12 +255,13 @@ function saveState() {
 	client.saveState(tools);
 }
 
-// An arm can start with a rules file the developer wrote beforehand, as Claude Code's user memory,
+// An arm can start with a rules file the developer wrote beforehand, as the client's user memory,
 // which it reads in every project.
 function writeRulesFile() {
-	const file = join(HOME, '.claude', 'CLAUDE.md');
+	const file = join(HOME, client.rulesFile);
+	mkdirSync(dirname(file), { recursive: true });
 	cpSync(join(BENCH, arm.rulesFile), file);
-	giveToAgent(file);
+	giveToAgent(dirname(file));
 }
 
 mkdirSync(join(OUT, 'transcripts'), { recursive: true });
@@ -280,7 +281,7 @@ writeFileSync(
 			})),
 			client: client.name,
 			clientVersion: client.version(tools),
-			clientModel: process.env.CLAUDE_MODEL,
+			clientModel: client.model,
 			besydr: must(asAgent('besydr', ['--version']), 'besydr --version'),
 			besydrCommit: process.env.BESYDR_COMMIT,
 			besydrModel: arm.besydr ? process.env.BESYDR_MODEL : null,

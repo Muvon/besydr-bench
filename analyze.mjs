@@ -58,7 +58,7 @@ for (const folder of readdirSync(root).sort()) {
 	if (steps.length === 0) continue;
 
 	// Besydr's activity log: its own model calls, and the results of its mechanics, which name the
-	// client's session (`claude-<session id>`).
+	// client's session (`<client>-<session id>`, such as `claude-<session id>`).
 	const activityFile = join(root, folder, 'besydr', 'activity.jsonl');
 	const activity = existsSync(activityFile)
 		? readFileSync(activityFile, 'utf8')
@@ -90,8 +90,11 @@ for (const folder of readdirSync(root).sort()) {
 		return count;
 	};
 	const learningMs = total(rows, (row) => row.learningMs);
+	const metaFile = join(root, folder, 'meta.json');
 	sequences.push({
 		folder,
+		// Runs from before the second client have Claude Code only.
+		client: existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')).client : 'claude',
 		arm: steps[0].arm,
 		// Recorded from the runs that can change the client's model on.
 		model: steps[0].clientModel,
@@ -330,7 +333,7 @@ const withBesydr = sequences.filter((sequence) => sequence.activity.length > 0);
 if (withBesydr.length > 0) {
 	console.log('\nBesydr per session: counts from its activity log');
 	for (const sequence of withBesydr) {
-		const sessionOf = new Map(sequence.steps.map((row) => [`claude-${row.sessionId}`, row.session]));
+		const sessionOf = new Map(sequence.steps.map((row) => [`${sequence.client}-${row.sessionId}`, row.session]));
 		const counts = new Map();
 		for (const line of sequence.activity.filter((entry) => entry.kind === 'outcome')) {
 			const session = sessionOf.get(line.session) ?? 'outside';
@@ -366,7 +369,7 @@ if (checked.length > 0) {
 					const start = Date.parse(turn.startedAt);
 					const end = start + turn.wallMs + TURN_END_SLACK_MS;
 					const outcomes = gate.filter(
-						(line) => line.session === `claude-${row.sessionId}` && Date.parse(line.at) >= start && Date.parse(line.at) <= end
+						(line) => line.session === `${sequence.client}-${row.sessionId}` && Date.parse(line.at) >= start && Date.parse(line.at) <= end
 					);
 					const verdict = outcomes.filter((line) => line.outcome === 'pass' || line.outcome === 'fail').at(-1)?.outcome;
 					const sentBack = outcomes.some((line) => line.outcome === 'sent_back');

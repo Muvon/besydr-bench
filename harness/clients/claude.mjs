@@ -20,6 +20,9 @@ function sleep(ms) {
 
 export const client = {
 	name: 'claude',
+	model: process.env.CLAUDE_MODEL,
+	// Relative to the home folder.
+	rulesFile: '.claude/CLAUDE.md',
 
 	// Environment the agent needs, taken from the container's environment. Claude Code runs on the
 	// owner's subscription. An API key would take precedence over it and bill per token, so its

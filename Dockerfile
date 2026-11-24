@@ -24,7 +24,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # The full image, not the slim one: it already has git and CA certificates, so no apt run here.
 FROM node:22-trixie AS tools
 ARG CLAUDE_CODE_VERSION=2.1.330
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
+ARG CODEX_VERSION=0.171.0
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} @openai/codex@${CODEX_VERSION}
 COPY --from=besydr-build /besydr /usr/local/bin/besydr
 
 FROM tools
