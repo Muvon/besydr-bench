@@ -230,10 +230,10 @@ export const client = {
 		return { costUsd: 0, wallMs: Date.now() - started, folds: [{ trigger: 'manual' }] };
 	},
 
-	// What Codex kept by itself between sessions: its memories and its rules file.
+	// What Codex kept by itself between sessions: its memory database and its rules file.
 	saveState(tools) {
 		const folder = join(tools.HOME, '.codex');
-		for (const name of ['memories', 'AGENTS.md']) {
+		for (const name of ['memories_1.sqlite', 'AGENTS.md']) {
 			if (existsSync(join(folder, name))) cpSync(join(folder, name), join(tools.OUT, 'codex-home', name), { recursive: true });
 		}
 	}
