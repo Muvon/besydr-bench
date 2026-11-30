@@ -105,7 +105,10 @@ export const client = {
 			if (source[key]) throw new Error(`${key} is set; the bench runs on the subscription`);
 		}
 		if (!source.CODEX_MODEL) throw new Error('CODEX_MODEL is not set');
-		return {};
+		// The scripted user stands in for a person at the terminal. Besydr reads that from the
+		// originator in the rollout's first line, which is `codex_exec` for a headless run; it would
+		// then read each request as a brief a program wrote and learn no rules of the user from it.
+		return { CODEX_INTERNAL_ORIGINATOR_OVERRIDE: 'codex-tui' };
 	},
 
 	// Puts the login run.sh copied from the host where Codex reads it. The config keeps the login

@@ -1,6 +1,6 @@
 // Claude Code as the client under test. A client module tells the runner how to send one turn
 // to the agent, how to connect Besydr to it, and what the client keeps between sessions.
-import { chownSync, cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { chownSync, cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const TURN_TIMEOUT_MS = 40 * 60 * 1000;
@@ -50,8 +50,17 @@ export const client = {
 		return tools.must(tools.asAgent('claude', ['--version']), 'claude --version');
 	},
 
+	// The scripted user stands in for a person at the terminal. `claude -p` tells hooks that nobody
+	// is there (CLAUDE_CODE_SESSION_ATTENDED=0), and Besydr then reads each request as a brief a
+	// program wrote: it learns no rules of the user from it. Only Besydr's hook commands are told
+	// otherwise; Claude Code itself still runs headless.
 	connectBesydr(tools) {
 		tools.must(tools.asAgent('besydr', ['install', 'claude']), 'besydr install claude');
+		const file = join(tools.HOME, '.claude/settings.json');
+		const settings = readFileSync(file, 'utf8');
+		const attended = settings.replaceAll(/"command": "([^"]*besydr[^"]* hook )/g, '"command": "CLAUDE_CODE_SESSION_ATTENDED=1 $1');
+		if (attended === settings) throw new Error(`no Besydr hook command in ${file}`);
+		writeFileSync(file, attended);
 	},
 
 	// One headless turn. With a session id, it continues that session. Returns what the scripted

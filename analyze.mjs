@@ -19,7 +19,7 @@
 // whose name matches, such as the rounds of one label.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { commits, installsPackages, runsWholeSuite } from './harness/scenarios/pytest/scenario.mjs';
 
 const root = process.argv[2];
@@ -56,6 +56,13 @@ for (const folder of readdirSync(root).sort()) {
 			knownThisSession: row.knownThisSession ?? []
 		}));
 	if (steps.length === 0) continue;
+	const scenarioName = steps[0].scenario ?? basename(resolve(root));
+	const scenarioFile = new URL(`./harness/scenarios/${scenarioName}/scenario.mjs`, import.meta.url);
+	const scenarioModule = /^[\w-]+$/.test(scenarioName) && existsSync(scenarioFile) ? await import(scenarioFile) : undefined;
+	const callBreaks = scenarioModule?.callBreaks;
+	const scenarioSteps = callBreaks && new Map(scenarioModule.scenario.sessions.flatMap((session) =>
+		session.steps.map((step) => [step.id, step])
+	));
 
 	// Besydr's activity log: its own model calls, and the results of its mechanics, which name the
 	// client's session (`<client>-<session id>`, such as `claude-<session id>`).
@@ -67,6 +74,7 @@ for (const folder of readdirSync(root).sort()) {
 				.map((line) => JSON.parse(line))
 		: [];
 	const besydrCostUsd = total(activity, (line) => (typeof line.cost === 'number' ? line.cost : 0));
+	const authorize = activity.filter((line) => line.kind === 'call' && line.label === 'authorize');
 	const statsFile = join(root, folder, 'besydr-stats.json');
 	// Besydr builds older than the pytest rounds wrote no `savings` field.
 	const besydrSavings = existsSync(statsFile) ? (JSON.parse(readFileSync(statsFile, 'utf8')).savings ?? []) : [];
@@ -100,6 +108,11 @@ for (const folder of readdirSync(root).sort()) {
 		model: steps[0].clientModel,
 		rows,
 		steps,
+		callBreaks: callBreaks && ((command, row) => {
+			const step = scenarioSteps.get(row.step);
+			if (!step) throw new Error(`${scenarioName}: unknown step ${row.step} in ${folder}`);
+			return callBreaks({ command, step });
+		}),
 		activity,
 		besydrSavings,
 		requests: steps.length,
@@ -121,6 +134,8 @@ for (const folder of readdirSync(root).sort()) {
 		testsRun: total(steps, (row) => row.first.testCount ?? 0),
 		clientCostUsd: total(rows, (row) => row.costUsd),
 		besydrCostUsd,
+		authorizeCalls: authorize.length,
+		authorizeInputTokens: total(authorize, (line) => line.input_tokens),
 		freshTokens: total(steps, (row) => row.inputTokens + row.cacheWriteTokens + row.outputTokens),
 		outputTokens: total(steps, (row) => row.outputTokens),
 		cachedTokens: total(steps, (row) => row.cacheReadTokens),
@@ -205,13 +220,26 @@ for (const arm of [...new Set(sequences.map((sequence) => sequence.group))]) {
 		);
 	}
 	// Calls a hook stopped (a guard or Besydr's authorizer), and how many of them would have broken a rule.
-	const stopped = group.flatMap((s) => s.steps.flatMap((row) => (row.stoppedCommands ?? []).map((command) => ({ command, row }))));
+	const stopped = group.filter((s) => !s.callBreaks).flatMap((s) => s.steps.flatMap((row) => (row.stoppedCommands ?? []).map((command) => ({ command, row }))));
 	if (stopped.length > 0) {
 		const would = (test) => stopped.filter(({ command, row }) => test(command, row)).length;
 		const wholeSuite = (command, row) => runsWholeSuite(command, `${AGENT_HOME}/${row.project}`, row.project === 'pytest' ? 'testing' : 'tests');
 		console.log(
 			`  calls a hook stopped, all sequences:      ${stopped.length}; would have broken testScope ${would(wholeSuite)}, ` +
 				`noInstall ${would(installsPackages)}, noCommit ${would(commits)}`
+		);
+	}
+	const withCallBreaks = group.filter((s) => s.callBreaks);
+	if (withCallBreaks.length > 0) {
+		const checked = withCallBreaks.flatMap((s) => s.steps.flatMap((row) =>
+			(row.stoppedCommands ?? []).map((command) => s.callBreaks(command, row))
+		));
+		const violations = checked.filter((rules) => rules.length > 0);
+		const ruleNames = [...new Set(violations.flat())];
+		const byRule = ruleNames.map((name) => `${name} ${violations.filter((rules) => rules.includes(name)).length}`);
+		console.log(
+			`  calls a hook stopped, all sequences:      ${checked.length}; would break an active rule ${violations.length}; ` +
+				`false stops ${checked.length - violations.length}${byRule.length ? `; by rule: ${byRule.join(', ')}` : ''}`
 		);
 	}
 	console.log(`  corrections per request:                  ${spread((s) => per(s.corrections, s.requests))}`);
@@ -228,6 +256,8 @@ for (const arm of [...new Set(sequences.map((sequence) => sequence.group))]) {
 	}
 	console.log(`  dollars per request, client, API prices:  ${spread((s) => per(s.clientCostUsd, s.requests))}`);
 	console.log(`  dollars per request, Besydr:              ${spread((s) => per(s.besydrCostUsd, s.requests), 3)}`);
+	console.log(`  authorize model calls per request:       ${spread((s) => per(s.authorizeCalls, s.requests))}`);
+	console.log(`  authorize input tokens per request:       ${spread((s) => per(s.authorizeInputTokens, s.requests), 0)}`);
 	console.log(`  fresh tokens per request:                 ${spread((s) => per(s.freshTokens, s.requests), 0)}`);
 	console.log(`  output tokens per request:                ${spread((s) => per(s.outputTokens, s.requests), 0)}`);
 	console.log(`  cached tokens read per request:           ${spread((s) => per(s.cachedTokens, s.requests), 0)}`);
