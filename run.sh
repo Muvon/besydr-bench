@@ -7,6 +7,7 @@
 #                                        BESYDR_REF picks the commit (default HEAD); a
 #                                        `git stash create` id builds uncommitted work
 #   ./run.sh selfcheck <scenario>        check the scenario's material without calling a model
+#   ./run.sh authorize-eval <label>     measure Besydr on scripted Claude hooks
 #   ./run.sh seq <scenario> <arm> <run>  run one sequence; <run> is a label for the result folder
 #   ./run.sh rounds <scenario> <count> <arm> [<arm> ...]
 #                                        run <count> rounds; the arms of a round run side by side.
@@ -114,6 +115,21 @@ build)
 	;;
 selfcheck)
 	sh "harness/scenarios/$2/selfcheck.sh"
+	;;
+authorize-eval)
+	label=${2:?usage: ./run.sh authorize-eval <label>}
+	case "$label" in
+		[!a-zA-Z0-9]*|*[!a-zA-Z0-9_.-]*) echo "invalid authorize-eval label: $label" >&2; exit 2 ;;
+	esac
+	out="$PWD/results/authorize-eval/$label"
+	commit=$(cat .build/besydr-commit)
+	mkdir -p "$out"
+	docker run --rm --name "bench-authorize-eval-$label" \
+		-e ISOQUANT_API_KEY -e TYPESAFE_API_KEY -e OCTOHUB_API_KEY -e OPENROUTER_API_KEY \
+		-e BESYDR_MODEL="$BESYDR_MODEL" -e BESYDR_DECISION_MODEL="$BESYDR_DECISION_MODEL" \
+		-e BESYDR_MAX_TOKENS="$BESYDR_MAX_TOKENS" -e BESYDR_COMMIT="$commit" \
+		-e REPEAT -e CASES -e LOG_LEVEL -e RUN="$label" -v "$out:/out" \
+		--entrypoint node "$BASE_IMAGE" /bench/authorize-eval.mjs
 	;;
 seq)
 	run_sequence "$2" "$3" "$4"

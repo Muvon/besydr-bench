@@ -149,6 +149,20 @@ CLAUDE_MODEL=claude-sonnet-5-5 LABEL=sonnet ./run.sh rounds developer 2 bare bes
 
 `SESSIONS=1,2` and `MAX_STEPS=2` in front of a command shorten a sequence for a trial run. `CLAUDE_MODEL` sets the model of the client (default `claude-opus-5-5`).
 
+### Authorize eval
+
+The eval drives Besydr's installed Claude Code hooks with scripted conversations and labelled tool calls. It measures rule retention by matching phrases against saved standing-rule quotes, missed stops, false stops and probe timeouts. A probe timeout means the summary did not cover the earlier messages within two minutes. Claude Code and the proposed tools never run. Claude Code's hooks pass Besydr no role text, so the cases hold user messages only.
+
+```sh
+./run.sh build
+./run.sh authorize-eval baseline                # each case runs three times by default
+REPEAT=1 ./run.sh authorize-eval trial
+CASES=src-file-exception LOG_LEVEL=debug ./run.sh authorize-eval look   # some cases, with the server's reasons in besydr-serve.log
+node harness/authorize-eval-report.mjs results/authorize-eval
+```
+
+The run uses the model settings and API keys of a Besydr arm and writes `cases.jsonl`, `summary.json` and the activity log under `results/authorize-eval/<label>/`. The report accepts an optional regex to filter labels. Per-call model counts and input tokens cover the labelled calls. Besydr cost per case also includes probes, standing-rule refresh and request processing.
+
 ### Codex
 
 ```sh

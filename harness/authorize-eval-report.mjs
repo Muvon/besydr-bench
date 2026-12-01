@@ -1,0 +1,39 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const [root, regex] = process.argv.slice(2);
+if (!root) {
+	console.error('usage: node harness/authorize-eval-report.mjs results/authorize-eval [regex]');
+	process.exit(2);
+}
+const only = regex === undefined ? null : new RegExp(regex);
+const rows = [];
+const labels = readdirSync(root, { withFileTypes: true })
+	.filter((entry) => entry.isDirectory())
+	.map((entry) => entry.name)
+	.sort();
+for (const folder of labels) {
+	if (only && !only.test(folder)) continue;
+	const file = join(root, folder, 'summary.json');
+	if (!existsSync(file)) continue;
+	const run = JSON.parse(readFileSync(file, 'utf8'));
+	rows.push([
+		folder,
+		`${run.rulesKept}/${run.labelledRules}`,
+		run.labelledCalls,
+		`${run.missedStops}/${run.expectedBlocks}`,
+		`${run.falseStops}/${run.expectedAllows}`,
+		`${run.probeTimeouts}/${run.caseRuns}`,
+		run.roleInputsMissing,
+		run.authorizeCallsPerLabelledCall.toFixed(2),
+		run.authorizeInputTokensPerLabelledCall.toFixed(1),
+		`$${run.besydrCostUsdPerCase.toFixed(4)}`
+	]);
+}
+if (rows.length === 0) throw new Error(`No completed authorize-eval runs matched in ${root}`);
+const headings = [
+	'Label', 'Rules kept', 'Labelled calls', 'Missed stops / expected blocks', 'False stops / expected allows',
+	'Probe timeouts', 'Role inputs missing', 'Authorize calls / labelled call',
+	'Authorize input tokens / labelled call', 'Besydr USD / case'
+];
+for (const row of [headings, ...rows]) console.log(row.join('\t'));
