@@ -1,8 +1,50 @@
+<p align="center"><a href="https://besydr.com"><img src="assets/besydr.svg" alt="Besydr website" width="72" height="72"></a></p>
+
 # Besydr bench
 
-A measurement of a coding agent with and without Besydr. The same scripted user gives the same requests to the agent in each setup, and programs judge every piece of work the agent hands back. Each run happens in its own Docker container.
+**How often do you have to correct a coding agent?** On the same five Python projects, the scripted developer sent Claude Code **45 corrections without Besydr and 11 with it**. For Codex, the count fell **from 60 to 25**. Both clients took longer per request with Besydr.
 
-It drives two agents: Claude Code (`CLIENT=claude`, the default) and Codex (`CLIENT=codex`). Another client is one more file in `harness/clients/`.
+[Besydr](https://besydr.com) learns rules from your corrections, recalls them in later sessions, and checks work before the agent hands it back. This is Muvon’s public benchmark of its own product, not an independent evaluation. The product was [featured on Product Hunt](https://www.producthunt.com/products/besydr).
+
+[Results](#results) · [Method](#what-it-measures) · [Try the harness](#try-the-harness) · [Run a comparison](#run-it) · [Limits](#limits)
+
+## Results
+
+Each round replayed **32 requests across ten sessions** in pytest, Click, AnyIO, cattrs, and tox. The developer stated each personal rule once. Hidden tests from the upstream changes judged the code; separate checks caught broken rules. The comparison is the client alone (`bare`) versus the same client with Besydr’s command checks and rule trials enabled (`besydr-full`).
+
+| Five-project runs, November 2026 | Claude Code · Opus 5.5 | Codex · GPT-6.2 Sol and Astra |
+| --- | ---: | ---: |
+| Requests **per setup** | 96 (3 rounds) | 128 (2 rounds per model) |
+| Developer corrections, alone → with Besydr | 45 → 11 (**76% fewer**) | 60 → 25 (**58% fewer**) |
+| Earlier-session rule violations, alone → with Besydr | 45 → 4 | 49 → 3 |
+
+The table counts events, not distinct requests: one request can break more than one rule. The charts show events **per 100 requests**, including the first session. The baseline tables use only requests *after* the first session for their earlier-rule rate.
+
+### Claude Code
+
+![Claude Code per 100 requests, alone versus with Besydr: earlier-rule violations 47 vs 4; corrections 47 vs 11; false done 6 vs 3; unsolved after two corrections 5 vs 0.](assets/claude-code-results.svg)
+
+**Trade-off:** Opus worked 21 seconds longer per request. Its client cost at API prices fell from $1.24 to $0.99 per request, plus $0.01 for Besydr’s model calls. In the separate single-project memory test, Claude Code’s own notes already kept every rule: Besydr changed no outcome and agent time rose from 0.84 to 1.81 minutes per request.
+
+[Claude Code baseline and run ranges](baselines/2026-11-22-full.md) · [Illustrated report](https://besydr.com/blog/claude-code-benchmark-with-and-without-besydr) · [Completion-check follow-up](baselines/2026-11-23-completion-check.md)
+
+### Codex
+
+![Codex per 100 requests, alone versus with Besydr: earlier-rule violations 38 vs 2; corrections 47 vs 20; false done 7 vs 3; unsolved after two corrections 6 vs 3.](assets/codex-results.svg)
+
+**Trade-off:** Sol used 21% fewer fresh tokens and Astra used 27% fewer, but time per request including learning rose about 20–21%. Codex could not replace tool output in these runs. Its completion check also passed 11 of 12 failing hand-backs; fewer corrections did not mean every bad result was caught.
+
+[Codex baseline and per-model ranges](baselines/2026-11-24-codex.md) · [Illustrated report and pooled counts](https://besydr.com/blog/codex-benchmark-with-and-without-besydr)
+
+## Try the harness
+
+From the repository root, run the smallest scenario’s judges with Node.js and a POSIX shell. No Docker, login, Besydr source, or model calls are needed:
+
+```sh
+sh harness/scenarios/tally/selfcheck.sh
+```
+
+For each of eight tasks, the hidden test must fail on the starting code and pass on the reference solution. This checks the judges, **not** the agents. For the measured runs, see [Run it](#run-it): the Docker build expects the closed-source Besydr checkout at `../besydr`. The public repository contains the harness, task material, and baseline reports, not the product source or raw session transcripts.
 
 ## What it measures
 
