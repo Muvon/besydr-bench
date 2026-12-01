@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="344" viewBox="0 0 640 344" role="img" aria-labelledby="title desc">
+  <title id="title">Besydr bench · November 2026</title>
+  <desc id="desc">Developer corrections on five projects: Claude Code went from 45 to 11, and Codex from 60 to 25. Both took longer per request.</desc>
+  <style>
+    text{font-family:system-ui,sans-serif;fill:#e8e6df}
+    .mark,.bar{fill:#6fcf9f}.name{fill:#e8e6df}
+    .metric{font-size:68px;font-weight:700;letter-spacing:-3px;fill:#6fcf9f}
+    .label{font-size:24px;font-weight:600}.note{font-size:21px;fill:#e8e6df}
+  </style>
+  <rect width="640" height="344" rx="14" fill="#121412"/>
+  <g transform="translate(19 10) scale(.83)">
+  <g class="mark" transform="translate(4 8)">
+    <rect x="17" y="12" width="12" height="40" rx="3"/>
+    <rect x="35" y="24" width="12" height="28" rx="3" opacity=".6"/>
+  </g>
+  <!-- IBM Plex Sans SemiBold, as in the website header; outlined for portable rendering. -->
+  <path class="name" transform="translate(89 56) scale(.0512 -.0512)" d="M82 0V698H405Q491 698 540.5 649.0Q590 600 590 519Q590 466 572.0 434.0Q554 402 525.5 387.0Q497 372 465 369V363Q488 363 514.0 354.0Q540 345 563.5 326.0Q587 307 601.5 276.0Q616 245 616 200Q616 144 592.5 99.0Q569 54 528.5 27.0Q488 0 436 0ZM214 299V112H398Q423 112 441.0 121.0Q459 130 468.5 147.0Q478 164 478 188V222Q478 247 468.5 264.0Q459 281 441.0 290.0Q423 299 398 299ZM214 586V407H377Q401 407 418.0 416.0Q435 425 444.0 441.5Q453 458 453 481V512Q453 535 444.0 552.0Q435 569 418.0 577.5Q401 586 377 586ZM948 -12Q871 -12 816.0 21.5Q761 55 731.5 116.5Q702 178 702 262Q702 344 731.0 405.5Q760 467 814.0 500.5Q868 534 944 534Q1026 534 1078.5 498.0Q1131 462 1156.5 402.5Q1182 343 1182 271V229H835V216Q835 160 867.0 125.0Q899 90 962 90Q1009 90 1040.0 110.5Q1071 131 1095 161L1164 84Q1132 41 1076.5 14.5Q1021 -12 948 -12ZM946 438Q912 438 887.0 422.5Q862 407 848.5 379.5Q835 352 835 316V308H1049V317Q1049 354 1037.0 380.5Q1025 407 1002.0 422.5Q979 438 946 438ZM1466 -12Q1391 -12 1340.0 13.5Q1289 39 1250 84L1328 160Q1357 127 1391.5 108.0Q1426 89 1471 89Q1517 89 1537.5 105.0Q1558 121 1558 149Q1558 172 1543.5 185.5Q1529 199 1494 204L1442 211Q1386 218 1347.0 237.0Q1308 256 1288.0 289.0Q1268 322 1268 369Q1268 445 1322.5 489.5Q1377 534 1466 534Q1517 534 1553.5 524.5Q1590 515 1618.0 496.5Q1646 478 1670 452L1595 377Q1572 401 1540.0 417.0Q1508 433 1470 433Q1430 433 1410.5 418.5Q1391 404 1391 379Q1391 353 1406.5 339.5Q1422 326 1459 320L1512 313Q1598 301 1639.5 262.5Q1681 224 1681 159Q1681 109 1654.5 70.0Q1628 31 1579.5 9.5Q1531 -12 1466 -12ZM2011 246 2102 522H2222L2012 -93Q1999 -130 1981.0 -154.0Q1963 -178 1934.5 -189.0Q1906 -200 1863 -200H1786V-98H1880L1904 -25L1717 522H1844L1935 246L1969 114H1975ZM2623 0V87H2618Q2604 42 2565.0 15.0Q2526 -12 2474 -12Q2409 -12 2363.5 20.0Q2318 52 2294.0 113.5Q2270 175 2270 262Q2270 349 2294.0 409.5Q2318 470 2363.5 502.0Q2409 534 2474 534Q2526 534 2565.5 507.5Q2605 481 2618 436H2623V740H2751V0ZM2515 94Q2546 94 2570.5 104.0Q2595 114 2609.0 133.0Q2623 152 2623 179V345Q2623 370 2609.0 389.0Q2595 408 2570.5 418.5Q2546 429 2515 429Q2466 429 2435.0 395.5Q2404 362 2404 306V216Q2404 161 2435.0 127.5Q2466 94 2515 94ZM3027 0H2899V522H3027V414H3032Q3039 442 3055.5 466.5Q3072 491 3100.5 506.5Q3129 522 3170 522H3198V401H3158Q3115 401 3085.5 392.5Q3056 384 3041.5 366.5Q3027 349 3027 320Z"/>
+  </g>
+  <text x="608" y="54" text-anchor="end" class="note">November 2026</text>
+  <path d="M30 86H610 M320 163V315" stroke="#57554c"/>
+  <text x="30" y="130" font-size="32" font-weight="600">Fewer developer corrections</text>
+  <text x="30" y="184" class="label">Claude Code</text>
+  <text x="350" y="184" class="label">Codex</text>
+  <text x="28" y="258" class="metric">76%</text>
+  <text x="348" y="258" class="metric">58%</text>
+  <g fill="#2f342e">
+    <rect x="32" y="276" width="247" height="8" rx="4"/>
+    <rect x="352" y="276" width="247" height="8" rx="4"/>
+  </g>
+  <g class="bar">
+    <rect x="32" y="276" width="187" height="8" rx="4"/>
+    <rect x="352" y="276" width="144" height="8" rx="4"/>
+  </g>
+  <text x="30" y="318" class="note">45 corrections → 11</text>
+  <text x="350" y="318" class="note">60 corrections → 25</text>
+</svg>
