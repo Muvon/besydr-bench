@@ -1,10 +1,12 @@
-<p align="center"><a href="https://besydr.com"><img src="assets/besydr.svg" alt="Besydr website" width="72" height="72"></a></p>
+<p align="center"><a href="https://besydr.com"><img src="assets/besydr-wordmark.svg" alt="Besydr website" width="268" height="80"></a></p>
 
 # Besydr bench
 
 **How often do you have to correct a coding agent?** On the same five Python projects, the scripted developer sent Claude Code **45 corrections without Besydr and 11 with it**. For Codex, the count fell **from 60 to 25**. Both clients took longer per request with Besydr.
 
-[Besydr](https://besydr.com) learns rules from your corrections, recalls them in later sessions, and checks work before the agent hands it back. This is Muvon’s public benchmark of its own product, not an independent evaluation. The product was [featured on Product Hunt](https://www.producthunt.com/products/besydr).
+[Besydr](https://besydr.com) learns rules from your corrections, recalls them in later sessions, and checks work before the agent hands it back. This is Muvon’s public benchmark of its own product, not an independent evaluation.
+
+<a href="https://www.producthunt.com/products/besydr?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-besydr" target="_blank" rel="noopener noreferrer"><img alt="Besydr - A self-learning supervisor for coding agents | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1337907&amp;theme=light&amp;t=1796114194312"></a>
 
 [Results](#results) · [Method](#what-it-measures) · [Try the harness](#try-the-harness) · [Run a comparison](#run-it) · [Limits](#limits)
 
