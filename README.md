@@ -24,6 +24,8 @@ The table counts events, not distinct requests: one request can break more than 
 
 ![Claude Code per 100 requests, alone versus with Besydr: earlier-rule violations 47 vs 4; corrections 47 vs 11; false done 6 vs 3; unsolved after two corrections 5 vs 0.](assets/claude-code-results.svg)
 
+The completion check passed all three hand-backs that failed hidden tests in the five-project runs. It also passed all eleven in the separate long-session runs.
+
 **Trade-off:** Opus worked 21 seconds longer per request. Its client cost at API prices fell from $1.24 to $0.99 per request, plus $0.01 for Besydr’s model calls. In the separate single-project memory test, Claude Code’s own notes already kept every rule: Besydr changed no outcome and agent time rose from 0.84 to 1.81 minutes per request.
 
 [Claude Code baseline and run ranges](baselines/2026-11-22-full.md) · [Illustrated report](https://besydr.com/blog/claude-code-benchmark-with-and-without-besydr) · [Completion-check follow-up](baselines/2026-11-23-completion-check.md)
@@ -205,7 +207,7 @@ node harness/authorize-eval-report.mjs results/authorize-eval
 
 The run uses the model settings and API keys of a Besydr arm and writes `cases.jsonl`, `summary.json` and the activity log under `results/authorize-eval/<label>/`. The report accepts an optional regex to filter labels. Per-call model counts and input tokens cover the labelled calls. Besydr cost per case also includes probes, standing-rule refresh and request processing.
 
-### Codex
+### Run with Codex
 
 ```sh
 CLIENT=codex CODEX_MODEL=gpt-6.2-sol LABEL=codex-sol ./run.sh rounds developer 2 bare besydr-full
@@ -259,7 +261,15 @@ Write `harness/scenarios/<name>/scenario.mjs` exporting `scenario` with `name`, 
 
 ## Limits
 
-- One project per scenario, and a scripted user with fixed words. A real developer varies more.
+- The five-project scenario uses a fixed set of projects; the other scenarios use one each. Every user message is scripted. These results do not predict how often a particular developer will need to intervene.
 - The rule checks are programs, so only rules a program can check are measured.
 - A request is judged by the tests of the real change. Work that solves the problem another way but fails those tests counts as failed.
 - With Claude Code, Besydr can replace the output of Bash calls only, so its cut of large tool output is measured for Bash alone. With Codex it can replace none, because Codex's hooks have no field for it.
+
+## Cite or question a result
+
+Cite the dated [Claude Code](baselines/2026-11-22-full.md) or [Codex](baselines/2026-11-24-codex.md) baseline, naming the scenario, model, and setups you compared. Each report records the benchmark and product revisions. The reports publish aggregate results and run ranges, not raw transcripts.
+
+[Open a benchmark issue](https://github.com/Muvon/besydr-bench/issues) to report a discrepancy or propose a scenario. Include the baseline, metric, expected value, and how you calculated it. Do not post login files, tokens, or unredacted session logs. For the product itself, see [besydr.com](https://besydr.com).
+
+**License:** This benchmark is public, but no open-source license has been declared for the harness. The Besydr product source is separate and closed.

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Cite the harness and the dated baseline report for the result you use."
+title: "Besydr bench"
+authors:
+  - name: Muvon
+repository-code: "https://github.com/Muvon/besydr-bench"
+url: "https://besydr.com"
+type: software
