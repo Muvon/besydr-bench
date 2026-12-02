@@ -186,6 +186,8 @@ Both clients run headless, and both tell Besydr so: Claude Code sets `CLAUDE_COD
 
 Runs from 2026-11-28, when Besydr began reading this, to 2026-11-30, when the harness began setting it, measured the headless case: with Besydr, Claude Code broke 17 rules from earlier sessions in 29 requests, against 0 with the harness setting. Do not compare them with other runs.
 
+A completed Besydr sequence also writes `lesson-quotes.json`. It counts saved user rules whose quote occurs in a scripted request or correction in the claimed source session (`matched`), those with no such quote (`unmatched`), and those citing an unobserved session (`unknownSession`). Zero total means there were no verified rules to score, not perfect precision. A match checks authorship only: it does not establish scope, usefulness, or how many real rules were missed. See the [Codex Stop replay and archived exposure counts](baselines/2026-12-02-codex-provenance.md).
+
 Everything a run produces lands in `results/<scenario>/<arm>-<run>/`: one line per request in `results.jsonl`, every transcript, Besydr's lessons and activity log, and the client's own memory files.
 
 ## Layout

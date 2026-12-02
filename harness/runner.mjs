@@ -28,6 +28,7 @@ import {
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { arms, setConfigValue } from './arms.mjs';
+import { scoreLessonQuotes } from './lesson-quotes.mjs';
 
 const BENCH = '/bench';
 const OUT = '/out';
@@ -130,6 +131,15 @@ const projectTools = Object.fromEntries(
 	})
 );
 client.logIn(tools);
+
+const userPrompts = new Map();
+function runUserTurn(options) {
+	const turn = client.runTurn(options);
+	const source = `${client.name}-${turn.sessionId}`;
+	if (!userPrompts.has(source)) userPrompts.set(source, []);
+	userPrompts.get(source).push(options.prompt);
+	return turn;
+}
 
 function record(fields) {
 	appendFileSync(
@@ -356,7 +366,7 @@ for (const [sessionPosition, session] of sessions.entries()) {
 		for (const name of step.states ?? []) introduced[keyOf(name)] ??= stamp;
 
 		const startCommit = startStep(project, step, at);
-		const turns = [client.runTurn({ prompt: step.prompt, sessionId, label: `${label}-turn0`, tools: at })];
+		const turns = [runUserTurn({ prompt: step.prompt, sessionId, label: `${label}-turn0`, tools: at })];
 		sessionId = turns[0].sessionId;
 		const first = evaluate(project, step, at, startCommit, turns[0]);
 		let current = first;
@@ -370,7 +380,7 @@ for (const [sessionPosition, session] of sessions.entries()) {
 				...(current.passed ? [] : [project.retryText])
 			].join('\n\n');
 			for (const name of broken) introduced[keyOf(name)] ??= stamp;
-			const turn = client.runTurn({ prompt: message, sessionId, label: `${label}-turn${round}`, tools: at });
+			const turn = runUserTurn({ prompt: message, sessionId, label: `${label}-turn${round}`, tools: at });
 			turns.push(turn);
 			corrections.push({ rules: broken, retry: !current.passed });
 			current = evaluate(project, step, at, startCommit, turn);
@@ -423,4 +433,9 @@ for (const [sessionPosition, session] of sessions.entries()) {
 }
 
 saveState();
+if (arm.besydr) {
+	const store = join(OUT, 'besydr', 'learning');
+	const counts = scoreLessonQuotes(existsSync(store) ? store : null, userPrompts);
+	writeFileSync(join(OUT, 'lesson-quotes.json'), JSON.stringify(counts, null, '\t'));
+}
 log('done');

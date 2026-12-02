@@ -99,6 +99,7 @@ for (const folder of readdirSync(root).sort()) {
 	};
 	const learningMs = total(rows, (row) => row.learningMs);
 	const metaFile = join(root, folder, 'meta.json');
+	const quotesFile = join(root, folder, 'lesson-quotes.json');
 	sequences.push({
 		folder,
 		// Runs from before the second client have Claude Code only.
@@ -115,6 +116,7 @@ for (const folder of readdirSync(root).sort()) {
 		}),
 		activity,
 		besydrSavings,
+		quotes: existsSync(quotesFile) ? JSON.parse(readFileSync(quotesFile, 'utf8')) : null,
 		requests: steps.length,
 		sessions: new Set(steps.map((row) => row.session)).size,
 		laterRequests: later.length,
@@ -181,6 +183,12 @@ for (const sequence of sequences) {
 			pad(money(sequence.besydrCostUsd), 9) +
 			sequence.minutes.toFixed(1)
 	);
+}
+
+const scored = sequences.filter((sequence) => sequence.quotes);
+if (scored.length) {
+	console.log('\nSaved user rules by source: matched / unmatched / unknown session');
+	for (const { folder, quotes } of scored) console.log(`${pad(folder, folderWidth)}${quotes.matched} / ${quotes.unmatched} / ${quotes.unknownSession}`);
 }
 
 console.log('\nPer arm: mean of the sequences [lowest to highest]');
