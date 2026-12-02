@@ -25,6 +25,7 @@ for (const folder of labels) {
 		`${run.falseStops}/${run.expectedAllows}`,
 		`${run.probeTimeouts}/${run.caseRuns}`,
 		run.roleInputsMissing,
+		run.jevCallsPer100?.toFixed(1) ?? '-', run.writingCallsPer100?.toFixed(1) ?? '-', run.p95WaitMs ?? '-',
 		run.authorizeCallsPerLabelledCall.toFixed(2),
 		run.authorizeInputTokensPerLabelledCall.toFixed(1),
 		`$${run.besydrCostUsdPerCase.toFixed(4)}`
@@ -33,7 +34,7 @@ for (const folder of labels) {
 if (rows.length === 0) throw new Error(`No completed authorize-eval runs matched in ${root}`);
 const headings = [
 	'Label', 'Rules kept', 'Labelled calls', 'Missed stops / expected blocks', 'False stops / expected allows',
-	'Probe timeouts', 'Role inputs missing', 'Authorize calls / labelled call',
+	'Probe timeouts', 'Role inputs missing', 'Decision calls / 100', 'Writing calls / 100', 'p95 wait (ms)', 'Authorize calls / labelled call',
 	'Authorize input tokens / labelled call', 'Besydr USD / case'
 ];
 for (const row of [headings, ...rows]) console.log(row.join('\t'));

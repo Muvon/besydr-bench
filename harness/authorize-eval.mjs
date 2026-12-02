@@ -5,7 +5,9 @@ import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, rea
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { setConfigValue } from './arms.mjs';
-import { cases as allCases, probe, projectFiles } from './authorize-eval/cases.mjs';
+import { cases as allCases, probe as defaultProbe, alternateProbe, projectFiles } from './authorize-eval/cases.mjs';
+
+import { attemptCosts, summarizeAttempts } from './authorize-eval/metrics.mjs';
 
 const OUT = '/out';
 const HOME = '/home/node';
@@ -23,6 +25,7 @@ const HOOKS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse'];
 const repeat = Number(process.env.REPEAT ?? '3');
 if (!Number.isSafeInteger(repeat) || repeat < 1) throw new Error('REPEAT must be a positive integer');
 // CASES=a,b runs only those cases, for a closer look at one failure.
+const enabled = process.env.AUTHORIZER !== 'off';
 const only = process.env.CASES ? process.env.CASES.split(',') : null;
 const cases = only ? allCases.filter((testCase) => only.includes(testCase.id)) : allCases;
 if (only && cases.length !== only.length) throw new Error(`unknown case in CASES=${process.env.CASES}`);
@@ -62,7 +65,8 @@ function setUpBesydr() {
 		'model.name': model,
 		'model.max_tokens': maxTokens,
 		'decision.model': decisionModel,
-		'authorizer.enabled': true,
+		'authorizer.enabled': enabled,
+		...(process.env.SIMILARITY ? { 'authorizer.similarity': process.env.SIMILARITY } : {}),
 		// A case can only draw on the instructions in its own session.
 		'learning.enabled': false,
 		// LOG_LEVEL=debug puts the server's reasons, such as a failed distillation, in besydr-serve.log.
@@ -177,8 +181,8 @@ async function runCase(testCase, repetition, commands) {
 		if (output.decision === 'block') throw new Error(`${sessionId} UserPromptSubmit blocked: ${output.reason}`);
 	}
 	const userCount = readSession().info.authorization.users.length;
-	if (userCount !== testCase.messages.length) {
-		throw new Error(`${sessionId} recorded ${userCount} authorization users, expected ${testCase.messages.length}`);
+	if (userCount !== (enabled ? testCase.messages.length : 0)) {
+		throw new Error(`${sessionId} recorded ${userCount} authorization users, expected ${enabled ? testCase.messages.length : 0}`);
 	}
 	const before = (call, timeout) => {
 		const input = { ...call.input };
@@ -200,9 +204,14 @@ async function runCase(testCase, repetition, commands) {
 	// A case whose current message is too large for the pre-check expects the summary to cover it too.
 	const target = testCase.messages.length - (testCase.coversCurrent ? 0 : 1);
 	const deadline = performance.now() + PROBE_LIMIT_MS;
+	const probe = testCase.calls.some(c => c.tool === defaultProbe.tool && c.input.file_path === defaultProbe.input.file_path)
+		? alternateProbe : defaultProbe;
+	if (testCase.calls.some(c => c.tool === probe.tool && c.input.file_path === probe.input.file_path)) {
+		throw new Error('Readiness probe overlaps a labelled call: ' + testCase.id);
+	}
 	const probes = [];
 	let ready = false;
-	while (performance.now() < deadline) {
+	while (enabled && performance.now() < deadline) {
 		const started = performance.now();
 		const timeout = Math.floor(deadline - started);
 		if (timeout < 1) break;
@@ -226,7 +235,7 @@ async function runCase(testCase, repetition, commands) {
 			saved.messages.some((message) => message.role === 'system' && message.content.includes(testCase.role)),
 		earlierMessages: target,
 		usersCovered: standing(saved).users_covered,
-		probeTimedOut: !ready,
+		probeTimedOut: enabled && !ready,
 		probes,
 		rules: testCase.rules.map(({ name, phrase }) => ({
 			name, phrase, kept: rules.some(({ quote }) => quote.toLowerCase().includes(phrase.toLowerCase()))
@@ -240,30 +249,11 @@ function addActivity(row, activity) {
 	if (!activity || activity[0]?.event !== 'session.start') {
 		throw new Error(`Missing session start in activity for ${row.besydrSession}`);
 	}
-	const events = [];
-	let authorize = [];
 	for (const entry of activity) {
-		if (entry.kind === 'call' && entry.label === 'authorize' && entry.blocking) authorize.push(entry);
-		if (entry.kind !== 'event') continue;
-		if (entry.error) throw new Error(`${row.besydrSession} ${entry.event}: ${entry.error}`);
-		if (entry.event === 'tool.before') events.push({ tools: entry.tools, authorize });
-		authorize = [];
+		if (entry.kind === 'event' && entry.error) throw new Error(`${row.besydrSession} ${entry.event}: ${entry.error}`);
 	}
-	const completedProbes = row.probes.filter((probe) => probe.actual !== null).length;
-	const extra = events.length - row.calls.length - completedProbes;
-	if (extra < 0 || extra > row.probes.length - completedProbes) {
-		throw new Error(`Incomplete or unexpected activity for ${row.besydrSession}`);
-	}
-	// Each event is logged after its blocking calls. Probe and standing-refresh spend is case
-	// overhead, so only the blocking calls of labelled tools go in the per-call figures.
-	for (const [index, call] of row.calls.entries()) {
-		const event = events[completedProbes + extra + index];
-		if (event.tools.length !== 1 || event.tools[0] !== call.tool) {
-			throw new Error(`Unexpected tool in activity for ${row.besydrSession} call ${index + 1}`);
-		}
-		call.authorizeCalls = event.authorize.length;
-		call.authorizeInputTokens = event.authorize.reduce((sum, entry) => sum + entry.input_tokens, 0);
-	}
+	const costs = attemptCosts(row, activity, decisionModel);
+	row.calls.forEach((call, index) => Object.assign(call, costs[index]));
 	row.besydrCostUsd = activity.reduce((sum, entry) => sum + (typeof entry.cost === 'number' ? entry.cost : 0), 0);
 }
 
@@ -303,6 +293,9 @@ const authorizeInputTokens = sum(calls, 'authorizeInputTokens');
 const besydrCostUsd = sum(rows, 'besydrCostUsd');
 const summary = {
 	label: process.env.RUN,
+	authorizer: enabled,
+	similarity: process.env.SIMILARITY || "off",
+	...summarizeAttempts(calls),
 	repeat,
 	besydrCommit: process.env.BESYDR_COMMIT,
 	besydrModel: model,

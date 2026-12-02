@@ -128,7 +128,7 @@ authorize-eval)
 		-e ISOQUANT_API_KEY -e TYPESAFE_API_KEY -e OCTOHUB_API_KEY -e OPENROUTER_API_KEY \
 		-e BESYDR_MODEL="$BESYDR_MODEL" -e BESYDR_DECISION_MODEL="$BESYDR_DECISION_MODEL" \
 		-e BESYDR_MAX_TOKENS="$BESYDR_MAX_TOKENS" -e BESYDR_COMMIT="$commit" \
-		-e REPEAT -e CASES -e LOG_LEVEL -e RUN="$label" -v "$out:/out" \
+		-e REPEAT -e CASES -e AUTHORIZER -e SIMILARITY -e LOG_LEVEL -e RUN="$label" -v "$out:/out" \
 		--entrypoint node "$BASE_IMAGE" /bench/authorize-eval.mjs
 	;;
 seq)
