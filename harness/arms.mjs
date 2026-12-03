@@ -23,7 +23,7 @@ export const arms = {
 	},
 	// Isolate live admission without disabling learning, guard trials, or the completion gate.
 	'besydr-full-no-authorizer': { besydr: true, config: { ...FULL, 'authorizer.enabled': false } },
-	'besydr-full-selective': { besydr: true, config: { ...FULL, 'authorizer.similarity': 'selective' } },
+	'besydr-full-selective': { besydr: true, config: { ...FULL, 'authorizer.similarity': 0.35 } },
 	// besydr-full with one part switched off, to see what each part adds. The completion check:
 	'besydr-full-no-gate': { besydr: true, config: { ...FULL, 'gate.enabled': false } },
 	// Learning from sessions, with what it injects:

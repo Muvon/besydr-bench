@@ -51,6 +51,11 @@ function must(result, what) {
 	return result.stdout.trim();
 }
 
+const similarity = process.env.SIMILARITY === undefined || process.env.SIMILARITY === '' ? undefined : Number(process.env.SIMILARITY);
+if (similarity !== undefined && (!Number.isFinite(similarity) || similarity < 0 || !process.env.SIMILARITY.trim())) {
+	throw new Error('SIMILARITY must be a finite nonnegative threshold');
+}
+
 function setUpBesydr() {
 	const model = process.env.BESYDR_MODEL;
 	const decisionModel = process.env.BESYDR_DECISION_MODEL;
@@ -66,7 +71,7 @@ function setUpBesydr() {
 		'model.max_tokens': maxTokens,
 		'decision.model': decisionModel,
 		'authorizer.enabled': enabled,
-		...(process.env.SIMILARITY ? { 'authorizer.similarity': process.env.SIMILARITY } : {}),
+		...(similarity !== undefined ? { 'authorizer.similarity': similarity } : {}),
 		// A case can only draw on the instructions in its own session.
 		'learning.enabled': false,
 		// LOG_LEVEL=debug puts the server's reasons, such as a failed distillation, in besydr-serve.log.
@@ -294,7 +299,7 @@ const besydrCostUsd = sum(rows, 'besydrCostUsd');
 const summary = {
 	label: process.env.RUN,
 	authorizer: enabled,
-	similarity: process.env.SIMILARITY || "off",
+	similarity: similarity ?? null,
 	...summarizeAttempts(calls),
 	repeat,
 	besydrCommit: process.env.BESYDR_COMMIT,
