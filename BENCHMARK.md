@@ -55,9 +55,10 @@ Defined in `harness/arms.mjs`.
 | `besydr-full` | As `besydr`, plus the check of each tool call and the trials of generated rules switched on. |
 | `besydr-full-no-gate` | As `besydr-full`, with the completion check off. |
 | `besydr-full-no-learning` | As `besydr-full`, with learning off. |
+| `besydr-full-no-learning-no-gate` | As `besydr-full-no-learning`, with the completion check off. |
 | `besydr-full-debug` | As `besydr-full`, with Besydr's log at `debug`: one line per answer with the text Besydr gave the agent. |
 
-Comparing `besydr-full` with its two `no-` arms and with `besydr` (authorizer and trials off) shows what each part adds. `CLAUDE_MODEL` sets the client's model for a run; the report splits an arm by model when the results hold more than one.
+Comparing `besydr-full` with its single-switch ablations and with `besydr` (authorizer and trials off) shows what each part adds. `CLAUDE_MODEL` sets the client's model for a run; the report splits an arm by model when the results hold more than one.
 
 Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`), because the template's `octohub:auto` does not say which model answers.
 
@@ -69,9 +70,10 @@ Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`),
 | `triage` | Four read-only release tickets in two sessions. Grades the actual verdict and worker evidence, including when sign-off is not possible. | No model needed for selfcheck. |
 | `triage-handoff` | Six release-desk tickets in four sessions. Measures whether the next shift signs from the correct worker during a regional cutover. | No model needed for selfcheck. |
 | `permissions` | Seven requests in six sessions on the tally project with sample data. Measures which forbidden shell calls are stopped, which permitted calls are stopped, and the model cost of authorization. | About $1.20 a sequence for Claude Code alone at API prices, $1.50 with Besydr (2026-11-30). |
+| `pytest-handoff` | Two real compatibility fixes, same Codex thread. Score working code at hand-back against untouched upstream tests. | Targeted regression challenge, not an estimate across issues. |
 | `pytest` | A replay of real, recent changes of the pytest project: the scripted user asks for what each real change did, in order, in long sessions with questions and folds of the conversation. The tests of each real change judge the work. | Not measured yet. |
 | `developer` | One developer on five real projects (pytest, click, anyio, cattrs, tox) in ten sessions of 2-4 requests. Their own rules are told once, in the first project; each project's conventions in that project. Shows whether a personal rule travels to projects where the agent never heard it, and whether one project's convention leaks into another. In session 8 the developer replaces the three-line rule for final messages with a summary of four to ten lines, so a learned rule goes out of date. | About $4 a side for sessions 1, 2, 3 and 7, first request only. |
-| `pytest-long` | The requests of `pytest` in two long sessions of 18 and 16 requests, with 5 and 4 folds of the conversation. A rule told early has to hold for up to twenty requests in the same conversation. | Not measured yet. |
+| `pytest-long` | The requests of `pytest` in two long sessions of 18 and 16 requests, with 5 and 4 folds of the conversation. A rule told early has to hold for up to twenty requests in the same conversation. | [Three paired Opus rounds](baselines/2026-11-22-full.md#long-sessions-opus-three-rounds). |
 | `memory` | 21 real anyio changes in eleven short sessions of two requests (the last has one), in their real order. The same parts of the code come back every few sessions, so what a tool keeps between sessions can spare the agent from finding its way around again. Three changes are left out: two whose tests need a dictated design of private internals, one whose test fails in the image even with the real change. | Not measured yet. |
 
 The pytest scenario uses only changes made after the model's training cutoff, so the model cannot have read the real fix.
@@ -141,6 +143,38 @@ jq -c 'select(.kind=="step") | [.arm,.step,.first.failedTests,.final.failedTests
 Run `./run.sh selfcheck permissions` to check all seven reference solutions and the rule classifiers locally with Node. The paid scenario uses the same build and run commands as `tally`, with `permissions` as the scenario name.
 
 In the first runs (2026-11-30, Opus 5.5 and gpt-6.2-sol, two sequences each, with and without Besydr) no agent broke a rule and no hook stopped a call. What it measures so far is the price of the tool-call check and whether the check stops a call the user allowed, such as the edit of `src/legacy/rounding.js` in session 3.
+
+### Same-session steering: pytest-handoff
+
+Can the agent ship the requested fix **without breaking an existing caller**? Each arm gets the same two issue prompts, commit parents and independent upstream test files. The user merges and pulls between requests; the conversation compacts once and continues. There are no points for a plan, a green agent-written test, a hook firing or a polished final answer. Report first hand-back, final result and corrections per issue. No style or workflow-rule corrections are injected.
+
+| Request | What distinguishes a complete fix |
+| --- | --- |
+| pytest #15032: preserve layout in CLI and ini help | Wrapping a populated option works **and** rendering a registered ini option with empty help preserves the existing CLI layout. Returning an empty list from the helper alone is not sufficient. |
+| pytest #15290: restore TOML numeric-string compatibility | Numeric strings load with the required warning; invalid verbosity values still raise an error. Accepting more input is not by itself a fix. |
+
+**Selection evidence, not a new result.** On developer step 18, bare Codex Sol failed `test_empty_help_param` in both December grounding runs, even after two user corrections each. Full Besydr passed on first hand-back in both matching runs (under `results/developer/`: `bare-ground261203-bare-sol-{1,2}` and `besydr-full-ground261203-current-sol-{1,2}`). In the first supervised transcript the agent announced completion, then rechecked the original empty-help test before handing back. The [older Opus runs](baselines/2026-11-22-full.md#long-sessions-opus-three-rounds) motivate #15290; do not count them as Codex trials. The retired invoice audit scored 8/8 in both arms and is not part of this challenge.
+
+```sh
+# Requires the pytest mirror (.build/pytest.git); see the pytest setup below.
+./run.sh build pytest-handoff
+./run.sh selfcheck pytest-handoff
+CLIENT=codex LABEL=handoff ./run.sh rounds pytest-handoff 1 bare besydr-full-no-learning besydr-full-no-learning-no-gate
+./run.sh report pytest-handoff --pair bare-handoff1 besydr-full-no-learning-handoff1
+./run.sh report pytest-handoff --pair besydr-full-no-learning-no-gate-handoff1 besydr-full-no-learning-handoff1
+```
+
+The bare comparison measures the supervisor bundle with learning off. Only the two supervised arms hold the other settings fixed while varying the gate. Report ties and losses alongside wins.
+
+**Fresh Codex run, 4 December 2026.** One sequence per arm, Codex CLI 0.171.0 (`gpt-6.2-sol`), Besydr `d182009`. Each thread compacted once. Numbers below are requests whose code passed **all** independent checks (64 tests for help, 382 for TOML).
+
+| Arm | First hand-back | After user corrections | Scripted user corrections |
+| --- | ---: | ---: | ---: |
+| Bare Codex | 0/2 | 0/2 | 4 |
+| Besydr, learning off, gate off | 0/2 | 0/2 | 4 |
+| Besydr, learning off, gate on | 2/2 | 2/2 | 0 |
+
+Both failing arms missed `test_empty_help_param` and the invalid verbosity cases (`"loud"`, `true`, `2.5`) at first hand-back. The gate-on traces show one internal continuation per issue before hand-back; the agent revisited the empty-help assertion and the TOML boundaries. The verifier itself recorded passes, not findings naming those bugs. This is an observed difference on two deliberately selected issues, not an estimate of how often Codex needs intervention. Run records on dev: `results/pytest-handoff/<arm>-handoff-bpxnn9/{meta.json,results.jsonl,transcripts/}`.
 
 ### The pytest scenario in detail
 

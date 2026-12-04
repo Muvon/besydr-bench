@@ -8,12 +8,18 @@ function reportPair(left, right) {
 	const mismatch = reason => { throw new PairMismatch(left.folder+' -> '+right.folder+': '+reason); };
 	if (left === right || left.scenarioName !== right.scenarioName || left.client !== right.client || left.pairModel !== right.pairModel)
 		mismatch('different scenario, client or model, or identical folder');
+	const workloads = [];
 	for (const s of [left, right]) {
 		const expected = s.meta.sessions?.flatMap(session => session.steps.map(step => ({project:session.project,session:session.id,step})))
 			?? s.meta.tasks?.map(task => ({session:task,step:task}));
-		if (!expected || keys(expected) !== keys(s.steps)) mismatch('missing or mismatched sequence manifest: '+s.folder);
+		// The runner's manifest includes explicit compactions. Verify their positions
+		// with the request rows, but never count a compaction as a graded hand-back.
+		const observed = s.rows.filter(r => !r.kind || r.kind === 'step' || r.kind === 'compact')
+			.map(r => ({project:r.project, session:r.session ?? r.task, step:r.step ?? r.task, kind:r.kind ?? 'step'}));
+		workloads.push(JSON.stringify(observed.map(r => [r.project ?? null, r.session, r.step, r.kind])));
+		if (!expected || keys(expected) !== keys(observed)) mismatch('missing or mismatched sequence manifest: '+s.folder);
 	}
-	if (keys(left.steps) !== keys(right.steps)) mismatch('different ordered workloads');
+	if (workloads[0] !== workloads[1]) mismatch('different ordered workloads');
 	const lines = [];
 	const totals = {first:[0,0],final:[0,0]};
 	for (const [i,a] of left.steps.entries()) {

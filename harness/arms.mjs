@@ -8,6 +8,9 @@
 // memory before the first session.
 const FULL = { 'authorizer.enabled': true, 'learning.evolution.enabled': true };
 
+// Matched live-steering ablation. No cross-session learning in either arm.
+const NO_LEARNING = { ...FULL, 'learning.enabled': false };
+
 export const arms = {
 	// The client alone, with whatever memory it keeps by itself.
 	bare: { besydr: false },
@@ -27,7 +30,8 @@ export const arms = {
 	// besydr-full with one part switched off, to see what each part adds. The completion check:
 	'besydr-full-no-gate': { besydr: true, config: { ...FULL, 'gate.enabled': false } },
 	// Learning from sessions, with what it injects:
-	'besydr-full-no-learning': { besydr: true, config: { ...FULL, 'learning.enabled': false } },
+	'besydr-full-no-learning': { besydr: true, config: NO_LEARNING },
+	'besydr-full-no-learning-no-gate': { besydr: true, config: { ...NO_LEARNING, 'gate.enabled': false } },
 	// As besydr-full, with Besydr's debug log: it has one line per answer with the text Besydr gave
 	// the agent, which the client's transcript does not record.
 	'besydr-full-debug': {

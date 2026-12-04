@@ -8,12 +8,13 @@ import { join } from 'node:path';
 function smoke(t) {
 	const root = mkdtempSync(join(tmpdir(), 'outcome-pairs-'));
 	t.after(() => rmSync(root, {recursive:true, force:true}));
-	function arm(arm, run, outcomes, model = 'smoke', order = [1,2,3]) {
+	function arm(arm, run, outcomes, model = 'smoke', order = [1,2,3], manifest = [2,3]) {
 		const dir = join(root, arm + '-' + run);
 		mkdirSync(dir);
-		const sessions = [{id:1,project:'project',steps:[1]}, {id:2,project:'project',steps:[2,3]}];
+		const sessions = [{id:1,project:'project',steps:[1]}, {id:2,project:'project',steps:manifest}];
 		writeFileSync(join(dir, 'meta.json'), JSON.stringify({client:'codex', clientModel:model, sessions}));
 		const rows = order.map(step => {
+			if (step === 4) return {kind:'compact',session:2,project:'project',step,folds:[{trigger:'manual'}]};
 			const [first, final, corrections] = outcomes[step-1];
 			return {kind:'step', scenario:'smoke', arm, run, clientModel:model, session:step===1?1:2,
 				sessionPosition:step===1?0:1, project:'project', step, knownEarlierSession:step===1?[]:['summary'],
@@ -57,5 +58,20 @@ test('explicit pairing accepts different labels, refuses partial, reordered or m
 		r=report('--pair','bare-base','bare-'+name);
 		assert.notEqual(r.status,0,name);
 		assert.ok(r.stderr.includes(message),r.stderr);
+	}
+});
+
+test('verify the compaction in manifest order without grading it as a request', t => {
+	const {arm, control, report} = smoke(t);
+	for (const [run, order] of [['a',[1,2,4,3]],['b',[1,2,4,3]],['missing',[1,2,3]],['late',[1,2,3,4]]])
+		arm('bare',run,control,'smoke',order,[2,4,3]);
+	arm('bare','other-fold',control,'smoke',[1,2,3,4],[2,3,4]);
+	const different=report('--pair','bare-a','bare-other-fold');
+	assert.notEqual(different.status,0); assert.match(different.stderr,/different ordered workloads/);
+	const ok=report('--pair','bare-a','bare-b');
+	assert.equal(ok.status,0,ok.stderr); assert.match(ok.stdout,/no changed requests/);
+	for (const run of ['missing','late']) {
+		const bad=report('--pair','bare-a','bare-'+run);
+		assert.notEqual(bad.status,0); assert.match(bad.stderr,/mismatched sequence manifest/);
 	}
 });
