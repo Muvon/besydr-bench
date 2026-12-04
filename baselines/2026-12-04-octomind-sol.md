@@ -1,4 +1,4 @@
-# First Octomind Sol baseline — developer scenario, 4 December 2026
+# Octomind Sol pilot — one matched round, 4 December 2026
 
 One matched pair on dev: Octomind 0.76.7 (`37e2418a`) with
 `chatgpt:gpt-6.2-sol`, bare versus the native Besydr plugin at `c4842ba`.
@@ -7,7 +7,8 @@ questions without hidden tests) across ten sessions. The adapter used the
 developer prompt from tap `5d067299` and OctoFS 0.29.4 in both arms. The
 supervised arm used `isoquant:deepseek-v4.1-flash-1017-fast` for text and
 `typesafe:jev-latest` for decisions. This is a first observation, not a
-replicated estimate or a comparison with Codex.
+replicated estimate or a comparison with Codex. The second matched Sol
+round required for parity with the Codex Sol baseline was not run.
 
 | Totals for one sequence | Bare | With Besydr |
 |---|---:|---:|
