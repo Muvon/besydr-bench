@@ -31,6 +31,18 @@ The report gives, per setup:
 
 Results of a few runs show the spread between runs and the price. A difference between setups counts only when it is larger than that spread.
 
+The report pairs different arms of the same run label, scenario, client and model. Each pair lists
+the project, session and request behind every first or final hidden-test win or loss, change in
+correction count, and change in the names of earlier-session rules broken. A win is FAIL → PASS
+from the left folder to the right; a loss is PASS → FAIL. Question-only requests with zero hidden
+tests cannot earn a test win. Results are descriptive: each sequence keeps its learned history;
+rounds are not extra independent tasks. “No changed requests” refers only to these outcome measures.
+
+For runs with different labels (including two builds of the same arm), select the baseline and
+candidate folders explicitly, in that order. Use runs from the same host and oracle:
+`./run.sh report developer --pair <baseline-folder> <candidate-folder>`. Both ordered workloads
+must match their manifests and each other; the report never pairs only their intersection.
+
 ## Setups (arms)
 
 Defined in `harness/arms.mjs`.

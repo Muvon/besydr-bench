@@ -14,6 +14,7 @@
 #                                        LABEL=x names the runs x1, x2, ... instead of 1, 2, ...
 #   ./run.sh report <scenario> [<regex>] print the table from results/<scenario>/, only the result
 #                                        folders whose name matches <regex> if given
+#   ./run.sh report <scenario> --pair <baseline-folder> <candidate-folder>
 #
 # Arms are listed in harness/arms.mjs. CLIENT picks the client (claude or codex); CLAUDE_MODEL and
 # CODEX_MODEL set its model (defaults below).
@@ -149,7 +150,9 @@ rounds)
 	done
 	;;
 report)
-	node analyze.mjs "results/$2" ${3:+"$3"}
+	scenario=$2
+	shift 2
+	node analyze.mjs "results/$scenario" "$@"
 	;;
 *)
 	sed -n '2,17p' "$0"

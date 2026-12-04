@@ -18,16 +18,19 @@
 // Usage: node analyze.mjs results/<scenario> [<regex>]; the regex keeps only the result folders
 // whose name matches, such as the rounds of one label.
 
+import { reportOutcomePairs } from './harness/outcome-pairs.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { commits, installsPackages, runsWholeSuite } from './harness/scenarios/pytest/scenario.mjs';
 
 const root = process.argv[2];
 if (!root || !existsSync(root)) {
-	console.error('usage: node analyze.mjs results/<scenario> [<regex>]');
+	console.error('usage: node analyze.mjs results/<scenario> [<regex> | --pair <baseline-folder> <candidate-folder>]');
 	process.exit(2);
 }
-const only = process.argv[3] ? new RegExp(process.argv[3]) : undefined;
+const pair = process.argv[3] === '--pair' ? process.argv.slice(4) : null;
+if (pair && pair.length !== 2) throw new Error('--pair needs baseline and candidate folder names');
+const only = !pair && process.argv[3] ? new RegExp(process.argv[3]) : undefined;
 // The agent's home in the container; a project's work folder is in it, under the project's name.
 const AGENT_HOME = '/home/node';
 // How long after a turn's end an outcome of Besydr's completion check is still that turn's.
@@ -37,7 +40,7 @@ const total = (list, pick) => list.reduce((sum, item) => sum + (pick(item) ?? 0)
 const sequences = [];
 
 for (const folder of readdirSync(root).sort()) {
-	if (only && !only.test(folder)) continue;
+	if ((pair && !pair.includes(folder)) || (only && !only.test(folder))) continue;
 	const file = join(root, folder, 'results.jsonl');
 	if (!existsSync(file)) continue;
 	const rows = readFileSync(file, 'utf8')
@@ -99,11 +102,13 @@ for (const folder of readdirSync(root).sort()) {
 	};
 	const learningMs = total(rows, (row) => row.learningMs);
 	const metaFile = join(root, folder, 'meta.json');
+	const meta = existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')) : {};
 	const quotesFile = join(root, folder, 'lesson-quotes.json');
 	sequences.push({
 		folder,
 		// Runs from before the second client have Claude Code only.
-		client: existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')).client : 'claude',
+		client: meta.client ?? 'claude',
+		scenarioName, meta, pairModel: steps[0].clientModel ?? meta.clientModel ?? meta.claudeModel,
 		arm: steps[0].arm,
 		// Recorded from the runs that can change the client's model on.
 		model: steps[0].clientModel,
@@ -450,3 +455,5 @@ for (const sequence of sequences) {
 	});
 	console.log(`${sequence.folder}\n  ${cells.join('\n  ')}`);
 }
+
+reportOutcomePairs(sequences, pair);
