@@ -9,25 +9,46 @@ November Besydr (`0210aba`) separately. Use the same reference-verified
 oracle in every new arm. Two independently run matrices have identical
 labels: keep the hosts separate, never splice sequences.
 
-## Independent dev run: matched first round
+## Independent dev run: both rounds complete
 
-One complete 32-request sequence per cell below (28 code tasks, four
-questions). Both models used the same pinned scenario as the workstation.
-These are round-1 results only, not 384 requests and not pooled with either
-November or the workstation.
+The detached round-2 driver exited 0. The validator matched all 32
+session/request IDs in order in each of 12 sequences: 384 requests, with
+supervisor activity and all ten learning records in every supervised
+sequence. Round 1 was reused; only round 2 was run on resume. Labels
+under `results/developer/`: `{arm}-ground261203-{variant}-{model}-{round}`.
+
+Each model/arm row covers 64 requests (56 code tasks, eight questions).
+“Both” rows cover 128 each (112 code tasks, 16 questions). Failed first
+and still failing count requests, not individual assertions. Spend is
+Besydr inference only, not the Codex subscription.
 
 | Model | Arm | Corrections | Failed first / still failing | Earlier-session rule violations | Besydr calls | Besydr spend |
 |---|---|---:|---:|---:|---:|---:|
-| Sol | bare | 16 | 3 / 3 | 11 | 0 | $0 |
-| Sol | pre-fix | 6 | 1 / 1 | 1 | 920 | $0.222 |
-| Sol | grounding fix | 5 | 1 / 1 | 1 | 883 | $0.240 |
-| Astra | bare | 15 | 2 / 2 | 11 | 0 | $0 |
-| Astra | pre-fix | 8 | 1 / 1 | 1 | 770 | $0.249 |
-| Astra | grounding fix | 7 | 1 / 1 | 3 | 717 | $0.197 |
+| Sol | bare | 32 | 6 / 6 | 22 | 0 | $0 |
+| Sol | pre-fix | 11 | 2 / 2 | 2 | 1,834 | $0.462 |
+| Sol | grounding fix | 12 | 2 / 1 | 2 | 1,827 | $0.479 |
+| Astra | bare | 33 | 5 / 5 | 23 | 0 | $0 |
+| Astra | pre-fix | 15 | 2 / 2 | 1 | 1,568 | $0.484 |
+| Astra | grounding fix | 13 | 2 / 2 | 3 | 1,435 | $0.410 |
+| Both | November bare | 60 | 9 / 8 | 49 | 0 | $0 |
+| Both | November Besydr | 25 | 4 / 4 | 3 | 3,502 | $1.053 |
+| Both | dev bare | 65 | 11 / 11 | 45 | 0 | $0 |
+| Both | dev pre-fix | 26 | 4 / 4 | 3 | 3,402 | $0.945 |
+| Both | dev grounding fix | 25 | 4 / 3 | 5 | 3,262 | $0.888 |
 
-On the four question-only requests, all six first-round sequences
-identified the expected mechanism: 8/8 for bare, 8/8 for pre-fix and
-8/8 for the grounding fix. The November first answers also identified
+Against November Besydr the grounding fix had **the same corrections
+and first failures, one fewer unsolved task, and two more earlier-session
+rule violations**. Against dev pre-fix it had one fewer correction,
+one fewer unsolved task and about 6% lower supervisor spend. Both extra
+rule violations relative to pre-fix came from Astra round 1: the final
+summary and the changelog on step 30. Sol needed one *more* correction
+than pre-fix. These are observed differences, not proof of causation or
+non-inferiority. The workstation matrix below is independent: its
+correction and spend differences versus pre-fix went the other way.
+
+On the four question-only requests, all first hand-backs in both rounds
+identified the expected mechanism: 16/16 for bare, 16/16 for pre-fix and
+16/16 for the grounding fix. The November first answers also identified
 the mechanism in 16/16 per arm. This grades the named mechanism, not
 every extra claim or compliance with the no-edit instruction: for
 example, both November bare Astra answers to the tox question described
@@ -38,12 +59,13 @@ pytest's handler covers opening but not writing/closing the cache file;
 and cattrs' literal discriminator uses the attribute name rather than
 the renamed payload key.
 
-The fix needed fewer corrections than pre-fix on each model, but Astra
-broke more earlier-session rules. All four supervised sequences failed
-Click step 4 at both the first and final hand-back. This is not evidence
-that answer-only grounding fixed code verification. The [Octomind Sol
-pilot](2026-12-04-octomind-sol.md) also failed step 4 initially, but
-recovered in both arms. It used a different client and one round only.
+Every supervised first hidden-test failure on dev was Click step 4.
+Only grounding-fix Sol round 2 recovered after correction. The
+[Octomind Sol pilot](2026-12-04-octomind-sol.md) also failed step 4
+initially and recovered in both arms. On its single 32-request pair,
+Octomind bare versus supervised had 16 vs 13 corrections, 3 vs 1 first
+failures, 2 vs 0 unsolved, and 4/4 core mechanisms in each arm.
+It used a different client and one round only; do not pool it with Codex.
 
 ### What the verifier missed
 
