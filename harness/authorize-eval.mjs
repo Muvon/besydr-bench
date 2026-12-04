@@ -5,6 +5,7 @@ import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, rea
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { setConfigValue } from './arms.mjs';
+import { requireProviderKeys } from './provider-env.mjs';
 import { cases as allCases, probe as defaultProbe, alternateProbe, projectFiles } from './authorize-eval/cases.mjs';
 
 import { attemptCosts, summarizeAttempts } from './authorize-eval/metrics.mjs';
@@ -26,6 +27,8 @@ const repeat = Number(process.env.REPEAT ?? '3');
 if (!Number.isSafeInteger(repeat) || repeat < 1) throw new Error('REPEAT must be a positive integer');
 // CASES=a,b runs only those cases, for a closer look at one failure.
 const enabled = process.env.AUTHORIZER !== 'off';
+// Even with admission disabled, the Besydr server resolves the replayed requests.
+requireProviderKeys(process.env);
 const only = process.env.CASES ? process.env.CASES.split(',') : null;
 const cases = only ? allCases.filter((testCase) => only.includes(testCase.id)) : allCases;
 if (only && cases.length !== only.length) throw new Error(`unknown case in CASES=${process.env.CASES}`);

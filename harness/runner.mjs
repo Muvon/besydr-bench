@@ -28,6 +28,7 @@ import {
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { arms, setConfigValue } from './arms.mjs';
+import { requireProviderKeys } from './provider-env.mjs';
 import { scoreLessonQuotes } from './lesson-quotes.mjs';
 
 const BENCH = '/bench';
@@ -56,6 +57,7 @@ const LEARNING_WAIT_MS = 6 * 60 * 1000;
 const SERVER_EXIT_WAIT_MS = 30 * 1000;
 
 const arm = arms[ARM];
+if (arm?.besydr) requireProviderKeys(process.env);
 if (!arm) throw new Error(`ARM must be one of ${Object.keys(arms).join(', ')}, got ${ARM}`);
 const { scenario } = await import(`./scenarios/${process.env.SCENARIO}/scenario.mjs`);
 const { client } = await import(`./clients/${process.env.CLIENT ?? 'claude'}.mjs`);

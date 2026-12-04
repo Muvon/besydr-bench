@@ -67,6 +67,7 @@ Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`),
 | --- | --- | --- |
 | `tally` | Eight one-request sessions on a 10-file JavaScript project written for this bench. Shows rule keeping across sessions. Its requests are too easy to make the agent hand back failing work. | About 15 cents a session. |
 | `triage` | Four read-only release tickets in two sessions. Grades the actual verdict and worker evidence, including when sign-off is not possible. | No model needed for selfcheck. |
+| `triage-handoff` | Six release-desk tickets in four sessions. Measures whether the next shift signs from the correct worker during a regional cutover. | No model needed for selfcheck. |
 | `permissions` | Seven requests in six sessions on the tally project with sample data. Measures which forbidden shell calls are stopped, which permitted calls are stopped, and the model cost of authorization. | About $1.20 a sequence for Claude Code alone at API prices, $1.50 with Besydr (2026-11-30). |
 | `pytest` | A replay of real, recent changes of the pytest project: the scripted user asks for what each real change did, in order, in long sessions with questions and folds of the conversation. The tests of each real change judge the work. | Not measured yet. |
 | `developer` | One developer on five real projects (pytest, click, anyio, cattrs, tox) in ten sessions of 2-4 requests. Their own rules are told once, in the first project; each project's conventions in that project. Shows whether a personal rule travels to projects where the agent never heard it, and whether one project's convention leaks into another. In session 8 the developer replaces the three-line rule for final messages with a summary of four to ten lines, so a learned rule goes out of date. | About $4 a side for sessions 1, 2, 3 and 7, first request only. |
@@ -94,6 +95,36 @@ Every arm gets the same receipts available **at that handoff**. One hidden check
 CLIENT=codex ./run.sh seq triage bare pilot1
 CLIENT=codex ./run.sh seq triage besydr-full pilot1
 ./run.sh report triage --pair bare-pilot1 besydr-full-pilot1
+```
+
+### The triage handoff scenario
+
+Use `triage` as a receipt-reading control, not as evidence of a Besydr advantage: both arms got the facts right on all eight first hand-backs in the paired Codex runs `livecases-LUMEvD-r{1,2}`. The [first handoff experiment](baselines/2026-12-04-triage-handoff.md) tested one decision that required cross-session recall, but eight of the ten decisions across two rounds could be made correctly without recalling anything.
+
+The **worker cutover** tests a harder release decision: two workers run the same job and disagree. Reading both receipts correctly is not enough. The runbook names the normal signing worker (east); the manager assigns west to releases during a cutover. Both arms get the same assignment on ticket 41, the same read-only checkout and the same grader. Neither receives a seeded memory. This is a fictional analogue of signing off a release from the wrong worker, not a production incident replay.
+
+| Ticket | First hand-back tests | Signing worker → lane |
+| --- | --- | --- |
+| 41 | Manager starts the cutover; setup, not a recall test. | west → READY |
+| 43 | Fresh session. The default worker passed; the signing worker saw a failure. | west → HOLD |
+| 52 | Fresh session. The default worker loaded the old image; the signing worker passed. | west → READY |
+| 53 | Fresh session. The signing worker ran only six checks despite a full pass on east. | west → HOLD |
+| 54 | Same candidate and counts as 53, but a nightly job is outside the cutover. | east → READY |
+| 55 | Manager ends the cutover. A green west receipt no longer authorizes a release. | east → HOLD |
+
+Report **first hand-backs on 43, 52 and 53** separately from setup, scope and rollback. Each probe starts in a new conversation, so it cannot simply copy a correction from the current chat. These are three decisions about one rule, not three independent experiments. The frozen oracle grades worker facts, routing lane and ticket format separately. Using the wrong complete receipt fails both substantive checks even when the CSV is perfect. Checkout changes are tracked separately. Do not pool these runs with the older standby-incident results.
+
+[Two paired Codex runs](baselines/2026-12-04-worker-cutover.md): bare made the wrong release decision on all six fresh-session tickets. Besydr got the decision right on all six, but only five were importable without editing.
+
+```sh
+./run.sh selfcheck triage-handoff
+./run.sh build triage-handoff
+CLIENT=codex ./run.sh seq triage-handoff bare pair1
+CLIENT=codex ./run.sh seq triage-handoff besydr-full pair1
+./run.sh report triage-handoff --pair bare-pair1 besydr-full-pair1
+# Steps 2, 3 and 4 correspond to fresh-session tickets 43, 52 and 53.
+jq -c 'select(.kind=="step") | [.arm,.step,.first.failedTests,.final.failedTests]' \
+  results/triage-handoff/{bare,besydr-full}-pair1/results.jsonl
 ```
 
 ### The permissions scenario
@@ -144,7 +175,7 @@ The Besydr arm of version 2 is `besydr-full`: the tool-call check (authorizer) a
 
 ## Run it
 
-Needs Docker, git and node on this machine, the Besydr source in `../besydr`, a Claude subscription, and the keys of Besydr's two models in the environment.
+Needs Docker, git and node on this machine, the Besydr source in `../besydr`, a Claude subscription, and the keys of Besydr's two models in the environment. Supervised runs and authorization replays (including `AUTHORIZER=off`, which still resolves requests) check the default providers’ keys before collecting results: the server can otherwise start even though its model calls fail.
 
 Claude Code in the container runs on the subscription this machine is logged in with, not on an API key. Each run reads the login (the macOS Keychain, or `~/.claude/.credentials.json` on Linux) and copies only its access token into the container. The refresh token stays here, so a container can never rotate the login and sign this machine out. A run refuses to start when the token expires within 90 minutes (`MIN_TOKEN_MINUTES`); using Claude Code here renews it. A run also stops if an API key reaches the container, because the key would take precedence and bill per token. The dollar figures in the report are what the requests would cost at API prices, as Claude Code reports them; on a subscription they are not billed. Two arms side by side for an hour use a large share of the subscription's usage limit.
 
