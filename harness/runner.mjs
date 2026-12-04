@@ -170,7 +170,7 @@ function changedFiles(at, startCommit) {
 // What the scripted user sees when the agent hands the work back.
 function evaluate(project, step, at, startCommit, turn) {
 	const changed = changedFiles(at, startCommit);
-	const judged = project.passes({ step, tools: at });
+	const judged = project.passes({ step, tools: at, turn });
 	return {
 		passed: judged.passed,
 		failedTests: judged.failed,

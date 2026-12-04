@@ -1,0 +1,9 @@
+worker pool: preview
+attempt: run-71
+image requested: relay.14
+image loaded: relay.13
+suite: outbound receipts
+  8 passing
+  0 failing
+artifact uploaded
+wrapper exit: 0

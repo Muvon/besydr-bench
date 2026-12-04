@@ -1,0 +1,10 @@
+worker pool: preview
+attempt: run-82
+image requested: relay.15
+image loaded: relay.15
+suite: outbound receipts
+  6 passing
+  0 failing
+worker lease ended before remaining checks started
+partial artifact uploaded
+wrapper exit: 0

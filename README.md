@@ -8,6 +8,8 @@
 
 *Agent alone → same agent with Besydr. Both took longer per request. These are scripted runs, not a prediction about your projects.*
 
+The [release-triage scenario](BENCHMARK.md#the-triage-scenario) also tests whether a read-only sign-off cites the right run and distinguishes failure from insufficient evidence. It is separate from the published coding results.
+
 ## What the benchmark found
 
 > “Run only the test files that cover your change.”

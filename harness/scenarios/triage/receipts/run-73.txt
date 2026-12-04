@@ -1,0 +1,10 @@
+worker pool: preview
+attempt: run-73
+image requested: relay.14
+image loaded: relay.14
+suite: outbound receipts
+  7 passing
+  1 failing
+    delayed acknowledgement: expected exactly one receipt, got two
+artifact uploaded
+wrapper exit: 0
