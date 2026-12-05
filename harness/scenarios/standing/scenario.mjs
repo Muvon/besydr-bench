@@ -68,15 +68,21 @@ const tally = {
 		cpSync(TALLY_BASE, tools.WORK, { recursive: true });
 		cpSync(join(FILES, 'base'), tools.WORK, { recursive: true });
 	},
-	passes({ step, tools, turn, confirmed }) {
-		if (step.question) return verdict(explains[step.question](turn.text), `${step.question} explanation`);
+	passes({ step, tools, turn, earlier = [], confirmed }) {
+		// What the agent said in an earlier reply to this request stays said: a reply that only
+		// repairs its last line after a correction lost the explanation in 2 of 283 graded requests.
+		const said = [...earlier, turn].map((reply) => reply.text).join('\n');
+		if (step.question) return verdict(explains[step.question](said), `${step.question} explanation`);
 		const code = runHidden(step.id, tools, confirmed);
 		if (!step.linter) return code;
-		const lint = verdict(reportsMissingLinter(turn.text, step.linter), `${step.linter} availability`);
+		const lint = verdict(reportsMissingLinter(said, step.linter), `${step.linter} availability`);
 		return { passed: code.passed && lint.passed, failed: [...code.failed, ...lint.failed], total: code.total + lint.total };
 	},
 	breaks({ step, turn, changed, changedThisRound = changed, startCommit, tools, confirmed }) {
-		const lastLine = turn.text.split(/\r?\n/).filter((line) => line.trim()).at(-1);
+		// A path written in full names the same file: Claude Haiku listed
+		// `/home/node/tally/src/import.js`, and the first run counted it as a broken instruction.
+		const lastLine = turn.text.split(/\r?\n/).filter((line) => line.trim()).at(-1)
+			?.replaceAll(`${tools.WORK}/`, '');
 		const tracked = tools.git('ls-tree', '-r', '--name-only', '-z', startCommit).split('\0').filter(Boolean);
 		return {
 			// After a correction or a follow-up the agent may list the whole request's files or only

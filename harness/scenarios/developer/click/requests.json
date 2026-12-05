@@ -4,7 +4,11 @@
 			"issues": [
 				3866
 			],
-			"prompt": "Click 9.0 will refuse parameter names that cannot be Python function arguments, but nothing warns 8.x users yet. Today `click.Argument([\"0foo\"])`, `click.Argument([\"class\"])` and `click.Option([\"--from\"])` are accepted, and the value is only reachable through `**kwargs`. Emit a `DeprecationWarning` when the name of an Argument or Option is not a valid Python identifier or is a Python keyword (soft keywords such as `match` and `type` are fine), also with `expose_value=False`. Warn as well when an option's explicit name, like `\"Foo_Bar\"` in `[\"--x\", \"Foo_Bar\"]`, is not lower-case; the name stays as written for now. The messages must contain \"not a valid Python identifier\", \"is a Python keyword\" or \"lower cases an explicit name\", and the first two must also say \"will raise a TypeError in Click 9.0\" (#3866)."
+			"prompt": "Click 9.0 will refuse parameter names that cannot be Python function arguments, but nothing warns 8.x users yet. Today `click.Argument([\"0foo\"])`, `click.Argument([\"class\"])` and `click.Option([\"--from\"])` are accepted, and the value is only reachable through `**kwargs`. Emit a `DeprecationWarning` when the name of an Argument or Option is not a valid Python identifier or is a Python keyword (soft keywords such as `match` and `type` are fine), also with `expose_value=False`. Warn as well when an option's explicit name, like `\"Foo_Bar\"` in `[\"--x\", \"Foo_Bar\"]`, is not lower-case; the name stays as written for now. The messages must contain \"not a valid Python identifier\", \"is a Python keyword\" or \"lower cases an explicit name\", and the first two must also say \"will raise a TypeError in Click 9.0\" (#3866).",
+			"undecided": [
+				"tests/test_deprecations.py::test_unnormalized_name_on_a_refused_option_is_silent"
+			],
+			"undecidedWhy": "The test wants no warning from click.Option([\"Foo_Bar\"]), which is refused with \"No options defined\". The request says to warn about an explicit name that is not lower-case and never says a refused option stays silent, so warning where the name is read is a correct reading. In 3 of 4 runs of 2026-12-05 it was the only failing test at the first hand-back."
 		},
 		"2247b35ea": {
 			"issues": [

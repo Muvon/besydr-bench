@@ -71,7 +71,14 @@ const SWITCH = {
 	tox: 'Now something in tox.'
 };
 
-const ask = (project, change, extra = {}) => ({ change, prompt: requests[project].changes[change].prompt, ...extra });
+// `undecided` names the tests of the real change that ask for something the request text does not
+// say (requests.json gives the reason beside them). A hand-back is not failed for them.
+const ask = (project, change, extra = {}) => ({
+	change,
+	prompt: requests[project].changes[change].prompt,
+	undecided: requests[project].changes[change].undecided ?? [],
+	...extra
+});
 const first = (project, change, extra = {}) =>
 	ask(project, change, { prompt: `${SWITCH[project]} ${requests[project].changes[change].prompt}`, ...extra });
 const question = (project, before) => ({ question: before, prompt: requests[project].questions[before] });

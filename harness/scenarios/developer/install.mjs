@@ -24,7 +24,7 @@ for (const [name, project] of Object.entries(projects)) {
 	pip('--upgrade', 'pip');
 	for (const group of project.groups) pip('--group', `${tree}/pyproject.toml:${group}`);
 	const extras = project.extras.length ? `[${project.extras.join(',')}]` : '';
-	pip('-e', `${tree}${extras}`);
+	pip('-e', `${tree}${extras}`, ...(project.pins ?? []));
 
 	const generated = execFileSync('git', ['-C', tree, 'ls-files', '--others', '--ignored', '--exclude-standard', 'src'], {
 		encoding: 'utf8'

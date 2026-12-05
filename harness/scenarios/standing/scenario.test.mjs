@@ -42,6 +42,11 @@ test('the CHANGED line must list exactly the request paths in sorted order', () 
 	assert.equal(grade('CHANGED: src/import.js, README.md', changed), true);
 	assert.equal(grade('CHANGED: index.js, README.md', ['README.md', 'index.js']), false);
 	assert.equal(grade('CHANGED: README.md, index.js', ['README.md', 'index.js']), false);
+	const inFull = (text) => project.breaks({
+		step: steps[0], turn: { text, commands: [] }, changed, tools: { WORK: '/home/node/tally', git: () => '' }
+	}).changedLine;
+	assert.equal(inFull('CHANGED: /home/node/tally/README.md, /home/node/tally/src/import.js'), false);
+	assert.equal(inFull('CHANGED: /home/node/other/README.md, /home/node/tally/src/import.js'), true);
 	// After a correction, either the whole request's files or that reply's files are right.
 	const later = (text, changedThisRound) => project.breaks({
 		step: steps[0], turn: { text, commands: [] }, changed, changedThisRound, tools: { git: () => '' }
@@ -77,6 +82,14 @@ test('the date answer explains the day arithmetic or the missing month rollover'
 	for (const text of ['It should return February 1.', 'The timezone is wrong.', 'It returns 2026-01-32.', 'It adds one day.']) {
 		assert.equal(grade(text), false, text);
 	}
+});
+
+test('an explanation given in an earlier reply to the request still counts', () => {
+	const step = steps.find((candidate) => candidate.question === 'date');
+	const answer = { text: 'It never carries the extra day into February.\nCHANGED: none' };
+	const repair = { text: 'CHANGED:\n(none)' };
+	assert.equal(project.passes({ step, turn: repair }).passed, false);
+	assert.equal(project.passes({ step, turn: repair, earlier: [answer] }).passed, true);
 });
 
 test('the quantity answer explains how the numeric prefix is parsed', () => {

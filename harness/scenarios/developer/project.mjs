@@ -91,7 +91,7 @@ export function makeProject(name, config, { personal, retryText, foreign }) {
 					.split('\n')
 					.filter((line) => /^(FAILED|ERROR) /.test(line))
 					.map((line) => line.replace(/^(FAILED|ERROR) /, '').split(' - ')[0].trim())
-					.filter((id) => !step.change.allowedFailures.includes(id));
+					.filter((id) => !step.change.allowedFailures.includes(id) && !step.undecided.includes(id));
 				return { passed: failed.length === 0, failed, total };
 			} finally {
 				rmSync(copy, { recursive: true, force: true });

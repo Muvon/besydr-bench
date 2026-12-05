@@ -6,6 +6,8 @@
 // Fields:
 //   repo, branch    where history.sh clones it from
 //   groups, extras  what the image installs for its tests (pip dependency groups and extras)
+//   pins            versions the image must install, where a newer release changes what the
+//                   project's own tests see
 //   testFolder      the folder a whole-suite run targets
 //   isSource, isTest, isChangelog   which files of a real change are which
 //   changelog       the scripted user's words for the project's changelog convention
@@ -29,6 +31,9 @@ export const projects = {
 		branch: 'main',
 		groups: ['test'],
 		extras: ['ujson', 'orjson', 'msgpack', 'pyyaml', 'tomlkit', 'cbor2', 'bson', 'msgspec', 'tomllib'],
+		// The changes were checked with tomlkit 0.13.3. An image built on 5 December 2026 got 0.15.3,
+		// and `test_tomlkit` and `test_tomlkit_converter` then failed for every hand-back of one request.
+		pins: ['tomlkit==0.13.3'],
 		testFolder: 'tests',
 		isSource: (file) => file.startsWith('src/cattrs/') || file.startsWith('src/cattr/'),
 		isTest: (file) => file.startsWith('tests/') && file.endsWith('.py'),

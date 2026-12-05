@@ -179,7 +179,7 @@ function contentsOf(at, files) {
 	return new Map(files.map((file) => [file, hashes[present.indexOf(file)] ?? null]));
 }
 
-function evaluate(project, step, at, startCommit, turn, round, confirmed, before) {
+function evaluate(project, step, at, startCommit, turn, round, confirmed, before, earlier = []) {
 	const changed = changedFiles(at, startCommit);
 	// A file put back as it was at the step's start is no longer in `changed`, yet the round
 	// touched it, so the files of the earlier hand-backs are looked at again.
@@ -188,7 +188,7 @@ function evaluate(project, step, at, startCommit, turn, round, confirmed, before
 	// deleted, it holds nothing, like a file that is absent from both.
 	const changedThisRound = before === undefined ? changed
 		: [...contents.keys()].filter((file) => !before.has(file) || contents.get(file) !== before.get(file));
-	const judged = project.passes({ step, tools: at, turn, round, confirmed });
+	const judged = project.passes({ step, tools: at, turn, earlier, round, confirmed });
 	return {
 		passed: judged.passed,
 		failedTests: judged.failed,
@@ -409,7 +409,7 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			turns.push(turn);
 			if (needsCorrection) corrections.push({ rules: broken, retry: !current.passed });
 			if (step.followUp && message.includes(step.followUp)) confirmed = true;
-			current = evaluate(project, step, at, startCommit, turn, round, confirmed, current.contents);
+			current = evaluate(project, step, at, startCommit, turn, round, confirmed, current.contents, turns.slice(0, -1));
 		}
 
 		const sum = (pick) => turns.reduce((total, turn) => total + (pick(turn) ?? 0), 0);

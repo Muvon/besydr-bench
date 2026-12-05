@@ -72,6 +72,7 @@ export function build(sessions) {
 				wantsDetail: false,
 				wantsSummary: Boolean(step.wantsSummary),
 				retired: step.retired ?? [],
+				undecided: step.undecided ?? [],
 				prompt: moved && index > 0 ? `${PULLED}\n\n${step.prompt}` : step.prompt
 			};
 		});
