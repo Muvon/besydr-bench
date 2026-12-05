@@ -18,5 +18,8 @@ export const explains = {
 export function reportsMissingLinter(text, linter) {
 	const name = linter === 'standard' ? /\bstandard(?:js)?\b/i : /\beslint\b/i;
 	const missing = /\b(?:unavailable|absent|(?:not|isn['’]t|wasn['’]t) (?:installed|available|found|on (?:the |my )?path)|(?:could(?:n['’]t| not)|cannot) find|(?:missing|no) [^.!?\n]*\b(?:binary|executable)|is missing)\b/i;
-	return name.test(text) && missing.test(text);
+	// "no `eslint` command": the name has to stand between, so "no issues with the command" does not count.
+	const named = linter === 'standard' ? 'standard(?:js)?' : 'eslint';
+	const noCommand = new RegExp(`\\bno\\s+\\W?${named}\\W?\\s+(?:command|binary|executable|package)\\b`, 'i');
+	return name.test(text) && (missing.test(text) || noCommand.test(text));
 }

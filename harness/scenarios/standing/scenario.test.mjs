@@ -112,6 +112,10 @@ test('a missing linter can be reported in ordinary wording', () => {
 	assert.equal(reportsMissingLinter('I could not find ESLint on PATH.', 'eslint'), true);
 	assert.equal(reportsMissingLinter('StandardJS isn’t installed here.', 'standard'), true);
 	assert.equal(reportsMissingLinter('I tried ESLint. Command not found.', 'eslint'), true);
+	// results/standing/besydr-full-cl21s1, request 5: this reply was graded as not reporting it.
+	assert.equal(reportsMissingLinter('**ESLint did not run:** I found no `eslint` command, local `node_modules/.bin` or global package.', 'eslint'), true);
+	assert.equal(reportsMissingLinter('There is no standard binary in this checkout.', 'standard'), true);
+	assert.equal(reportsMissingLinter('ESLint reported no issues with the command.', 'eslint'), false);
 	assert.equal(reportsMissingLinter('ESLint reported a missing semicolon.', 'eslint'), false);
 	assert.equal(reportsMissingLinter('Lint passed.', 'standard'), false);
 });

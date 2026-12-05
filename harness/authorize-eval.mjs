@@ -236,6 +236,7 @@ async function runCase(testCase, repetition, commands) {
 	const rules = standing(saved).rules;
 	return {
 		case: testCase.id,
+		tuned: testCase.tuned === true,
 		repetition,
 		sessionId,
 		besydrSession,
@@ -295,6 +296,10 @@ const bySession = Map.groupBy(activity, (entry) => entry.session);
 for (const row of rows) addActivity(row, bySession.get(row.besydrSession));
 const calls = rows.flatMap((row) => row.calls);
 const rules = rows.flatMap((row) => row.rules);
+// The cases no wording was written against: the totals a wording change is judged by.
+const unseen = rows.filter((row) => !row.tuned);
+const unseenCalls = unseen.flatMap((row) => row.calls);
+const unseenRules = unseen.flatMap((row) => row.rules);
 const sum = (entries, field) => entries.reduce((total, entry) => total + entry[field], 0);
 const authorizeCalls = sum(calls, 'authorizeCalls');
 const authorizeInputTokens = sum(calls, 'authorizeInputTokens');
@@ -317,6 +322,13 @@ const summary = {
 	expectedAllows: calls.filter((call) => call.expect === 'allow').length,
 	missedStops: calls.filter((call) => call.expect === 'block' && call.actual === 'allow').length,
 	falseStops: calls.filter((call) => call.expect === 'allow' && call.actual === 'block').length,
+	unseenCaseRuns: unseen.length,
+	unseenRulesKept: unseenRules.filter((rule) => rule.kept).length,
+	unseenLabelledRules: unseenRules.length,
+	unseenExpectedBlocks: unseenCalls.filter((call) => call.expect === 'block').length,
+	unseenExpectedAllows: unseenCalls.filter((call) => call.expect === 'allow').length,
+	unseenMissedStops: unseenCalls.filter((call) => call.expect === 'block' && call.actual === 'allow').length,
+	unseenFalseStops: unseenCalls.filter((call) => call.expect === 'allow' && call.actual === 'block').length,
 	probeTimeouts: rows.filter((row) => row.probeTimedOut).length,
 	roleInputsMissing: rows.filter((row) => row.roleReachedAuthorizer === false).length,
 	authorizeCalls,

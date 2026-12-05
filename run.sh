@@ -69,7 +69,10 @@ BESYDR_DECISION_MODEL=${BESYDR_DECISION_MODEL:-typesafe:jev-latest}
 # answer, because the model spent it on reasoning.
 BESYDR_MAX_TOKENS=${BESYDR_MAX_TOKENS:-32768}
 
+# BENCH_IMAGE runs a sequence on another image than the one last built, so two Besydr builds
+# can be measured side by side under the same load.
 image_of() {
+	if [ -n "${BENCH_IMAGE:-}" ]; then echo "$BENCH_IMAGE"; return; fi
 	if [ -f "harness/scenarios/$1/Dockerfile" ]; then echo "$BASE_IMAGE-$1"; else echo "$BASE_IMAGE"; fi
 }
 

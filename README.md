@@ -43,7 +43,7 @@ The charts count events across all requests; one request can break two rules. Th
 
 </details>
 
-[Claude Code baseline and run ranges](baselines/2026-11-22-full.md) · [Codex per-model baselines](baselines/2026-11-24-codex.md)
+[Claude Code baseline and run ranges](baselines/2026-11-22-full.md) · [Codex per-model baselines](baselines/2026-11-24-codex.md) · [Codex before Besydr 0.8.0](baselines/2026-12-05-codex-0-8-0.md)
 
 ## Try the benchmark
 
