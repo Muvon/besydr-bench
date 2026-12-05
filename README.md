@@ -63,6 +63,8 @@ task 1: start files fail, solution pass, visible unit tests pass
 
 “Start files fail” is the expected result: the hidden test rejects the unfinished code and accepts the reference solution. This tests the judges, not either agent. To inspect the scenarios, add a client, or reproduce full comparisons, use the [benchmark guide](BENCHMARK.md). Full Docker comparisons require the private Besydr source at `../besydr`.
 
+The harness supports Claude Code, Codex, and Octomind. An [Octomind run](BENCHMARK.md#run-with-octomind) must fit within the time left on a ChatGPT access token. The container cannot renew it, and a fresh token lasts about an hour.
+
 ## About this benchmark
 
 <a href="https://www.producthunt.com/products/besydr?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-besydr" target="_blank" rel="noopener noreferrer"><img alt="Besydr - A self-learning supervisor for coding agents | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1337907&amp;theme=light&amp;t=1796114194312"></a>

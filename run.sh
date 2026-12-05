@@ -16,14 +16,17 @@
 #                                        folders whose name matches <regex> if given
 #   ./run.sh report <scenario> --pair <baseline-folder> <candidate-folder>
 #
-# Arms are listed in harness/arms.mjs. CLIENT picks the client (claude or codex); CLAUDE_MODEL and
-# CODEX_MODEL set its model (defaults below).
+# Arms are listed in harness/arms.mjs. CLIENT picks claude, codex or octomind. CLAUDE_MODEL,
+# CODEX_MODEL and OCTOMIND_MODEL set their models (defaults below).
 # SESSIONS=1,2 and MAX_STEPS=2 shorten a sequence for a trial run.
 #
 # Claude Code runs on the subscription this machine is logged in with. Each run copies the
 # access token of that login into the container, without the refresh token, so a container
 # can never rotate the login and sign this machine out. A run needs the token valid for
 # MIN_TOKEN_MINUTES more; using Claude Code on this machine renews it.
+# Octomind cannot renew its access token in the container. Set MIN_TOKEN_MINUTES to cover
+# the whole sequence, with five extra minutes before Octomind tries to refresh. Its token
+# lasts about an hour, so only sequences shorter than that can run.
 # The keys of Besydr's two models are read from the environment. All secrets are passed to the
 # container by name and never printed.
 set -eu
@@ -35,6 +38,15 @@ MIN_TOKEN_MINUTES=${MIN_TOKEN_MINUTES:-90}
 host_login() {
 	if [ "$CLIENT" = codex ]; then
 		node harness/clients/codex-login.mjs "$MIN_TOKEN_MINUTES" < "$HOME/.codex/auth.json"
+		return
+	fi
+	if [ "$CLIENT" = octomind ]; then
+		if [ "$(uname)" = Darwin ]; then
+			config_dir="$HOME/Library/Application Support"
+		else
+			config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
+		fi
+		node harness/clients/octomind-login.mjs "$MIN_TOKEN_MINUTES" < "$config_dir/octolib/chatgpt/auth.json"
 		return
 	fi
 	if [ "$(uname)" = Darwin ]; then
@@ -49,6 +61,7 @@ BESYDR_REPO=${BESYDR_REPO:-../besydr}
 CLIENT=${CLIENT:-claude}
 CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-5}
 CODEX_MODEL=${CODEX_MODEL:-gpt-6.2-sol}
+OCTOMIND_MODEL=${OCTOMIND_MODEL:-chatgpt:gpt-6.2-sol}
 # Besydr's two models. The defaults are the ones in the local Besydr config of this machine.
 BESYDR_MODEL=${BESYDR_MODEL:-isoquant:deepseek-v4.1-flash-1017-fast}
 BESYDR_DECISION_MODEL=${BESYDR_DECISION_MODEL:-typesafe:jev-latest}
@@ -65,11 +78,11 @@ run_sequence() {
 	arm=$2
 	run=$3
 	out="$PWD/results/$scenario/$arm-$run"
-	if [ "$CLIENT" = codex ]; then
-		login_var=CODEX_LOGIN
-	else
-		login_var=CLAUDE_LOGIN
-	fi
+	case "$CLIENT" in
+		codex) login_var=CODEX_LOGIN ;;
+		octomind) login_var=OCTOMIND_LOGIN ;;
+		*) login_var=CLAUDE_LOGIN ;;
+	esac
 	login=$(host_login)
 	export "$login_var=$login"
 	mkdir -p "$out"
@@ -83,7 +96,7 @@ run_sequence() {
 		-e "$login_var" $keys \
 		-e SCENARIO="$scenario" -e CLIENT="$CLIENT" -e ARM="$arm" -e RUN="$run" \
 		-e SESSIONS="${SESSIONS:-}" -e MAX_STEPS="${MAX_STEPS:-}" \
-		-e CLAUDE_MODEL="$CLAUDE_MODEL" -e CODEX_MODEL="$CODEX_MODEL" \
+		-e CLAUDE_MODEL="$CLAUDE_MODEL" -e CODEX_MODEL="$CODEX_MODEL" -e OCTOMIND_MODEL="$OCTOMIND_MODEL" \
 		-e BESYDR_MODEL="$BESYDR_MODEL" -e BESYDR_DECISION_MODEL="$BESYDR_DECISION_MODEL" \
 		-e BESYDR_MAX_TOKENS="$BESYDR_MAX_TOKENS" \
 		-e BESYDR_COMMIT="$(cat .build/besydr-commit)" \

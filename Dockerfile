@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# The base image for every arm and scenario: Besydr built for Linux, Claude Code, the harness.
+# The base image for every arm and scenario: Besydr built for Linux, the clients, and the harness.
 # A scenario that needs more (a language, a repository) has its own Dockerfile, which starts from
 # the stage `tools` and copies the harness last, so a change of the harness rebuilds one layer.
 # Build with ./run.sh build, which first exports the Besydr source into .build/besydr-src.
@@ -26,6 +26,23 @@ FROM node:22-trixie AS tools
 ARG CLAUDE_CODE_VERSION=2.1.330
 ARG CODEX_VERSION=0.171.0
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} @openai/codex@${CODEX_VERSION}
+ARG OCTOMIND_VERSION=0.76.7
+ARG OCTOFS_VERSION=0.29.4
+ARG TARGETARCH
+RUN set -eu; \
+	case "$TARGETARCH" in \
+		amd64) target=x86_64-unknown-linux-musl ;; \
+		arm64) target=aarch64-unknown-linux-musl ;; \
+		*) echo "No Octomind or octofs release for $TARGETARCH" >&2; exit 1 ;; \
+	esac; \
+	for release in "octomind:$OCTOMIND_VERSION" "octofs:$OCTOFS_VERSION"; do \
+		binary=${release%:*}; \
+		version=${release#*:}; \
+		archive="/tmp/$binary.tar.gz"; \
+		curl -fsSL "https://github.com/muvon/$binary/releases/download/$version/$binary-$version-$target.tar.gz" -o "$archive"; \
+		tar -xzf "$archive" -C /usr/local/bin "$binary"; \
+		rm "$archive"; \
+	done
 COPY --from=besydr-build /besydr /usr/local/bin/besydr
 
 FROM tools
