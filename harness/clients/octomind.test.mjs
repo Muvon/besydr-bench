@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { client, decode, rewriteConfig } from './octomind.mjs';
+import { client, decode, folded, rewriteConfig } from './octomind.mjs';
 
 const totals = {
 	type: 'cost',
@@ -82,4 +84,63 @@ test('reject missing or duplicate settings in the template', () => {
 
 test('reject the arm that needs a user-wide rules file', () => {
 	assert.throws(() => client.env({ ARM: 'bare-rulesfile', OCTOMIND_MODEL: model }), /Octomind does not support bare-rulesfile/);
+});
+
+// A fold is the `/done` command sent to the session. Octomind reports the outcome on stderr.
+function foldWith(notice, status = 0) {
+	const out = mkdtempSync(join(tmpdir(), 'octomind-fold-'));
+	mkdirSync(join(out, 'transcripts'));
+	const calls = [];
+	const tools = {
+		OUT: out,
+		WORK: '/work',
+		asAgent: (program, args, options) => {
+			calls.push({ program, args, options });
+			return { status, stdout: '', stderr: notice };
+		},
+		must: (run, what) => {
+			if (run.status !== 0) throw new Error(`${what} failed`);
+		}
+	};
+	return { out, calls, tools };
+}
+
+test('fold a session with /done and fail when Octomind did not fold it', () => {
+	const before = process.env.OCTOMIND_LOGIN;
+	process.env.OCTOMIND_LOGIN = JSON.stringify({ access_token: 'secret-token', refresh_token: '', id_token: '' });
+	const made = [];
+	try {
+		const done = foldWith('Conversation compressed. secret-token\n');
+		made.push(done.out);
+		const turn = client.compact({ sessionId: 'bench-fold', label: 's1-before-5', tools: done.tools });
+		assert.deepEqual(turn.folds, [{ trigger: 'manual' }]);
+		assert.equal(done.calls.length, 1);
+		assert.equal(done.calls[0].options.input, '/done');
+		assert.equal(done.calls[0].args[done.calls[0].args.indexOf('--name') + 1], 'bench-fold');
+		const saved = readFileSync(join(done.out, 'transcripts', 's1-before-5-compact.txt'), 'utf8');
+		assert.ok(saved.includes('[redacted]') && !saved.includes('secret-token'));
+
+		for (const notice of ['Nothing to compress.\n', 'Compression failed: model unavailable\n', '']) {
+			const not = foldWith(notice);
+			made.push(not.out);
+			assert.throws(
+				() => client.compact({ sessionId: 'bench-fold', label: 's1-before-5', tools: not.tools }),
+				/did not fold the conversation/,
+				notice
+			);
+		}
+		const failed = foldWith('Conversation compressed.\n', 1);
+		made.push(failed.out);
+		assert.throws(() => client.compact({ sessionId: 'bench-fold', label: 's1-before-5', tools: failed.tools }), /failed/);
+		const none = foldWith('Conversation compressed.\n');
+		made.push(none.out);
+		assert.throws(() => client.compact({ label: 's1-before-5', tools: none.tools }), /no Octomind session to fold/);
+		assert.equal(none.calls.length, 0);
+	} finally {
+		for (const dir of made) rmSync(dir, { recursive: true, force: true });
+		if (before === undefined) delete process.env.OCTOMIND_LOGIN;
+		else process.env.OCTOMIND_LOGIN = before;
+	}
+	assert.equal(folded('Conversation compressed.'), true);
+	assert.equal(folded('Nothing to compress.'), false);
 });

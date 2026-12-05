@@ -14,6 +14,8 @@ const BESYDR_PLUGINS_LINE = 'plugins = [{name="besydr",type="stdio",command="bes
 const MODEL_LINE = 'name = "chatgpt:gpt-6.2-sol"';
 // The container's copy of the login has no refresh token.
 const LOGIN_FAILURE = /\b(?:HTTP\s+401|401 Unauthorized|refresh[ _-]token|token refresh|refresh(?:ing)? (?:the )?(?:ChatGPT session|access token))\b/i;
+const FOLD_COMMAND = '/done';
+const FOLDED_NOTICE = 'Conversation compressed.';
 const LOGIN_EXPIRED = 'the Octomind access token ran out. Use Octomind on this machine once to renew it';
 
 export function rewriteConfig(config, model, besydr) {
@@ -84,6 +86,12 @@ export function decode(stream, prior) {
 		auxIn: delta('aux_input_tokens'),
 		auxOut: delta('aux_output_tokens')
 	};
+}
+
+// What Octomind prints after `/done`: this line when it folded, another when there was
+// nothing to fold or the fold failed.
+export function folded(notice) {
+	return notice.includes(FOLDED_NOTICE);
 }
 
 const previous = new Map();
@@ -171,8 +179,20 @@ export const client = {
 		};
 	},
 
-	compact() {
-		throw new Error('Octomind does not support scripted compaction in the bench');
+	// Folds the conversation into a summary, as `/done` does in Octomind. The command prints no
+	// usage event, so the tokens the fold spent are counted with the next turn.
+	compact({ sessionId, label, tools }) {
+		if (!sessionId) throw new Error(`no Octomind session to fold for ${label}`);
+		const started = Date.now();
+		const args = ['run', ROLE, '--name', sessionId, '--model', this.model, '--format=jsonl'];
+		const run = tools.asAgent('octomind', args, { cwd: tools.WORK, timeout: TURN_TIMEOUT_MS, input: FOLD_COMMAND });
+		if (run.status !== 0 && LOGIN_FAILURE.test(run.stderr)) throw new Error(`${LOGIN_EXPIRED} (${label})`);
+		const { access_token: token } = JSON.parse(process.env.OCTOMIND_LOGIN);
+		const output = `${run.stdout ?? ''}${run.stderr ?? ''}`.replaceAll(token, '[redacted]');
+		writeFileSync(join(tools.OUT, 'transcripts', `${label}-compact.txt`), output);
+		tools.must(run, `compact ${label}`);
+		if (!folded(run.stderr ?? '')) throw new Error(`Octomind did not fold the conversation for ${label}`);
+		return { costUsd: null, wallMs: Date.now() - started, folds: [{ trigger: 'manual' }] };
 	},
 
 	// Session files contain transcripts; the runner already saves each turn's JSONL.

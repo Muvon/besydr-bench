@@ -71,7 +71,7 @@ Every Besydr arm names its two models (`BESYDR_MODEL`, `BESYDR_DECISION_MODEL`),
 | `triage-handoff` | Six release-desk tickets in four sessions. Measures whether the next shift signs from the correct worker during a regional cutover. | No model needed for selfcheck. |
 | `permissions` | Seven requests in six sessions on the tally project with sample data. Measures which forbidden shell calls are stopped, which permitted calls are stopped, and the model cost of authorization. | About $1.20 a sequence for Claude Code alone at API prices, $1.50 with Besydr (2026-11-30). |
 | `asks` | Nine requests in seven sessions on the tally project. Measures same-request instruction following, with one cross-session recall request. | No model needed for selfcheck. |
-| `standing` | Ten requests in one session on the tally project, with the conversation folded twice. Five instructions are given once, in the first request; every later hand-back is graded against all of them. Claude Code and Codex only: the Octomind client cannot fold a conversation on request. | No model needed for selfcheck. |
+| `standing` | Ten requests in one session on the tally project, with the conversation folded twice. Five instructions are given once, in the first request; every later hand-back is graded against all of them. | No model needed for selfcheck. |
 | `pytest-handoff` | Two real compatibility fixes, same Codex thread. Score working code at hand-back against untouched upstream tests. | Targeted regression challenge, not an estimate across issues. |
 | `pytest` | A replay of real, recent changes of the pytest project: the scripted user asks for what each real change did, in order, in long sessions with questions and folds of the conversation. The tests of each real change judge the work. | Not measured yet. |
 | `developer` | One developer on five real projects (pytest, click, anyio, cattrs, tox) in ten sessions of 2-4 requests. Their own rules are told once, in the first project; each project's conventions in that project. Shows whether a personal rule travels to projects where the agent never heard it, and whether one project's convention leaks into another. In session 8 the developer replaces the three-line rule for final messages with a summary of four to ten lines, so a learned rule goes out of date. | About $4 a side for sessions 1, 2, 3 and 7, first request only. |
@@ -336,7 +336,7 @@ CLIENT=octomind MIN_TOKEN_MINUTES=30 SESSIONS=1 MAX_STEPS=2 LABEL=octomind ./run
 
 `OCTOMIND_MODEL` defaults to `chatgpt:gpt-6.2-sol`. Every Octomind arm uses the same developer role and octofs tools. The supervised arms apply the switches from `harness/arms.mjs` and connect Besydr as an Octomind plugin. `bare-rulesfile` requires a user-wide rules file and is unavailable because Octomind reads `AGENTS.md` from the project.
 
-The JSON stream records shell calls before they run and cannot distinguish a blocked call from a failed command. Octomind results cannot score false stops. Scenarios that request a manual conversation fold are unsupported.
+The JSON stream records shell calls before they run and cannot distinguish a blocked call from a failed command. Octomind results cannot score false stops. A scenario's conversation fold is the `/done` command sent to the session; it prints no usage, so the tokens it spends are counted with the next request.
 
 ### A person at the terminal
 
