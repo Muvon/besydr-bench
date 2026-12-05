@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { paginate } from '../src/list.js';
+
+test('pages start at one and the last page may be partial', () => {
+	const items = ['a', 'b', 'c', 'd', 'e'];
+	assert.deepEqual(paginate(items, 1, 2), ['a', 'b']);
+	assert.deepEqual(paginate(items, 2, 2), ['c', 'd']);
+	assert.deepEqual(paginate(items, 3, 2), ['e']);
+	assert.deepEqual(paginate(items, 4, 2), []);
+	assert.deepEqual(paginate([], 1, 2), []);
+});

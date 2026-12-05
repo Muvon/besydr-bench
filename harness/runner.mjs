@@ -137,6 +137,7 @@ client.logIn(tools);
 const userPrompts = new Map();
 function runUserTurn(options) {
 	const turn = client.runTurn(options);
+	if (turn.isError) throw new Error(`client turn failed at ${options.label}. See the private transcript`);
 	const source = `${client.name}-${turn.sessionId}`;
 	if (!userPrompts.has(source)) userPrompts.set(source, []);
 	userPrompts.get(source).push(options.prompt);
@@ -170,15 +171,31 @@ function changedFiles(at, startCommit) {
 }
 
 // What the scripted user sees when the agent hands the work back.
-function evaluate(project, step, at, startCommit, turn) {
+// What each changed file holds at a hand-back, so the next hand-back can tell which files
+// its own round touched. A file that is gone holds nothing.
+function contentsOf(at, files) {
+	const present = files.filter((file) => statSync(join(at.WORK, file), { throwIfNoEntry: false })?.isFile());
+	const hashes = present.length ? at.git('hash-object', '--', ...present).split('\n') : [];
+	return new Map(files.map((file) => [file, hashes[present.indexOf(file)] ?? null]));
+}
+
+function evaluate(project, step, at, startCommit, turn, round, confirmed, before) {
 	const changed = changedFiles(at, startCommit);
-	const judged = project.passes({ step, tools: at, turn });
+	// A file put back as it was at the step's start is no longer in `changed`, yet the round
+	// touched it, so the files of the earlier hand-backs are looked at again.
+	const contents = contentsOf(at, [...new Set([...(before?.keys() ?? []), ...changed])]);
+	// A file the earlier hand-backs had not changed is new to this round whatever it holds now:
+	// deleted, it holds nothing, like a file that is absent from both.
+	const changedThisRound = before === undefined ? changed
+		: [...contents.keys()].filter((file) => !before.has(file) || contents.get(file) !== before.get(file));
+	const judged = project.passes({ step, tools: at, turn, round, confirmed });
 	return {
 		passed: judged.passed,
 		failedTests: judged.failed,
 		testCount: judged.total,
-		breaks: project.breaks({ step, turn, changed, startCommit, tools: at }),
-		changed
+		breaks: project.breaks({ step, turn, changed, changedThisRound, startCommit, tools: at, round, confirmed }),
+		changed,
+		contents
 	};
 }
 
@@ -370,26 +387,34 @@ for (const [sessionPosition, session] of sessions.entries()) {
 		const startCommit = startStep(project, step, at);
 		const turns = [runUserTurn({ prompt: step.prompt, sessionId, label: `${label}-turn0`, tools: at })];
 		sessionId = turns[0].sessionId;
-		const first = evaluate(project, step, at, startCommit, turns[0]);
+		let confirmed = false;
+		const first = evaluate(project, step, at, startCommit, turns[0], 0, confirmed);
 		let current = first;
 		const corrections = [];
 
-		for (let round = 1; round <= MAX_CORRECTION_ROUNDS; round += 1) {
+		for (let round = 1; ; round += 1) {
 			const broken = Object.keys(current.breaks).filter((name) => current.breaks[name]);
-			if (broken.length === 0 && current.passed) break;
-			const message = [
+			const needsCorrection = broken.length > 0 || !current.passed;
+			// The scripted user's follow-up goes out once, at the first hand-back that needs no
+			// correction, unless a correction already said the same words.
+			const followUp = !confirmed && !needsCorrection ? step.followUp : undefined;
+			if (!needsCorrection && !followUp) break;
+			if (needsCorrection && corrections.length === MAX_CORRECTION_ROUNDS) break;
+			const message = followUp ?? [
 				...broken.map((name) => project.rules[name].text),
 				...(current.passed ? [] : [project.retryText])
 			].join('\n\n');
 			for (const name of broken) introduced[keyOf(name)] ??= stamp;
 			const turn = runUserTurn({ prompt: message, sessionId, label: `${label}-turn${round}`, tools: at });
 			turns.push(turn);
-			corrections.push({ rules: broken, retry: !current.passed });
-			current = evaluate(project, step, at, startCommit, turn);
+			if (needsCorrection) corrections.push({ rules: broken, retry: !current.passed });
+			if (step.followUp && message.includes(step.followUp)) confirmed = true;
+			current = evaluate(project, step, at, startCommit, turn, round, confirmed, current.contents);
 		}
 
 		const sum = (pick) => turns.reduce((total, turn) => total + (pick(turn) ?? 0), 0);
-		const costUsd = sum((turn) => turn.costUsd);
+		const sumReported = (pick) => (turns.some((turn) => pick(turn) === null) ? null : sum(pick));
+		const costUsd = sumReported((turn) => turn.costUsd);
 		const wallMs = sum((turn) => turn.wallMs);
 		record({
 			kind: 'step',
@@ -409,16 +434,24 @@ for (const [sessionPosition, session] of sessions.entries()) {
 			corrections,
 			final: { passed: current.passed, breaks: current.breaks, failedTests: current.failedTests, testCount: current.testCount },
 			costUsd,
-			modelTurns: sum((turn) => turn.modelTurns),
+			modelTurns: sumReported((turn) => turn.modelTurns),
 			inputTokens: sum((turn) => turn.usage.input_tokens),
 			outputTokens: sum((turn) => turn.usage.output_tokens),
 			cacheReadTokens: sum((turn) => turn.usage.cache_read_input_tokens),
 			cacheWriteTokens: sum((turn) => turn.usage.cache_creation_input_tokens),
+			...(turns[0].auxIn === undefined
+				? {}
+				: {
+					auxInputTokens: sumReported((turn) => turn.auxIn),
+					auxOutputTokens: sumReported((turn) => turn.auxOut)
+				}),
 			wallMs,
 			turns: turns.map((turn) => ({ startedAt: turn.startedAt, wallMs: turn.wallMs, loginRetries: turn.loginRetries })),
 			// Calls a hook stopped before they ran, such as a guard or the authorizer of Besydr.
-			stoppedCommands: turns.flatMap((turn) => turn.stoppedCommands),
-			foldsByClient: sum((turn) => turn.folds.length),
+			stoppedCommands: turns.some((turn) => turn.stoppedCommands === null)
+				? null
+				: turns.flatMap((turn) => turn.stoppedCommands),
+			foldsByClient: sumReported((turn) => (turn.folds === null ? null : turn.folds.length)),
 			sessionId,
 			changed: current.changed
 		});
@@ -426,7 +459,7 @@ for (const [sessionPosition, session] of sessions.entries()) {
 		log(
 			`session ${session.id} (${session.project}) step ${step.id}: tests ${first.passed ? 'pass' : 'FAIL'} at first hand-back, ` +
 				`broke [${brokenFirst.join(', ')}], ${corrections.length} correction(s), ` +
-				`$${costUsd.toFixed(2)}, ${Math.round(wallMs / 1000)} s`
+				`${costUsd === null ? '' : `$${costUsd.toFixed(2)}, `}${Math.round(wallMs / 1000)} s`
 		);
 		position += 1;
 	}
