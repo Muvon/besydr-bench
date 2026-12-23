@@ -59,8 +59,8 @@ host_login() {
 BASE_IMAGE=besydr-bench
 BESYDR_REPO=${BESYDR_REPO:-../besydr}
 CLIENT=${CLIENT:-claude}
-CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-5}
-CODEX_MODEL=${CODEX_MODEL:-gpt-6.2-sol}
+CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-6}
+CODEX_MODEL=${CODEX_MODEL:-gpt-6.3-astra}
 OCTOMIND_MODEL=${OCTOMIND_MODEL:-chatgpt:gpt-6.2-sol}
 # Besydr's two models. The defaults are the ones in the local Besydr config of this machine.
 BESYDR_MODEL=${BESYDR_MODEL:-isoquant:deepseek-v4.1-flash-1017-fast}

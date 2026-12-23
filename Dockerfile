@@ -23,8 +23,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 
 # The full image, not the slim one: it already has git and CA certificates, so no apt run here.
 FROM node:22-trixie AS tools
-ARG CLAUDE_CODE_VERSION=2.1.330
-ARG CODEX_VERSION=0.171.0
+ARG CLAUDE_CODE_VERSION=2.1.357
+ARG CODEX_VERSION=0.180.0
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} @openai/codex@${CODEX_VERSION}
 ARG OCTOMIND_VERSION=0.76.7
 ARG OCTOFS_VERSION=0.29.4

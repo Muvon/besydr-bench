@@ -292,7 +292,7 @@ CLAUDE_MODEL=claude-sonnet-5-5 LABEL=sonnet ./run.sh rounds developer 2 bare bes
 ./run.sh report developer '-full[0-9]+$'   # only the rounds labelled full
 ```
 
-`SESSIONS=1,2` and `MAX_STEPS=2` in front of a command shorten a sequence for a trial run. `CLAUDE_MODEL` sets the model of the client (default `claude-opus-5-5`).
+`SESSIONS=1,2` and `MAX_STEPS=2` in front of a command shorten a sequence for a trial run. `CLAUDE_MODEL` sets the model of the client (default `claude-opus-5-6`).
 
 ### Authorize eval
 
