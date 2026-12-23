@@ -17,8 +17,11 @@ COPY .build/besydr-src/ .
 # The release profile uses full LTO and one codegen unit, which takes very long on a laptop.
 # These two settings change build time and binary size, not behaviour.
 ENV CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+# The source files carry the time of their commit. Without `touch`, cargo's build cache takes an older
+# commit for unchanged and keeps the binary of the newer one.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	--mount=type=cache,target=/src/target \
+	find . -path ./target -prune -o -type f -exec touch {} + && \
 	cargo build --release --locked && cp target/release/besydr /besydr
 
 # The full image, not the slim one: it already has git and CA certificates, so no apt run here.
